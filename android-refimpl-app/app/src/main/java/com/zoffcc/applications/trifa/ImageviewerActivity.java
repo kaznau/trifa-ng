@@ -555,7 +555,7 @@ public class ImageviewerActivity extends AppCompatActivity
                     {
                         shareUri = androidx.core.content.FileProvider.getUriForFile(
                                 this,
-                                "com.zoffcc.applications.trifa.ext2_provider",
+                                com.zoffcc.applications.trifa.BuildConfig.APPLICATION_ID + ".ext2_provider",
                                 file
                         );
 

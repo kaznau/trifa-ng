@@ -64,7 +64,7 @@
     <string name="set_password_message_password_invalid">Passordet er for kort</string>
     <string name="join_group_activity_join">Ta del i gruppe</string>
     <string name="MainActivity_button_ok">OK</string>
-    <string name="title_activity_share">åpne med TRIfA</string>
+    <string name="title_activity_share">åpne med TRIfA-ng</string>
     <string name="layout___info">Info</string>
     <string name="title_activity_calling">Anrop</string>
     <string name="layout___skip">hopp over</string>

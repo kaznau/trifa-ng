@@ -53,13 +53,14 @@ public class JoinPublicGroupActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite] back arrow
 
         groupid_text = (EditText) findViewById(R.id.group_join_group_id);
         button_join = (Button) findViewById(R.id.friend_joingroup);
         join_group_inputlayout = (TextInputLayout) findViewById(R.id.join_group_inputlayout);
 
         groupid_text.setText("");
-        join_group_inputlayout.setError("No Group ID");
+        // [TRIfA-Suite] no error before the user has typed; the button stays disabled
         // new_group_inputlayout.setError(null);
         button_join.setEnabled(false);
 
@@ -176,5 +177,13 @@ public class JoinPublicGroupActivity extends AppCompatActivity
         Intent intent = new Intent(c, JoinPublicGroupActivity.class);
         intent.putExtra("ngc_group_pubkey", ngc_group_pubkey);
         c.startActivity(intent);
+    }
+
+    // [TRIfA-Suite] toolbar back arrow behaves exactly like the system back key
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

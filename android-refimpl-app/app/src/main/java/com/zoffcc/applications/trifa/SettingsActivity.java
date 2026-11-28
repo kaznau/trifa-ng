@@ -574,7 +574,7 @@ public class SettingsActivity extends AppCompatActivity
                                 builder.setMessage(
                                         "\n"+
                                         "Starting with Android 10 you must enable a setting that the App can start on Boot and display the Password Screen.\n"+
-                                        "Go to Android App Settings for TRIfA and select:\n\n"+
+                                        "Go to Android App Settings for TRIfA-ng and select:\n\n"+
                                         "     \"Display over other apps\"\n\n"+
                                         "then enable\n\n"+
                                         "     \"Allow display over other apps\""+
@@ -816,6 +816,101 @@ public class SettingsActivity extends AppCompatActivity
             // The list's vertical scrollbar is a non-draggable indicator; hide it so
             // it cannot look "stuck". The list still scrolls by swiping.
             getListView().setVerticalScrollBarEnabled(false);
+            // [TRIfA-Suite] Pine: each section is a rounded card, no divider lines
+            setDivider(null);
+            getListView().addItemDecoration(new SectionCardDecoration(view.getContext()));
+        }
+
+        /**
+         * [TRIfA-Suite] Draws one rounded card behind each settings section (its
+         * header plus the rows currently shown) and leaves a gap between sections.
+         * Pure drawing: preferences, search and folding are untouched.
+         */
+        static final class SectionCardDecoration extends androidx.recyclerview.widget.RecyclerView.ItemDecoration
+        {
+            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final float radius;
+            private final int side;
+            private final int gap;
+
+            SectionCardDecoration(android.content.Context c)
+            {
+                final float d = c.getResources().getDisplayMetrics().density;
+                paint.setColor(androidx.core.content.ContextCompat.getColor(c, R.color.tg_card));
+                radius = 16 * d;
+                side = (int) (12 * d);
+                gap = (int) (12 * d);
+            }
+
+            private static boolean is_header(androidx.recyclerview.widget.RecyclerView rv, int pos)
+            {
+                try
+                {
+                    final androidx.preference.PreferenceGroupAdapter a = (androidx.preference.PreferenceGroupAdapter) rv.getAdapter();
+                    return (a != null) && (pos >= 0) && (pos < a.getItemCount()) &&
+                           (a.getItem(pos) instanceof androidx.preference.PreferenceCategory);
+                }
+                catch (Exception e)
+                {
+                    return false;
+                }
+            }
+
+            @Override
+            public void getItemOffsets(@NonNull android.graphics.Rect out, @NonNull View view,
+                                       @NonNull androidx.recyclerview.widget.RecyclerView parent,
+                                       @NonNull androidx.recyclerview.widget.RecyclerView.State state)
+            {
+                final int pos = parent.getChildAdapterPosition(view);
+                out.left = side;
+                out.right = side;
+                if (is_header(parent, pos))
+                {
+                    out.top = (pos == 0) ? (gap / 2) : gap;
+                }
+                if ((parent.getAdapter() != null) && (pos == parent.getAdapter().getItemCount() - 1))
+                {
+                    out.bottom = gap * 2;
+                }
+            }
+
+            @Override
+            public void onDraw(@NonNull android.graphics.Canvas c, @NonNull androidx.recyclerview.widget.RecyclerView parent,
+                               @NonNull androidx.recyclerview.widget.RecyclerView.State state)
+            {
+                final int n = parent.getChildCount();
+                final int count = (parent.getAdapter() != null) ? parent.getAdapter().getItemCount() : 0;
+                float top = 0;
+                boolean open = false;
+                for (int i = 0; i < n; i++)
+                {
+                    final View child = parent.getChildAt(i);
+                    final int pos = parent.getChildAdapterPosition(child);
+                    if (pos == androidx.recyclerview.widget.RecyclerView.NO_POSITION)
+                    {
+                        continue;
+                    }
+                    final float ty = child.getTranslationY();
+                    if (!open)
+                    {
+                        // a section that starts above the screen keeps its card running up
+                        top = is_header(parent, pos) ? (child.getTop() + ty) : (-radius);
+                        open = true;
+                    }
+                    else if (is_header(parent, pos))
+                    {
+                        top = child.getTop() + ty;
+                    }
+                    final boolean last_of_section = (pos + 1 >= count) || is_header(parent, pos + 1);
+                    final boolean last_visible = (i == n - 1);
+                    if (last_of_section || last_visible)
+                    {
+                        final float bottom = last_of_section ? (child.getBottom() + ty) : (parent.getHeight() + radius);
+                        c.drawRoundRect(side, top, parent.getWidth() - side, bottom, radius, radius, paint);
+                        open = false;
+                    }
+                }
+            }
         }
 
         /**

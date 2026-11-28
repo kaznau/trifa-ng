@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] "Pine" colour palette (night). TRIfA's own identity: deep pine
+  teal chrome, a brighter teal for actions, warm amber for highlights/away,
+  mint outgoing bubbles on a sage-tinted chat background.
+  Interaction patterns follow Telegram; the colours deliberately do not.
+
+  The tg_* names are historic (the token set was introduced with the
+  Telegram-pattern redesign); every value lives here and in the twin file
+  (values/colors_tg.xml) under the same name.
+
+  Contrast (WCAG): body/secondary text, links, accent text and white-on-badge
+  are all >= 4.5:1 on their surfaces in both modes.
+
+  Rule: UI references tg_* (or theme attributes), never literal hex values.
+-->
+<resources>
+    <!-- chrome -->
+    <color name="tg_header">#16302C</color>
+    <color name="tg_statusbar">#112522</color>
+    <color name="tg_on_header">#FFFFFF</color>
+    <color name="tg_on_header_secondary">#93B5AE</color>
+    <color name="tg_accent">#41C7B4</color>
+
+    <!-- surfaces -->
+    <color name="tg_bg">#0F1918</color>
+    <color name="tg_surface">#142120</color>
+    <color name="tg_surface_alt">#0F1918</color>
+    <color name="tg_pressed">#1A41C7B4</color>
+    <color name="tg_divider">#0A1211</color>
+
+    <!-- text -->
+    <color name="tg_text">#ECF3F1</color>
+    <color name="tg_text_secondary">#8FA39E</color>
+    <color name="tg_text_link">#62D6C5</color>
+    <color name="tg_text_time">#7C918B</color>
+
+    <!-- state -->
+    <color name="tg_badge">#157A6D</color>
+    <color name="tg_badge_muted">#33433F</color>
+    <color name="tg_online">#3FCB82</color>
+    <color name="tg_away">#E5AA4E</color>
+    <color name="tg_offline">#4A5A56</color>
+    <color name="tg_icon">#7C918B</color>
+    <color name="tg_danger">#E8675D</color>
+
+    <!-- chat -->
+    <color name="tg_bubble_in">#1C2C29</color>
+    <color name="tg_bubble_out">#1D4B44</color>
+    <color name="tg_bubble_text">#ECF3F1</color>
+    <color name="tg_bubble_text_out">#FFFFFF</color>
+    <color name="tg_bubble_border">#41C7B4</color>
+    <color name="tg_chat_bg">#0B1413</color>
+    <color name="tg_selection">#3341C7B4</color>
+    <color name="tg_date_pill">#99203430</color>
+    <color name="tg_chat_meta">#86A09A</color>
+
+    <!-- highlight -->
+    <color name="tg_highlight">#E5AA4E</color>
+    <color name="tg_card">#142120</color>
+    <color name="tg_warning_bg">#2A2416</color>
+    <color name="tg_map_credit_bg">#D9142120</color>
+</resources>

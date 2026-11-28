@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] two-line row inside a Pine card: label above, value below.
+     Code makes it clickable (and the value accent-coloured) when it opens a link. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:minHeight="56dp"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/ux_space_l"
+    android:paddingTop="@dimen/ux_space_s"
+    android:paddingEnd="@dimen/ux_space_l"
+    android:paddingBottom="@dimen/ux_space_s">
+
+    <TextView
+        android:id="@+id/row_primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/tg_text"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/row_secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/tg_text_secondary"
+        android:textSize="13sp" />
+</LinearLayout>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] send: an accent disc with an up-right paper-plane arrow, so the
+     one action that sends (text or a photo) is the strongest element in the
+     input bar. The arrow uses tg_surface, so it is white by day and dark by
+     night, keeping contrast on the lighter night accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/tg_accent"
+        android:pathData="M12,0a12,12 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="@color/tg_surface"
+        android:pathData="M6.2,11.4L17.6,6.6c0.5,-0.2 1,0.3 0.8,0.8L13.6,18.8c-0.2,0.5 -0.9,0.5 -1.1,0l-1.6,-4.7l-4.7,-1.6c-0.5,-0.2 -0.5,-0.9 0,-1.1z" />
+</vector>

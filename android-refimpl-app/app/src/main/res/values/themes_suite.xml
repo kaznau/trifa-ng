@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] theme for the new product screens only.
+
+  The application theme is `Theme.AppCompat.DayNight.NoActionBar`. Material
+  Components widgets (MaterialCardView, FloatingActionButton, SwitchMaterial,
+  MaterialButton) refuse to inflate under a plain AppCompat theme and throw an
+  InflateException at runtime, so the new screens are declared with this theme
+  in the manifest.
+
+  It stays a *day/night* theme and keeps the existing brand colours, so the new
+  screens look like part of TRIfA instead of like a Material3 demo. The global
+  theme is intentionally untouched (changing it would restyle the entire legacy
+  UI and is out of scope for a focused change).
+-->
+<resources>
+
+    <style name="Theme.Trifa.Material" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/Animation.Trifa.Activity</item>
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
+        <item name="colorSecondary">@color/colorAccent</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    </style>
+
+</resources>

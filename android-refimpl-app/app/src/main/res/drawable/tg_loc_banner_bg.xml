@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] live location banner under the chat header -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <ripple android:color="@color/tg_pressed">
+            <item><color android:color="@color/tg_surface" /></item>
+        </ripple>
+    </item>
+    <item android:gravity="bottom" android:height="1px">
+        <color android:color="@color/tg_divider" />
+    </item>
+</layer-list>

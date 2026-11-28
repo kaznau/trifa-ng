@@ -1,20 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] Profile, "Pine" design (same system as Contact / Group info).
+
+    hero (avatar with camera badge, remove photo)
+    card: Name and status
+    card: Your Tox ID (QR, ID, copy, new nospam, identicon)
+    card: Relay        (only when a ToxProxy relay is set)
+    card: Push URL     (only when a push URL is set)
+    card: Capabilities
+    card: Network connections
+
+  Every id used by ProfileActivity is unchanged.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/tg_surface_alt"
     android:orientation="vertical"
     tools:context="com.zoffcc.applications.trifa.ProfileActivity">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
-        android:minHeight="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/tg_header"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
-
 
     <ScrollView
         android:layout_width="match_parent"
@@ -23,351 +35,307 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/ux_space_xl">
 
-            <RelativeLayout
+            <!-- hero ............................................. -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:layout_marginLeft="15dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginBottom="8dp"
-                android:paddingTop="0dp"
-                android:paddingBottom="2dp">
+                android:layout_height="wrap_content"
+                android:background="@color/tg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/ux_space_xl"
+                android:paddingBottom="@dimen/ux_space_s">
 
-                <de.hdodenhof.circleimageview.CircleImageView
-                    android:id="@+id/profile_icon"
+                <FrameLayout
+                    android:layout_width="120dp"
+                    android:layout_height="120dp">
+
+                    <de.hdodenhof.circleimageview.CircleImageView
+                        android:id="@+id/profile_icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/tg_profile_change_photo"
+                        app:civ_border_width="0dp"
+                        tools:src="@mipmap/ic_launcher_round" />
+
+                    <ImageButton
+                        android:id="@+id/profile_icon_edit"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/tg_avatar_badge_bg"
+                        android:contentDescription="@string/tg_profile_change_photo"
+                        android:padding="9dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_tg_camera"
+                        android:tooltipText="@string/tg_profile_change_photo" />
+                </FrameLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/profile_icon_remove"
+                    style="@style/Trifa.TextButton.Quiet"
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_xs"
+                    android:gravity="center"
+                    android:text="@string/tg_profile_remove_photo"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/tg_divider" />
+
+            <!-- name and status .................................. -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_name" />
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
-                    android:layout_height="350dp"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="25dp"
-                    app:civ_border_color="#40000000"
-                    app:civ_border_width="2dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:layout_marginTop="@dimen/ux_space_s"
+                    android:layout_marginEnd="@dimen/ux_space_l"
+                    android:hint="@string/tg_profile_hint_name">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/mynick_edittext"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="flagNoPersonalizedLearning"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="@color/tg_text"
+                        tools:text="@tools:sample/first_names" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:layout_marginTop="@dimen/ux_space_s"
+                    android:layout_marginEnd="@dimen/ux_space_l"
+                    android:hint="@string/tg_profile_hint_status">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/mystatus_message_edittext"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="flagNoPersonalizedLearning"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="@color/tg_text"
+                        tools:text="@tools:sample/lorem" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingBottom="@dimen/ux_space_s"
+                    android:text="@string/tg_profile_name_explain"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- tox id ........................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_toxid" />
+
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingTop="0dp"
+                    android:text="@string/tg_profile_toxid_explain"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:id="@+id/mytoxid_imageview"
+                    android:layout_width="200dp"
+                    android:layout_height="200dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:background="@drawable/tg_qr_frame"
+                    android:contentDescription="@string/tg_profile_qr_desc"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     tools:src="@mipmap/ic_launcher_round" />
 
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/profile_icon_edit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignEnd="@id/profile_icon"
-                    android:layout_alignBottom="@id/profile_icon"
-                    android:layout_marginEnd="30dp"
-                    android:layout_marginBottom="10dp"
-                    android:tint="@color/design_default_color_on_primary"
-                    app:srcCompat="@drawable/ic_baseline_edit_24" />
+                <TextView
+                    android:id="@+id/mytoxid_textview"
+                    style="@style/Trifa.RowValue.Mono"
+                    android:paddingTop="@dimen/ux_space_m"
+                    android:textColor="@color/tg_text"
+                    tools:text="0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF000000000000" />
 
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/profile_icon_remove"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignStart="@id/profile_icon"
-                    android:layout_alignBottom="@id/profile_icon"
-                    android:layout_marginStart="30dp"
-                    android:layout_marginBottom="10dp"
-                    android:tint="@color/design_default_color_on_primary"
-                    app:srcCompat="@drawable/ic_baseline_clear_24" />
-            </RelativeLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:background="@color/tg_divider" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="20dp"
-                android:hint="Nick">
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/copy_toxid_button"
+                    style="@style/Trifa.TextButton"
+                    android:text="@string/tg_profile_copy_toxid" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/mynick_edittext"
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:background="@color/tg_divider" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/new_nospam_button"
+                    style="@style/Trifa.TextButton"
+                    android:text="@string/tg_profile_new_nospam" />
+
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="@dimen/ux_space_s"
+                    android:text="@string/tg_profile_nospam_explain"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:background="@color/tg_divider" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="flagNoPersonalizedLearning"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    tools:text="@tools:sample/first_names" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/ux_space_l"
+                    android:paddingTop="@dimen/ux_space_s"
+                    android:paddingEnd="@dimen/ux_space_l"
+                    android:paddingBottom="@dimen/ux_space_s">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="20dp"
-                android:hint="Status">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/mystatus_message_edittext"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tg_profile_identicon"
+                            android:textColor="@color/tg_text"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/tg_profile_identicon_explain"
+                            android:textColor="@color/tg_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/my_identicon_imageview"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="@dimen/ux_space_m"
+                        android:background="@drawable/tg_qr_frame"
+                        android:importantForAccessibility="no"
+                        android:padding="4dp"
+                        android:scaleType="fitCenter" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- relay (shown when set) ............................ -->
+            <LinearLayout
+                android:id="@+id/profile_relay_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    android:id="@+id/my_relay_toxid_text"
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_relay" />
+
+                <TextView
+                    android:id="@+id/my_relay_toxid_textview"
+                    style="@style/Trifa.RowValue.Mono"
+                    tools:text="9454f1ce10eccc2d482c713cac7f282ac0a93d496f9d2d59de64fe6ed51dcc68" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/remove_relay_button"
+                    style="@style/Trifa.TextButton.Danger"
+                    android:text="@string/tg_profile_remove_relay" />
+            </LinearLayout>
+
+            <!-- push url (shown when set) ......................... -->
+            <LinearLayout
+                android:id="@+id/profile_push_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    android:id="@+id/my_pushurl_text"
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_push" />
+
+                <TextView
+                    android:id="@+id/my_pushurl_textview"
+                    style="@style/Trifa.RowValue.Mono"
+                    tools:text="https://push.example/abc" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/remove_own_pushurl_button"
+                    style="@style/Trifa.TextButton.Danger"
+                    android:text="@string/tg_profile_remove_push" />
+            </LinearLayout>
+
+            <!-- capabilities ..................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_caps" />
+
+                <TextView
+                    android:id="@+id/my_toxcapabilities_textview"
+                    style="@style/Trifa.RowValue.Mono"
+                    android:lineSpacingExtra="4dp"
+                    android:text="__" />
+            </LinearLayout>
+
+            <!-- network .......................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_profile_section_network" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/load_network_connections_button"
+                    style="@style/Trifa.TextButton"
+                    android:text="@string/tg_profile_show_connections" />
+
+                <TextView
+                    android:id="@+id/mytox_network_connections"
+                    style="@style/Trifa.RowValue.Mono"
+                    android:text=""
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/dummy_0004"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="flagNoPersonalizedLearning"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    tools:text="@tools:sample/lorem" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <Button
-                android:id="@+id/remove_relay_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/layout___remove_own_relay" />
-
-            <TextView
-                android:id="@+id/my_relay_toxid_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___relay_pubkey"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/my_relay_toxid_textview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="fill_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:textAlignment="gravity"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace"
-                tools:text="TOXID94583458340958309458093850934805830583085389053095DUMMY" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___capabilities"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/my_toxcapabilities_textview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:text="__"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
-
-
-            <Button
-                android:id="@+id/remove_own_pushurl_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/layout___remove_own_pushurl" />
-
-            <TextView
-                android:id="@+id/my_pushurl_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___own_pushurl"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/my_pushurl_textview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="fill_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:textAlignment="gravity"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace"
-                tools:text="https://" />
-
-
-            <Button
-                android:id="@+id/new_nospam_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/layout___new_random_nospam" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___own_pubkey"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/mytoxid_textview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="fill_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:textAlignment="gravity"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace"
-                tools:text="TOXID94583458340958309458093850934805830583085389053095DUMMY" />
-
-            <Button
-                android:id="@+id/copy_toxid_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/layout___copy_toxid" />
-
-            <ImageView
-                android:id="@+id/mytoxid_imageview"
-                android:layout_width="match_parent"
-                android:layout_height="400dp"
-                android:layout_gravity="center"
-                android:layout_marginLeft="5dp"
-                android:layout_marginRight="5dp"
-                android:paddingTop="15dp"
-                android:paddingBottom="15dp"
-                android:scaleType="fitCenter"
-                android:src="@mipmap/ic_launcher_round" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="7dp"
-                android:layout_marginRight="7dp"
-                android:layout_marginBottom="0dp"
-                android:gravity="center_horizontal"
-                android:paddingTop="14dp"
-                android:paddingBottom="0dp"
-                android:text="@string/layout___your_toxidenticon"
-                android:textColor="@color/md_black_1000"
-                android:textSize="18sp"
-                android:textStyle="normal" />
-
-
-            <ImageView
-                android:id="@+id/my_identicon_imageview"
-                android:layout_width="match_parent"
-                android:layout_height="300dp"
-                android:layout_gravity="center"
-                android:paddingTop="15dp"
-                android:paddingBottom="15dp"
-                android:scaleType="fitCenter"
-                android:src="@mipmap/ic_launcher_round" />
-
-            <Button
-                android:id="@+id/load_network_connections_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="25dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/layout___load_network_connections" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_marginTop="10dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___active_network_connections"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/mytox_network_connections"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="fill_horizontal"
-                android:paddingBottom="15dp"
-                android:text=""
-                android:textAlignment="gravity"
-                android:hyphenationFrequency="none"
-                android:ellipsize="none"
-                android:textIsSelectable="true"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
-
-            <TextView
-                android:id="@+id/dummy_0004"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text=""
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                    android:layout_height="0dp"
+                    android:text=""
+                    android:visibility="gone" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

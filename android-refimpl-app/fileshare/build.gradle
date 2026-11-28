@@ -1,0 +1,48 @@
+/**
+ * [TRIfA-Suite] fileshare
+ *
+ * Pure decision logic for incoming file transfers ("auto accept" rules).
+ *
+ * The legacy implementation had the same three-rule ladder inlined three times
+ * inside HelperFiletransfer together with the JNI and DB side effects, which
+ * made it impossible to unit test and easy to get wrong (an arithmetic typo of
+ * `1014` instead of `1024` lived there unnoticed in three projects).
+ */
+
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.zoffcc.applications.trifa.fileshare'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 21
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+        }
+    }
+
+    buildFeatures {
+        buildConfig = false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

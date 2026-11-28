@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] call screen background: deep Pine gradient (same in day and night) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#FF1F4D47" android:centerColor="#FF13302C" android:endColor="#FF0A1513" />
+</shape>

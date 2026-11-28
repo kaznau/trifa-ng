@@ -1321,8 +1321,8 @@ public class TrifaToxService extends Service
         }
         else
         {
-            tox_self_set_name("TRIfA " + my_tox_id_local.substring(0, 4));
-            global_my_name = ("TRIfA " + my_tox_id_local.substring(0, 4));
+            tox_self_set_name("TRIfA-ng " + my_tox_id_local.substring(0, 4));
+            global_my_name = ("TRIfA-ng " + my_tox_id_local.substring(0, 4));
             Log.i(TAG, "AAA:005");
         }
 
@@ -1340,8 +1340,8 @@ public class TrifaToxService extends Service
         }
         else
         {
-            tox_self_set_status_message("this is TRIfA");
-            global_my_status_message = "this is TRIfA";
+            tox_self_set_status_message("this is TRIfA-ng");
+            global_my_status_message = "this is TRIfA-ng";
             Log.i(TAG, "AAA:010");
         }
         Log.i(TAG, "AAA:011");
@@ -1802,6 +1802,8 @@ public class TrifaToxService extends Service
                     append_logger_msg(TAG + "::" + "entering BATTERY SAVINGS MODE ... sleep for " + (sleep_in_sec) + "s");
 
                     // Mark the time we start sleeping
+                    // write a pending (deferred) savedata save before a possibly long sleep
+                    HelperGeneric.process_deferred_savedata_save(true);
                     battery_sleep_start_ms = System.currentTimeMillis();
                     HelperGeneric.battery_sleep_log_add("SLEEP_ENTER:target=" + (sleep_in_sec) + "s");
 
@@ -1878,6 +1880,7 @@ public class TrifaToxService extends Service
 
                     long t4 = System.nanoTime() / 1_000_000;
                     tox_iterate();
+                    HelperGeneric.process_deferred_savedata_save(false); // saves requested by tox callbacks
                     long t5 = System.nanoTime() / 1_000_000;
                     if ((t5 - t4) > 10000) HelperGeneric.battery_sleep_log_add("SLOW_LOOP:part=tox_iterate_post_sleep|dur=" + (t5 - t4) + "ms");
 
@@ -2147,6 +2150,7 @@ public class TrifaToxService extends Service
 
             long t_iter = System.nanoTime() / 1_000_000;
             MainActivity.tox_iterate();
+            HelperGeneric.process_deferred_savedata_save(false); // saves requested by tox callbacks
             long t_iter_end = System.nanoTime() / 1_000_000;
             if ((t_iter_end - t_iter) > 10000) HelperGeneric.battery_sleep_log_add("SLOW_LOOP:part=tox_iterate_main|dur=" + (t_iter_end - t_iter) + "ms");
 
@@ -2338,6 +2342,17 @@ public class TrifaToxService extends Service
         try
         {
             NativeAudio.shutdownEngine();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        try
+        {
+            // still on the tox thread, Tox still alive: write a save that tox callbacks requested
+            // after the shutdown save in stop_tox_fg()
+            HelperGeneric.process_deferred_savedata_save(true);
         }
         catch (Exception e)
         {

@@ -18,7 +18,7 @@
     <string name="title_activity_conferencepeerinfo">पीरइन्फो</string>
     <string name="title_activity_grouppeerinfo">ग्रुप पीरइन्फो</string>
     <string name="title_activity_set_password">खुणेचा शब्द सेट करा</string>
-    <string name="title_activity_share">TRIfA सह उघडा</string>
+    <string name="title_activity_share">TRIfA-ng सह उघडा</string>
     <string name="title_activity_maintenance">देखभाल</string>
     <string name="pref_title_auto_accept_image">आपोआप प्रतिमा स्वीकारा</string>
     <string name="pref_description_auto_accept_image">12 मेगाबाइट आकारापर्यंत प्रतिमा आणि फोटो स्वयं स्वीकारा</string>

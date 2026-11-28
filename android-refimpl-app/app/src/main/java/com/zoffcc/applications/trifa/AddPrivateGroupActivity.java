@@ -51,13 +51,14 @@ public class AddPrivateGroupActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite] back arrow
 
         groupname_text = (EditText) findViewById(R.id.group_new_group_name);
         button_add = (Button) findViewById(R.id.friend_addgroup);
         new_group_inputlayout = (TextInputLayout) findViewById(R.id.new_group_inputlayout);
 
         groupname_text.setText("");
-        new_group_inputlayout.setError("No Group Name");
+        // [TRIfA-Suite] no error before the user has typed; the button stays disabled
         // new_group_inputlayout.setError(null);
         button_add.setEnabled(false);
 
@@ -127,5 +128,13 @@ public class AddPrivateGroupActivity extends AppCompatActivity
     public void cancel_clicked(View v)
     {
         finish();
+    }
+
+    // [TRIfA-Suite] toolbar back arrow behaves exactly like the system back key
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

@@ -329,7 +329,7 @@ public class CrashActivity extends AppCompatActivity implements Logging.AsyncRes
         {
             Log.i(TAG, "processFinish:MainActivity.main_activity_s=" + MainActivity.main_activity_s);
             MainActivity.main_activity_s.sendEmailWithAttachment(this, "feedback@zanavi.cc",
-                                                                 "TRIfA Crashlog (a:" + android.os.Build.VERSION.SDK +
+                                                                 "TRIfA-ng Crashlog (a:" + android.os.Build.VERSION.SDK +
                                                                  ")", feedback_text, full_file_name,
                                                                  full_file_name_suppl);
         }

@@ -298,6 +298,8 @@ public class GroupMessageListActivity extends AppCompatActivity
     static MenuItem amode_info_menu_item = null;
     static boolean oncreate_finished = false;
     SearchView messageSearchView = null;
+    // [TRIfA-Suite] Telegram-style single header
+    ChatHeader chat_header = null;
     static long update_group_all_users_last_trigger_ts = 0;
     //
     static long last_processed_camera_frame = -1;
@@ -402,6 +404,13 @@ public class GroupMessageListActivity extends AppCompatActivity
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
+        // [TRIfA-Suite] Telegram-like up navigation: a visible back arrow that
+        // performs exactly the same action as the system back button.
+        if (getSupportActionBar() != null)
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
         final Drawable drawer_header_icon = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_group).color(
                 getResources().getColor(R.color.md_dark_primary_text)).sizeDp(100);
@@ -432,7 +441,7 @@ public class GroupMessageListActivity extends AppCompatActivity
         group_message_drawer = new DrawerBuilder().withActivity(this).withAccountHeader(
                 group_message_drawer_header).withInnerShadow(false).withRootView(
                 R.id.drawer_container).withShowDrawerOnFirstLaunch(false).withActionBarDrawerToggleAnimated(
-                true).withActionBarDrawerToggle(true).withToolbar(toolbar).withTranslucentStatusBar(
+                true).withActionBarDrawerToggle(false).withToolbar(toolbar).withTranslucentStatusBar(
                 false).withOnDrawerItemClickListener(new Drawer.OnDrawerItemClickListener()
         {
             @Override
@@ -454,6 +463,22 @@ public class GroupMessageListActivity extends AppCompatActivity
             }
         }).build();
 
+        // [TRIfA-Suite] Telegram layout: the header shows a back arrow and the
+        // member list lives in the group Info screen. The drawer object is kept
+        // (other code still feeds it) but can no longer be opened.
+        try
+        {
+            group_message_drawer.getDrawerLayout().setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+            if (getSupportActionBar() != null)
+            {
+                getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            }
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
 
         HelperGeneric.perf_log(TAG, "group/act:onCreate:drawer+header +" + (SystemClock.elapsedRealtime() - perf_t) + "ms");
         perf_t = SystemClock.elapsedRealtime();
@@ -463,6 +488,7 @@ public class GroupMessageListActivity extends AppCompatActivity
         messageSearchView = (SearchView) findViewById(R.id.group_search_view_messages);
         messageSearchView.setQueryHint(getString(R.string.messages_search_default_text));
         messageSearchView.setIconifiedByDefault(true);
+        install_chat_header();
 
         try
         {
@@ -968,8 +994,8 @@ public class GroupMessageListActivity extends AppCompatActivity
         ml_status_icon.setVisibility(View.INVISIBLE);
 
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
-        final Drawable d3 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_video).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        final Drawable d3 = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_video).mutate();
+        d3.setTint(getResources().getColor(R.color.tg_on_header)); // header icon, no call active
         ml_video_icon.setImageDrawable(d3);
         ngc_video_view_container.setVisibility(View.GONE);
 
@@ -1084,9 +1110,7 @@ public class GroupMessageListActivity extends AppCompatActivity
         perf_t = SystemClock.elapsedRealtime();
 
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
-        final Drawable d1 = new IconicsDrawable(getBaseContext()).icon(
-                GoogleMaterial.Icon.gmd_sentiment_satisfied).color(getResources().getColor(R.color.icon_colors)).sizeDp(
-                80);
+        final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_emoji);
 
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
         insert_emoji.setImageDrawable(d1);
@@ -1102,9 +1126,8 @@ public class GroupMessageListActivity extends AppCompatActivity
         });
 
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
-        // final Drawable add_attachement_icon = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_attachment).color(getResources().getColor(R.color.colorPrimaryDark)).sizeDp(80);
-        final Drawable send_message_icon = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_send).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        // final Drawable add_attachement_icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_attach);
+        final Drawable send_message_icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_send);
 
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
         attachemnt_instead_of_send = true;
@@ -1112,8 +1135,7 @@ public class GroupMessageListActivity extends AppCompatActivity
         ml_button_01.setImageDrawable(send_message_icon);
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
 
-        final Drawable d2 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_phone).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        final Drawable d2 = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_call);
         ml_phone_icon.setImageDrawable(d2);
         if (com.zoffcc.applications.trifa.MainActivity.INSANE_TRACE_LOGGING) { com.zoffcc.applications.trifa.HelperGeneric.log_source_line(); }
 
@@ -1192,7 +1214,7 @@ public class GroupMessageListActivity extends AppCompatActivity
                             }
                             catch (Exception e)
                             {
-                                ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                 v.setBackgroundColor(Color.TRANSPARENT);
                                 set_recording_pop_visibilty_s(false);
                                 ml_is_recording = false;
@@ -1214,7 +1236,7 @@ public class GroupMessageListActivity extends AppCompatActivity
                                 }
                                 catch (Exception e)
                                 {
-                                    ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                    ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                     v.setBackgroundColor(Color.TRANSPARENT);
                                     set_recording_pop_visibilty_s(false);
                                     ml_is_recording = false;
@@ -1234,7 +1256,7 @@ public class GroupMessageListActivity extends AppCompatActivity
                                 if (count > 50)
                                 {
                                     // HINT: just in case of an endless loop, we return here
-                                    ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                    ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                     v.setBackgroundColor(Color.TRANSPARENT);
                                     set_recording_pop_visibilty_s(false);
                                     ml_is_recording = false;
@@ -1254,7 +1276,7 @@ public class GroupMessageListActivity extends AppCompatActivity
                             if (!rec_start_result)
                             {
                                 // HINT: some problem on starting the recording
-                                ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                 v.setBackgroundColor(Color.TRANSPARENT);
                                 set_recording_pop_visibilty_s(false);
                                 ml_is_recording = false;
@@ -1297,7 +1319,7 @@ public class GroupMessageListActivity extends AppCompatActivity
                             Log.i(TAG, "onCreate:record_audio:EE:" + e.getMessage());
                             e.printStackTrace();
                         }
-                        ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                        ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                         v.setBackgroundColor(Color.TRANSPARENT);
                         set_recording_pop_visibilty_s(false);
 
@@ -1513,11 +1535,11 @@ public class GroupMessageListActivity extends AppCompatActivity
             final float font_scale = getResources().getConfiguration().fontScale;
             if (font_scale > 1.0f)
             {
-                ml_maintext.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f / font_scale);
+                ml_maintext.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f / font_scale);
             }
             else
             {
-                ml_maintext.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
+                ml_maintext.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
             }
         }
         catch (Exception e)
@@ -1574,9 +1596,11 @@ public class GroupMessageListActivity extends AppCompatActivity
 
                             if (peer_count > -1)
                             {
-                                ml_maintext.setText(
-                                        f_name + "\n" + getString(R.string.GroupActivityActive) + " " + peer_count +
-                                        " " + getString(R.string.GroupActivityOffline) + " " + frozen_peer_count);
+                                ml_maintext.setText(f_name);
+                                if (chat_header != null)
+                                {
+                                    chat_header.set_subtitle(getString(R.string.tg_group_peers, peer_count, frozen_peer_count), false);
+                                }
                             }
                             else
                             {
@@ -2060,7 +2084,7 @@ public class GroupMessageListActivity extends AppCompatActivity
         Log.i(TAG, "onPause");
         super.onPause();
 
-        ml_button_recaudio.setImageResource(R.drawable.baseline_keyboard_voice_24);
+        ml_button_recaudio.setImageResource(R.drawable.ic_tg_mic);
         ml_button_recaudio.setBackgroundColor(Color.TRANSPARENT);
         set_recording_pop_visibilty_s(false);
         ml_is_recording = false;
@@ -2107,7 +2131,7 @@ public class GroupMessageListActivity extends AppCompatActivity
             emojiPopup.dismiss();
         }
         super.onStop();
-        ml_button_recaudio.setImageResource(R.drawable.baseline_keyboard_voice_24);
+        ml_button_recaudio.setImageResource(R.drawable.ic_tg_mic);
         ml_button_recaudio.setBackgroundColor(Color.TRANSPARENT);
         ml_is_recording = false;
         ml_is_rec_ok = false;
@@ -2343,8 +2367,7 @@ public class GroupMessageListActivity extends AppCompatActivity
             @Override
             public void onEmojiPopupShown()
             {
-                final Drawable d1 = new IconicsDrawable(getBaseContext()).icon(FontAwesome.Icon.faw_keyboard).color(
-                        getResources().getColor(R.color.icon_colors)).sizeDp(80);
+                final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_keyboard);
 
                 insert_emoji.setImageDrawable(d1);
                 // insert_emoji.setImageResource(R.drawable.about_icon_email);
@@ -2361,9 +2384,7 @@ public class GroupMessageListActivity extends AppCompatActivity
             @Override
             public void onEmojiPopupDismiss()
             {
-                final Drawable d1 = new IconicsDrawable(getBaseContext()).icon(
-                        GoogleMaterial.Icon.gmd_sentiment_satisfied).color(
-                        getResources().getColor(R.color.icon_colors)).sizeDp(80);
+                final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_emoji);
 
                 insert_emoji.setImageDrawable(d1);
                 // insert_emoji.setImageResource(R.drawable.emoji_ios_category_people);
@@ -2967,9 +2988,58 @@ public class GroupMessageListActivity extends AppCompatActivity
         return ret;
     }
 
+    // [TRIfA-Suite] header: avatar, more menu, profile tap ----------------
+    private void install_chat_header()
+    {
+        chat_header = new ChatHeader(this, messageSearchView);
+        try
+        {
+            ((de.hdodenhof.circleimageview.CircleImageView) chat_header.avatar()).setImageDrawable(
+                    UxAvatar.placeholder(this, group_id, R.drawable.ic_tg_group));
+        }
+        catch (Exception ignored)
+        {
+        }
+        final Runnable open_info = new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                try
+                {
+                    Intent intent = new Intent(GroupMessageListActivity.this, GroupInfoActivity.class);
+                    intent.putExtra("group_id", group_id);
+                    startActivity(intent);
+                }
+                catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+            }
+        };
+        chat_header.set_on_profile_click(open_info);
+        chat_header.add_search_menu_entry();
+        chat_header.add_menu(R.string.tg_menu_media, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                if (group_gallery_btn != null)
+                {
+                    group_gallery_btn.performClick();
+                }
+            }
+        });
+        chat_header.add_menu(R.string.tg_menu_info, open_info);
+    }
+
     @Override
     public void onBackPressed()
     {
+        if ((chat_header != null) && chat_header.close_search())
+        {
+            return;
+        }
         if (group_message_drawer.isDrawerOpen())
         {
             group_message_drawer.closeDrawer();
@@ -4698,5 +4768,18 @@ public class GroupMessageListActivity extends AppCompatActivity
         Intent intent = new Intent(this, MediaGalleryActivity.class);
         intent.putExtra("group_identifier", group_id);
         startActivity(intent);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        if (item.getItemId() == android.R.id.home)
+        {
+            // Exactly the system back path (closes a drawer first), so "up" and
+            // "back" can never diverge.
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

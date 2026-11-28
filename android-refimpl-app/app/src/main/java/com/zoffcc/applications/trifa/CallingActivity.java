@@ -138,6 +138,9 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
     private boolean Videocall_audio_play_thread_running = false;
     static ViewGroup calling_activity_top_viewgroup_vg;
     static ImageView caller_avatar_view;
+    static View call_hero = null; // [TRIfA-Suite]
+    static TextView call_hero_name = null;
+    static TextView call_hero_status = null;
     static ImageButton accept_button = null;
     ImageButton decline_button = null;
     static ImageButton camera_toggle_button = null;
@@ -295,15 +298,15 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         int conn_status = tox_friend_get_connection_status(tox_friend_by_public_key__wrapper(Callstate.friend_pubkey));
         if (conn_status == ToxVars.TOX_CONNECTION.TOX_CONNECTION_UDP.value)
         {
-            calling_friend_online_status.setBackgroundColor(Color.parseColor("#04b431"));
+            calling_friend_online_status.setBackgroundColor(Color.parseColor("#3FC27A"));
         }
         else if (conn_status == ToxVars.TOX_CONNECTION.TOX_CONNECTION_TCP.value)
         {
-            calling_friend_online_status.setBackgroundColor(Color.parseColor("#ffce00"));
+            calling_friend_online_status.setBackgroundColor(Color.parseColor("#D9922B"));
         }
         else
         {
-            calling_friend_online_status.setBackgroundColor(Color.parseColor("#ff0000"));
+            calling_friend_online_status.setBackgroundColor(Color.parseColor("#E5484D"));
         }
 
         audio_bar_in_v = (BarLevelDrawable) findViewById(R.id.audio_bar_in_v);
@@ -345,6 +348,27 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         calling_activity_top_viewgroup_vg = (ViewGroup) findViewById(R.id.calling_activity_top_viewgroup);
 
         caller_avatar_view = (ImageView) findViewById(R.id.caller_avatar_view);
+        // [TRIfA-Suite] Pine call hero: round avatar, name and a status line
+        call_hero = findViewById(R.id.call_hero);
+        call_hero_name = findViewById(R.id.call_hero_name);
+        call_hero_status = findViewById(R.id.call_hero_status);
+        try
+        {
+            caller_avatar_view.setClipToOutline(true);
+            call_hero_name.setText(Callstate.friend_alias_name);
+        }
+        catch (Exception ignored)
+        {
+        }
+        update_hero_status();
+        try
+        {
+            // [TRIfA-Suite] the video quality slider means nothing in an audio call
+            findViewById(R.id.quality_slider_container).setVisibility(Callstate.audio_call ? View.GONE : View.VISIBLE);
+        }
+        catch (Exception ignored)
+        {
+        }
 
         video_box_self_preview_01 = findViewById(R.id.video_box_self_preview_01);
         video_box_left_top_01 = findViewById(R.id.video_box_left_top_01);
@@ -563,8 +587,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
 
         try
         {
-            final Drawable d1 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_face).color(
-                    getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
+            final Drawable d1 = UxAvatar.placeholder(this, Callstate.friend_pubkey) /* [TRIfA-Suite] */;
             caller_avatar_view.setImageDrawable(d1);
 
             String fname = get_vfs_image_filename_friend_avatar(
@@ -768,13 +791,13 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         {
             if (!dh._Detect())
             {
-                video_box_speaker_button.setText("Speaker: ON");
+                video_box_speaker_button.setText(R.string.tg_call_speaker_on);
                 AudioManager manager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                 set_audio_to_loudspeaker(manager);
             }
             else
             {
-                video_box_speaker_button.setText("Speaker: OFF");
+                video_box_speaker_button.setText(R.string.tg_call_speaker_off);
             }
         }
         catch (Exception ignored)
@@ -792,11 +815,11 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                     {
                         if (Callstate.audio_speaker == false)
                         {
-                            video_box_speaker_button.setText("Speaker: OFF");
+                            video_box_speaker_button.setText(R.string.tg_call_speaker_off);
                         }
                         else
                         {
-                            video_box_speaker_button.setText("Speaker: ON");
+                            video_box_speaker_button.setText(R.string.tg_call_speaker_on);
                         }
                     }
                     catch (Exception e)
@@ -811,12 +834,12 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                         if (Callstate.audio_speaker == false)
                         {
                             set_audio_to_loudspeaker(audio_manager_s);
-                            video_box_speaker_button.setText("Speaker: ON");
+                            video_box_speaker_button.setText(R.string.tg_call_speaker_on);
                         }
                         else
                         {
                             set_audio_to_ear(audio_manager_s);
-                            video_box_speaker_button.setText("Speaker: OFF");
+                            video_box_speaker_button.setText(R.string.tg_call_speaker_off);
                         }
                     }
                     catch (Exception e)
@@ -834,7 +857,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
 
         try
         {
-            video_box_aec_button.setText("AEC: " + get_aec_active());
+            video_box_aec_button.setText(video_box_aec_button.getContext().getString(R.string.tg_call_aec, (get_aec_active() == 1) ? "on" : "off"));
         }
         catch (Exception e)
         {
@@ -848,7 +871,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                 {
                     try
                     {
-                        video_box_aec_button.setText("AEC: " + get_aec_active());
+                        video_box_aec_button.setText(video_box_aec_button.getContext().getString(R.string.tg_call_aec, (get_aec_active() == 1) ? "on" : "off"));
                     }
                     catch (Exception e)
                     {
@@ -860,7 +883,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                     try
                     {
                         set_aec_active(1 - get_aec_active());
-                        video_box_aec_button.setText("AEC: " + get_aec_active());
+                        video_box_aec_button.setText(video_box_aec_button.getContext().getString(R.string.tg_call_aec, (get_aec_active() == 1) ? "on" : "off"));
                     }
                     catch (Exception e)
                     {
@@ -965,8 +988,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
             misc_button.setVisibility(View.VISIBLE);
             misc_button_pad.setVisibility(View.VISIBLE);
 
-            Drawable d8 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_touch_app).backgroundColor(
-                    Color.TRANSPARENT).color(getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+            Drawable d8 = UxCall.button(this, "touch_app", false);
             misc_button.setImageDrawable(d8);
 
             misc_button.setOnTouchListener(new View.OnTouchListener()
@@ -978,9 +1000,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                     {
                         try
                         {
-                            Drawable d1a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_touch_app).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.md_green_600)).sizeDp(50);
+                            Drawable d1a = UxCall.button(v.getContext(), "touch_app", true);
                             misc_button.setImageDrawable(d1a);
                         }
                         catch (Exception e)
@@ -992,9 +1012,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                     {
                         try
                         {
-                            Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_touch_app).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+                            Drawable d2a = UxCall.button(v.getContext(), "touch_app", false);
                             misc_button.setImageDrawable(d2a);
 
                             // send misc. message to friend, and do NOT save to DB
@@ -1023,8 +1041,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
             misc_button_pad.setVisibility(View.GONE);
         }
 
-        final Drawable d1 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_mic).backgroundColor(
-                Color.TRANSPARENT).color(getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+        final Drawable d1 = UxCall.button(this, "mic", false);
         mute_button.setImageDrawable(d1);
         mute_button.setOnTouchListener(new View.OnTouchListener()
         {
@@ -1038,16 +1055,12 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                         // if (audio_manager_s.isMicrophoneMute())
                         if (trifa_is_MicrophoneMute)
                         {
-                            Drawable d1a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_mic_off).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.md_green_600)).sizeDp(50);
+                            Drawable d1a = UxCall.button(v.getContext(), "mic_off", true);
                             mute_button.setImageDrawable(d1a);
                         }
                         else
                         {
-                            Drawable d1a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_mic).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.md_green_600)).sizeDp(50);
+                            Drawable d1a = UxCall.button(v.getContext(), "mic", true);
                             mute_button.setImageDrawable(d1a);
                         }
                     }
@@ -1065,18 +1078,14 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                         {
                             audio_manager_s.setMicrophoneMute(false);
                             trifa_is_MicrophoneMute = false;
-                            Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_mic).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+                            Drawable d2a = UxCall.button(v.getContext(), "mic", false);
                             mute_button.setImageDrawable(d2a);
                         }
                         else
                         {
                             audio_manager_s.setMicrophoneMute(true);
                             trifa_is_MicrophoneMute = true;
-                            Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                    GoogleMaterial.Icon.gmd_mic_off).backgroundColor(Color.TRANSPARENT).color(
-                                    getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+                            Drawable d2a = UxCall.button(v.getContext(), "mic_off", false);
                             mute_button.setImageDrawable(d2a);
                             audio_bar_in_v.setLevel(0);
                         }
@@ -1094,19 +1103,17 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         // on startup always use front camera
         active_camera_type = FRONT_CAMERA_USED;
 
-        final Drawable d3 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_highlight_off).backgroundColor(
-                Color.TRANSPARENT).color(Color.parseColor("#A0FF0000")).sizeDp(50);
+        final Drawable d3 = UxCall.button(this, "highlight_off", false);
         decline_button.setImageDrawable(d3);
         // #AARRGGBB
 
-        final Drawable d4 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_check_circle).backgroundColor(
-                Color.TRANSPARENT).color(Color.parseColor("#EF088A29")).sizeDp(50);
+        final Drawable d4 = UxCall.button(this, "check_circle", false);
         accept_button.setImageDrawable(d4);
 
         if (Callstate.accepted_call == 1)
         {
             // HINT: also when starting a call ourselves!!
-            caller_avatar_view.setVisibility(View.VISIBLE);
+            set_caller_hero_visible(View.VISIBLE);
             accept_button.setVisibility(View.GONE);
             camera_toggle_button.setVisibility(View.VISIBLE);
             mute_button.setVisibility(View.VISIBLE);
@@ -1116,7 +1123,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         }
         else
         {
-            caller_avatar_view.setVisibility(View.VISIBLE);
+            set_caller_hero_visible(View.VISIBLE);
             accept_button.setVisibility(View.VISIBLE);
             camera_toggle_button.setVisibility(View.GONE);
             mute_button.setVisibility(View.GONE);
@@ -1126,15 +1133,13 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
 
         if (active_camera_type == FRONT_CAMERA_USED)
         {
-            final Drawable d5 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_camera_front).backgroundColor(
-                    Color.TRANSPARENT).color(getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+            final Drawable d5 = UxCall.button(this, "camera_front", false);
             camera_toggle_button.setImageDrawable(d5);
             Log.i(TAG, "active_camera_type(5)=" + active_camera_type);
         }
         else
         {
-            final Drawable d6 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_camera_rear).backgroundColor(
-                    Color.TRANSPARENT).color(getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+            final Drawable d6 = UxCall.button(this, "camera_rear", false);
             camera_toggle_button.setImageDrawable(d6);
             Log.i(TAG, "active_camera_type(6)=" + active_camera_type);
         }
@@ -1151,16 +1156,12 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
 
                     if (active_camera_type == FRONT_CAMERA_USED)
                     {
-                        Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                GoogleMaterial.Icon.gmd_camera_front).backgroundColor(Color.TRANSPARENT).color(
-                                getResources().getColor(R.color.md_green_600)).sizeDp(7);
+                        Drawable d2a = UxCall.button(v.getContext(), "camera_front", true);
                         camera_toggle_button.setImageDrawable(d2a);
                     }
                     else
                     {
-                        Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                GoogleMaterial.Icon.gmd_camera_rear).backgroundColor(Color.TRANSPARENT).color(
-                                getResources().getColor(R.color.md_green_600)).sizeDp(7);
+                        Drawable d2a = UxCall.button(v.getContext(), "camera_rear", true);
                         camera_toggle_button.setImageDrawable(d2a);
                     }
                 }
@@ -1170,16 +1171,12 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
 
                     if (active_camera_type == FRONT_CAMERA_USED)
                     {
-                        Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                GoogleMaterial.Icon.gmd_camera_rear).backgroundColor(Color.TRANSPARENT).color(
-                                getResources().getColor(R.color.colorPrimaryDark)).sizeDp(7);
+                        Drawable d2a = UxCall.button(v.getContext(), "camera_rear", false);
                         camera_toggle_button.setImageDrawable(d2a);
                     }
                     else
                     {
-                        Drawable d2a = new IconicsDrawable(v.getContext()).icon(
-                                GoogleMaterial.Icon.gmd_camera_front).backgroundColor(Color.TRANSPARENT).color(
-                                getResources().getColor(R.color.colorPrimaryDark)).sizeDp(7);
+                        Drawable d2a = UxCall.button(v.getContext(), "camera_front", false);
                         camera_toggle_button.setImageDrawable(d2a);
                     }
 
@@ -1277,7 +1274,7 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                             Callstate.accepted_call = 1;
                             Log.i(TAG, "accept_button:onTouch:005");
 
-                            caller_avatar_view.setVisibility(View.GONE);
+                            set_caller_hero_visible(View.GONE);
                             accept_button.setVisibility(View.GONE);
                             camera_toggle_button.setVisibility(View.VISIBLE);
                             mute_button.setVisibility(View.VISIBLE);
@@ -1459,15 +1456,15 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                 {
                     if (conn_status == ToxVars.TOX_CONNECTION.TOX_CONNECTION_UDP.value)
                     {
-                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#04b431"));
+                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#3FC27A"));
                     }
                     else if (conn_status == ToxVars.TOX_CONNECTION.TOX_CONNECTION_TCP.value)
                     {
-                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#ffce00"));
+                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#D9922B"));
                     }
                     else
                     {
-                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#ff0000"));
+                        calling_friend_online_status.setBackgroundColor(Color.parseColor("#E5484D"));
                     }
                 }
                 catch (Exception e)
@@ -1506,23 +1503,21 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                 {
                     // Log.i(TAG, "update_top_text_line(2c):top_text_line_str3=" + top_text_line_str3);
 
-                    if ((top_text_line_str3 != "") || (top_text_line_str4 != ""))
+                    // [TRIfA-Suite] "name \u00B7 3s \u00B7 info" instead of "name:3s:info:"
+                    final StringBuilder sb = new StringBuilder();
+                    for (String part : new String[]{top_text_line_str1, top_text_line_str2, top_text_line_str3,
+                                                    top_text_line_str4})
                     {
-                        top_text_line.setText(
-                                top_text_line_str1 + ":" + top_text_line_str2 + ":" + top_text_line_str3 + ":" +
-                                top_text_line_str4);
-                    }
-                    else
-                    {
-                        if (top_text_line_str2 != "")
+                        if ((part != null) && (part.length() > 0))
                         {
-                            top_text_line.setText(top_text_line_str1 + ":" + top_text_line_str2);
-                        }
-                        else
-                        {
-                            top_text_line.setText(top_text_line_str1);
+                            if (sb.length() > 0)
+                            {
+                                sb.append(" \u00B7 ");
+                            }
+                            sb.append(part);
                         }
                     }
+                    top_text_line.setText(sb.toString());
                 }
                 catch (Exception e)
                 {
@@ -2536,8 +2531,89 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
         }
     }
 
+    /**
+     * [TRIfA-Suite] The hero (avatar, name, status) covers the video while a
+     * call rings. For an audio call it stays up for the whole call, because
+     * there is no video to show; the old code hid it and left a black screen.
+     */
+    static void set_caller_hero_visible(int visibility)
+    {
+        try
+        {
+            int v = visibility;
+            if ((v != View.VISIBLE) && Callstate.audio_call)
+            {
+                v = View.VISIBLE;
+            }
+            caller_avatar_view.setVisibility(View.VISIBLE);
+            if (call_hero != null)
+            {
+                call_hero.setVisibility(v);
+            }
+            if (top_text_line != null)
+            {
+                top_text_line.setVisibility((v == View.VISIBLE) ? View.INVISIBLE : View.VISIBLE);
+            }
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    /** [TRIfA-Suite] "Incoming video call" / "Calling..." / "1:23" under the name. */
+    static void update_hero_status()
+    {
+        try
+        {
+            if (call_hero_status == null)
+            {
+                return;
+            }
+            final Context c = call_hero_status.getContext();
+            String t;
+            boolean running = false;
+            if (Callstate.accepted_call == 1)
+            {
+                if (Callstate.call_start_timestamp != -1)
+                {
+                    t = format_timeduration_from_seconds(
+                            (System.currentTimeMillis() - Callstate.call_start_timestamp) / 1000);
+                    running = true;
+                }
+                else
+                {
+                    t = c.getString(R.string.tg_call_calling);
+                }
+            }
+            else
+            {
+                t = c.getString(Callstate.audio_call ? R.string.tg_call_incoming_audio : R.string.tg_call_incoming_video);
+            }
+            call_hero_status.setText(t);
+            if ((Callstate.accepted_call != 1) && (call_hero != null) && (call_hero.getVisibility() == View.VISIBLE))
+            {
+                // while it rings only the hero and answer / decline are shown
+                if (video_box_aec != null) video_box_aec.setVisibility(View.INVISIBLE);
+                if (video_speaker_aec != null) video_speaker_aec.setVisibility(View.INVISIBLE);
+                if (box_right_volumeslider_01 != null) box_right_volumeslider_01.setVisibility(View.INVISIBLE);
+            }
+            if ((call_hero != null) && (call_hero.getVisibility() == View.VISIBLE) && running &&
+                (video_box_left_top_01 != null))
+            {
+                // the hero already shows the duration
+                video_box_left_top_01.setVisibility(View.INVISIBLE);
+            }
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
     void update_call_time()
     {
+        update_hero_status(); // [TRIfA-Suite]
         if (Callstate.accepted_call == 1)
         {
             if (Callstate.call_start_timestamp != -1)
@@ -2576,17 +2652,13 @@ public class CallingActivity extends AppCompatActivity implements CameraWrapper.
                     else if (Callstate.audio_device == 1)
                     {
                         Log.i(TAG, "update_audio_device_icon:headset");
-                        Drawable d4 = new IconicsDrawable(ca).icon(GoogleMaterial.Icon.gmd_headset).backgroundColor(
-                                Color.TRANSPARENT).color(ca.getResources().getColor(R.color.colorPrimaryDark)).sizeDp(
-                                80);
+                        Drawable d4 = UxCall.plain(ca, "headset");
                         audio_device_icon.setImageDrawable(d4);
                     }
                     else if (Callstate.audio_device == 2)
                     {
                         Log.i(TAG, "update_audio_device_icon:bluetooth");
-                        Drawable d4 = new IconicsDrawable(ca).icon(
-                                GoogleMaterial.Icon.gmd_bluetooth_audio).backgroundColor(Color.TRANSPARENT).color(
-                                ca.getResources().getColor(R.color.colorPrimaryDark)).sizeDp(80);
+                        Drawable d4 = UxCall.plain(ca, "bluetooth_audio");
                         audio_device_icon.setImageDrawable(d4);
                     }
                     else // audio_device == ??

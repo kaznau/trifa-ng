@@ -147,9 +147,9 @@ public class SetPasswordActivity extends AppCompatActivity
 
         try
         {
-            githash_text.setText("build: " + BuildConfig.GitHash +
-                                 "\n" + "API: " + Build.VERSION.SDK_INT + "            " +
-                                 "\n" + "ABI: " + abis + "            ");
+            // [trifa-ng] one centred line instead of three space-padded monospace lines
+            githash_text.setText("v" + BuildConfig.VERSION_NAME + "  ·  " + BuildConfig.GitHash +
+                                 "  ·  API " + Build.VERSION.SDK_INT + "  ·  " + abis);
         }
         catch(Exception ignored)
         {

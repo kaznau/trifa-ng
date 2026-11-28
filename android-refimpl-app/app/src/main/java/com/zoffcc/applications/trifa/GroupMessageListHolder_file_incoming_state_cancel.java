@@ -240,7 +240,7 @@ public class GroupMessageListHolder_file_incoming_state_cancel extends RecyclerV
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -407,7 +407,7 @@ public class GroupMessageListHolder_file_incoming_state_cancel extends RecyclerV
             textView.setAutoLinkTextHighlight(message__text, group_search_messages_text);
         }
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
         boolean have_avatar_for_pubkey = false;
         FriendList fl_temp = null;
@@ -646,7 +646,7 @@ public class GroupMessageListHolder_file_incoming_state_cancel extends RecyclerV
             {
                 ft_share_button.setVisibility(View.GONE);
             }
-            ft_export_button.setImageResource(android.R.drawable.ic_menu_save);
+            ft_export_button.setImageResource(R.drawable.ic_ft_save);
         }
         catch(Exception e)
         {

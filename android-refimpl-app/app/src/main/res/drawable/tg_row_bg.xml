@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat full-width chat-list row: opaque surface (it must hide the swipe
+     reveal layer behind it) + pressed ripple. No card, no corners, no border. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/tg_pressed">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tg_surface" />
+        </shape>
+    </item>
+</ripple>

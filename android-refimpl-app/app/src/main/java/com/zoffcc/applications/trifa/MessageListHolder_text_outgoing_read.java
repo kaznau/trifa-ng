@@ -162,7 +162,7 @@ public class MessageListHolder_text_outgoing_read extends RecyclerView.ViewHolde
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -211,12 +211,11 @@ public class MessageListHolder_text_outgoing_read extends RecyclerView.ViewHolde
 
         if ((m.msg_version == 1) || (get_friend_msgv3_capability(m.tox_friendpubkey) == 1))
         {
-            date_time.setText(unicode_ARROW_LEFT + long_date_time_format(m.sent_timestamp) + "\n" +
-                              unicode_Mobile_Phone_With_Arrow + long_date_time_format(m.rcvd_timestamp));
+            date_time.setText(UxFormat.bubble_time_pair(date_time.getContext(), m.sent_timestamp, m.rcvd_timestamp, R.string.tg_bubble_delivered)); // [TRIfA-Suite]
         }
         else
         {
-            date_time.setText(long_date_time_format(m.sent_timestamp));
+            date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
         }
 
 
@@ -244,12 +243,12 @@ public class MessageListHolder_text_outgoing_read extends RecyclerView.ViewHolde
         if (!m.read)
         {
             // not yet read
-            imageView.setImageResource(R.drawable.circle_red);
+            imageView.setImageResource(R.drawable.ic_msg_pending);
         }
         else
         {
             // msg read by other party
-            imageView.setImageResource(R.drawable.circle_green);
+            imageView.setImageResource(R.drawable.ic_msg_read);
         }
 
 
@@ -270,7 +269,7 @@ public class MessageListHolder_text_outgoing_read extends RecyclerView.ViewHolde
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
-        date_time.setVisibility(View.GONE);
+        date_time.setVisibility(View.VISIBLE); // [TRIfA-Suite] time sits inside every bubble now
         if (my_position != RecyclerView.NO_POSITION)
         {
             try

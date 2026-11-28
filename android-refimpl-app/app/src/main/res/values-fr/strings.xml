@@ -16,7 +16,7 @@
     <string name="title_activity_aboutpage">À propos de</string>
     <string name="title_activity_set_password">Définir le mot de passe</string>
     <string name="title_activity_check_password">Entrer le mot de passe</string>
-    <string name="title_activity_share">ouvrir avec TRIfA</string>
+    <string name="title_activity_share">ouvrir avec TRIfA-ng</string>
     <string name="title_activity_maintenance">Entretien</string>
     <string-array name="spinner_own_status_array">
         <item>En ligne</item>
@@ -213,7 +213,7 @@
     <string name="MainActivity_no_button">non</string>
     <string name="MainActivity_ok_take_me_there_button">OK, emmène-moi là-bas</string>
     <string name="MainActivity_info_dialog_title">INFO</string>
-    <string name="MainActivity_add_to_batt_opt">Veuillez ajouter TRIfA à la liste d\'exceptions pour l\'optimisation de la batterie !</string>
+    <string name="MainActivity_add_to_batt_opt">Veuillez ajouter TRIfA-ng à la liste d\'exceptions pour l\'optimisation de la batterie !</string>
     <string name="MainActivity_friend_is_typing">un ami tape ...</string>
     <string name="MainActivity_notification_new_message">nouveau message</string>
     <string name="MainActivity_notification_new_message2">nouveau message</string>
@@ -226,10 +226,10 @@
     <string name="MainActivity_notification_new_message3">nouveau message</string>
     <string name="MainActivity_notification_new_message4">nouveau message</string>
     <string name="MainActivity_notification_new_message5">nouveau message</string>
-    <string name="Aboutpage_0">Registre de crash de TRIfA</string>
+    <string name="Aboutpage_0">Registre de crash de TRIfA-ng</string>
     <string name="Aboutpage_2">envoyer un rapport de plantage par courriel</string>
     <string name="Aboutpage_4">lecture des informations de plantage ...</string>
-    <string name="Aboutpage_5a">TRIfA a Tox Client pour Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng a Tox Client pour Android</string>
     <string name="Aboutpage_5b">Version :</string>
     <string name="Aboutpage_6">Qu\'est-ce que Tox \?</string>
     <string name="Aboutpage_8">bibliothèques utilisées :</string>
@@ -341,7 +341,7 @@
     <string name="pref_description_window_security">L\'activation de ce paramètre ajoute FLAG_SECURE aux activités.
 \nIl empêche les captures d\'écran et l\'enregistrement d\'écran ainsi que l\'affichage du contenu dans l\'aperçu des récents</string>
     <string name="pref_title_window_security">empêcher les captures d’écran</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">partager des fichiers avec TRIfA via Share Intent.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">partager des fichiers avec TRIfA-ng via Share Intent.</string>
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">partager des fichiers</string>
     <string name="layout___own_pushurl">URL du Push :</string>
     <string name="layout___remove_own_pushurl">supprimer l’URL du Push</string>
@@ -367,7 +367,7 @@
     <string name="layout___capabilities">Capacités :</string>
     <string name="ProfileActivity_delete_avatar_dialog_title">Supprimer l\'image du profil</string>
     <string name="ProfileActivity_delete_avatar_dialog_text">Voulez-vous supprimer votre photo de profil \?</string>
-    <string name="MainActivity_setup_push_tip_text">Vous n\'avez pas installé l\'application de Notification Push et n\'avez pas configuré la Notification Push. TRIfA fonctionnera pleinement sans la notification Push, mais il doit être en ligne en permanence pour recevoir des messages. Avec la notification Push, vous pouvez économiser la batterie et la bande passante Internet.
+    <string name="MainActivity_setup_push_tip_text">Vous n\'avez pas installé l\'application de Notification Push et n\'avez pas configuré la Notification Push. TRIfA-ng fonctionnera pleinement sans la notification Push, mais il doit être en ligne en permanence pour recevoir des messages. Avec la notification Push, vous pouvez économiser la batterie et la bande passante Internet.
 \n
 \nVoulez-vous voir comment vous pouvez configurer la Notification Push maintenant \?</string>
     <string name="MainActivity_setup_push_tip_title">Configurer la notification push</string>
@@ -406,7 +406,7 @@
     <string name="MessageListHolder_file_outgoing_cancel_ft_title">annuler le transfert de fichiers</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_message">Voulez-vous annuler ce transfert de fichiers \?</string>
     <string name="pref_title_allow_open_encrypted_file_via_intent">ouvrir des fichiers à partir d\'un stockage crypté</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">ouvre des fichiers directement à partir d’un stockage crypté via Intent. Cela peut être potentiellement dangereux, car d’autres applications malveillantes pourraient ouvrir d’autres fichiers dans le stockage crypté de TRIfA.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">ouvre des fichiers directement à partir d’un stockage crypté via Intent. Cela peut être potentiellement dangereux, car d’autres applications malveillantes pourraient ouvrir d’autres fichiers dans le stockage crypté de TRIfA-ng.</string>
     <string name="MessageListHolder_file_incoming_cancel_ft_title">annuler le transfert de fichiers</string>
     <string name="MessageListHolder_file_incoming_cancel_ft_message">Voulez-vous annuler ce transfert de fichiers \?</string>
     <string name="pref_title_allow_push_server_ntfy">Autoriser le serveur ntfy.sh</string>

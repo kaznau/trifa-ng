@@ -4,7 +4,7 @@
     <string name="pref_title_X_zoom_incoming_video">Μεγέθυνση του Παραθύρου τηλεοπτικής κλήσης</string>
     <string name="pref_description_allow_screen_off_in_audio_call">Εάν αντιμετωπίζετε προβλήματα με την απενεργοποίηση της οθόνης σε μια ακουστική κλήση, ρυθμίστε το σε off</string>
     <string name="pref_title_allow_screen_off_in_audio_call">Απενεργοποίηση οθόνης</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">μοιραστείτε αρχεία στο TRIfA μέσω της πρόθεσης κοινής χρήσης.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">μοιραστείτε αρχεία στο TRIfA-ng μέσω της πρόθεσης κοινής χρήσης.</string>
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">κοινοποίηση αρχείων</string>
     <string name="pref_description_U_keep_nospam">κρατήστε την τιμή NoSpam. Αυτό δεν είναι ασφαλές, ενεργοποιήστε το μόνο αν ξέρετε τι κάνετε!</string>
     <string name="pref_title_U_keep_nospam">NoSpam</string>
@@ -67,7 +67,7 @@
     <string name="pref_title_auto_accept_image">αυτόματη αποδοχή εικόνων</string>
     <string name="pref_header_general">Γενικά</string>
     <string name="title_activity_maintenance">Συντήρηση</string>
-    <string name="title_activity_share">άνοιγμα με το TRIfA</string>
+    <string name="title_activity_share">άνοιγμα με το TRIfA-ng</string>
     <string name="title_activity_check_password">Εισαγωγή κωδικού πρόσβασης</string>
     <string name="title_activity_set_password">Ορίστε κωδικό</string>
     <string name="title_activity_aboutpage">Σχετικά με</string>
@@ -137,10 +137,10 @@
     <string name="Aboutpage_8">χρησιμοποιημένες βιβλιοθήκες:</string>
     <string name="Aboutpage_6">Τι είναι το Tox;</string>
     <string name="Aboutpage_5b">Έκδοση:</string>
-    <string name="Aboutpage_5a">TRIfA ένας πελάτης Tox για Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng ένας πελάτης Tox για Android</string>
     <string name="Aboutpage_4">ανάγνωση πληροφοριών κατάρρευσης της εφαρμογής...</string>
     <string name="Aboutpage_2">Αποστολή αναφοράς αιφνίδιας διακοπής λειτουργίας μέσω ηλεκτρονικού ταχυδρομείου</string>
-    <string name="Aboutpage_0">Αρχείο σφαλμάτων TRIfA</string>
+    <string name="Aboutpage_0">Αρχείο σφαλμάτων TRIfA-ng</string>
     <string name="MainActivity_notification_new_message5">νέο μήνυμα</string>
     <string name="MainActivity_notification_new_message4">νέο μήνυμα</string>
     <string name="MainActivity_notification_new_message3">νέο μήνυμα</string>
@@ -153,7 +153,7 @@
     <string name="MainActivity_notification_new_message2">νέο μήνυμα</string>
     <string name="MainActivity_notification_new_message">νέο μήνυμα</string>
     <string name="MainActivity_friend_is_typing">γίνεται πληκτρολόγηση ...</string>
-    <string name="MainActivity_add_to_batt_opt">Παρακαλώ προσθέστε το TRIfA στη λίστα εξαιρέσεων για τη βελτιστοποίηση της μπαταρίας!</string>
+    <string name="MainActivity_add_to_batt_opt">Παρακαλώ προσθέστε το TRIfA-ng στη λίστα εξαιρέσεων για τη βελτιστοποίηση της μπαταρίας!</string>
     <string name="MainActivity_info_dialog_title">ΠΛΗΡΟΦΟΡΊΕΣ</string>
     <string name="MainActivity_new_noti_token_dialog_text">Λήψη νέου διακριτικού ειδοποίησης. Να χρησιμοποιήσω αυτό το Token;</string>
     <string name="MainActivity_new_noti_token_dialog_title">Ενδειξη</string>

@@ -198,6 +198,13 @@ RNNModel *RNNoise_model = NULL;
 #pragma GCC diagnostic ignored "-Wpedantic"
 #pragma GCC diagnostic ignored "-Wextra"
 #pragma GCC diagnostic ignored "-Wall"
+// [TRIfA-Suite] NDK 27 / clang 18 diagnostics that did not exist yet when this
+// vendored miniaudio header was written. They are suppressed only for the third
+// party header; this file keeps -Weverything -Werror for its own code.
+#pragma GCC diagnostic ignored "-Wswitch-default"
+#pragma GCC diagnostic ignored "-Wreserved-identifier"
+#pragma GCC diagnostic ignored "-Wcast-function-type-strict"
+#pragma GCC diagnostic ignored "-Wunsafe-buffer-usage"
 #include "miniaudio.h"
 #pragma GCC diagnostic pop
 ma_resampler_config miniaudio_downsample_config;

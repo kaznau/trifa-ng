@@ -72,7 +72,7 @@ public class FriendListFragment extends Fragment
     static View fl_loading_progressbar = null;
     FriendlistAdapter adapter = null;
     public static Semaphore semaphore_friendlist_ui_01 = new Semaphore(1);
-    private static long add_all_friends_clear_last_trigger_ts = 0;
+    private static volatile long add_all_friends_clear_last_trigger_ts = 0;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState)
@@ -810,377 +810,344 @@ public class FriendListFragment extends Fragment
         friend_list_fragment = this;
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // friend list rebuild
+    //
+    // all DB work runs on ONE background thread (friendlist_rebuild_executor). the UI thread only
+    // gets the finished list and applies it with one keyed diff. before this, the whole rebuild
+    // (6 list queries + 1-2 unread "count()" per friend/conference/group) ran on the UI thread.
+    //
+    // rebuild requests are coalesced: while a rebuild is already scheduled, more requests are
+    // dropped (the scheduled one reads fresh data when it runs). there is at most one rebuild per
+    // INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS, and a request is never lost (it is scheduled for the end
+    // of the interval). before this, every throttled request started its own sleeping thread.
+    // ---------------------------------------------------------------------------------------------
+    private static final java.util.concurrent.ScheduledExecutorService friendlist_rebuild_executor =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "friendlist_rebuild");
+                t.setDaemon(true);
+                return t;
+            });
+    private static final java.util.concurrent.atomic.AtomicBoolean friendlist_rebuild_scheduled =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
     void add_all_friends_clear_real(final int delay)
     {
-        // Log.i(TAG, "add_all_friends_clear");
-
+        // run now (well, after "delay" ms), without the throttle
         try
         {
-            final Thread t = new Thread()
-            {
-                @Override
-                public void run()
-                {
-                    try
-                    {
-                        try
-                        {
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.acquire");
-                            semaphore_friendlist_ui_01.acquire();
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.acquire:DONE");
-                        }
-                        catch (InterruptedException e)
-                        {
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.release:1");
-                            semaphore_friendlist_ui_01.release();
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.release:1:DONE");
-                            return;
-                        }
-
-                        // on UI thread ---------------
-                        final Runnable myRunnable = () -> {
-                            try
-                            {
-                                Thread.sleep(delay);
-                                // keyed bulk update: keep the old rows on screen while the new list
-                                // is built, then apply one minimal diff (no full wipe -> clicks survive)
-                                adapter.begin_bulk_update();
-                                adapter.clear_items(); // clears friends AND conferences!!
-
-                                // ------------- add friends that were added recently first -------------
-                                List<com.zoffcc.applications.sorm.FriendList> fl = orma.selectFromFriendList().
-                                        is_relayNotEq(true).
-                                        added_timestampGt(System.currentTimeMillis() - ONE_HOUR_IN_MS).
-                                        orderByTOX_CONNECTION_on_offDesc().
-                                        orderByNotification_silentAsc().
-                                        orderByLast_online_timestampDesc().
-                                        toList();
-
-                                if (fl != null)
-                                {
-                                    // Log.i(TAG, "add_all_friends_clear:fl.size=" + fl.size());
-                                    if (fl.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < fl.size(); i++)
-                                        {
-                                            FriendList n = (FriendList) FriendList.deep_copy(fl.get(i));
-                                            CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                            cfac.is_friend = COMBINED_IS_FRIEND;
-                                            cfac.friend_item = n;
-                                            adapter.add_item(cfac);
-                                            // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                        }
-                                    }
-                                }
-                                // ------------- add friends that were added recently first -------------
-
-                                // ------------- add rest of friends (with new messages) -------------
-                                List<com.zoffcc.applications.sorm.FriendList> fl2m = orma.selectFromFriendList().
-                                        is_relayNotEq(true).
-                                        added_timestampLe(System.currentTimeMillis() - ONE_HOUR_IN_MS).
-                                        orderByTOX_CONNECTION_on_offDesc().
-                                        orderByNotification_silentAsc().
-                                        orderByLast_online_timestampDesc().
-                                        toList();
-
-                                if (fl2m != null)
-                                {
-                                    // Log.i(TAG, "add_all_friends_clear:fl.size=" + fl.size());
-                                    if (fl2m.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < fl2m.size(); i++)
-                                        {
-                                            FriendList n = (FriendList) FriendList.deep_copy(fl2m.get(i));
-
-                                            try
-                                            {
-                                                int new_messages_count = orma.selectFromMessage().tox_friendpubkeyEq(
-                                                        n.tox_public_key_string).is_newEq(true).count();
-                                                if (new_messages_count > 0)
-                                                {
-                                                    CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                    cfac.is_friend = COMBINED_IS_FRIEND;
-                                                    cfac.friend_item = n;
-                                                    adapter.add_item(cfac);
-                                                    // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                                }
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add rest of friends (with new messages) -------------
-
-                                // ------------- add conferences (with new messages) -------------
-                                List<com.zoffcc.applications.sorm.ConferenceDB> confsm = orma.selectFromConferenceDB().
-                                        orderByConference_activeDesc().
-                                        orderByNotification_silentAsc().
-                                        toList();
-
-                                if (confsm != null)
-                                {
-                                    if (confsm.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < confsm.size(); i++)
-                                        {
-                                            ConferenceDB n = (ConferenceDB) ConferenceDB.deep_copy(confsm.get(i));
-
-                                            try
-                                            {
-                                                int new_messages_count = orma.selectFromConferenceMessage().
-                                                        conference_identifierEq(n.conference_identifier).is_newEq(
-                                                        true).count();
-
-                                                if (new_messages_count > 0)
-                                                {
-                                                    CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                    cfac.is_friend = COMBINED_IS_CONFERENCE;
-                                                    cfac.conference_item = n;
-                                                    adapter.add_item(cfac);
-                                                    // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                                }
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add conferences (with new messages) -------------
-
-                                // ------------- add groups (with new messages) -------------
-                                List<com.zoffcc.applications.sorm.GroupDB> groupsm = orma.selectFromGroupDB().
-                                        orderByNotification_silentAsc().
-                                        toList();
-
-                                if (groupsm != null)
-                                {
-                                    if (groupsm.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < groupsm.size(); i++)
-                                        {
-                                            GroupDB n = (GroupDB) GroupDB.deep_copy(groupsm.get(i));
-
-                                            try
-                                            {
-                                                int new_messages_count = orma.selectFromGroupMessage().
-                                                        group_identifierEq(
-                                                        n.group_identifier.toLowerCase()).is_newEq(
-                                                        true).count();
-
-                                                if (new_messages_count > 0)
-                                                {
-                                                    CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                    cfac.is_friend = COMBINED_IS_GROUP;
-                                                    cfac.group_item = n;
-                                                    adapter.add_item(cfac);
-                                                    // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                                }
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add groups (with new messages) -------------
-
-                                // ------------- add rest of friends  -------------
-                                List<com.zoffcc.applications.sorm.FriendList> fl2 = orma.selectFromFriendList().
-                                        is_relayNotEq(true).
-                                        added_timestampLe(System.currentTimeMillis() - ONE_HOUR_IN_MS).
-                                        orderByTOX_CONNECTION_on_offDesc().
-                                        orderByNotification_silentAsc().
-                                        orderByLast_online_timestampDesc().
-                                        toList();
-
-                                if (fl2 != null)
-                                {
-                                    // Log.i(TAG, "add_all_friends_clear:fl.size=" + fl.size());
-                                    if (fl2.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < fl2.size(); i++)
-                                        {
-                                            FriendList n = (FriendList) FriendList.deep_copy(fl2.get(i));
-
-                                            int new_messages_count = 0;
-                                            try
-                                            {
-                                                new_messages_count = orma.selectFromMessage().tox_friendpubkeyEq(
-                                                        n.tox_public_key_string).is_newEq(true).count();
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-
-                                            if (new_messages_count == 0)
-                                            {
-                                                CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                cfac.is_friend = COMBINED_IS_FRIEND;
-                                                cfac.friend_item = n;
-                                                adapter.add_item(cfac);
-                                                // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add rest of friends  -------------
-
-                                // ------------- add conferences -------------
-                                List<com.zoffcc.applications.sorm.ConferenceDB> confs = orma.selectFromConferenceDB().
-                                        orderByConference_activeDesc().
-                                        orderByNotification_silentAsc().
-                                        toList();
-
-                                if (confs != null)
-                                {
-                                    if (confs.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < confs.size(); i++)
-                                        {
-                                            ConferenceDB n = (ConferenceDB) ConferenceDB.deep_copy(confs.get(i));
-
-                                            int new_messages_count = 0;
-                                            try
-                                            {
-                                                new_messages_count = orma.selectFromConferenceMessage().
-                                                        conference_identifierEq(n.conference_identifier).is_newEq(
-                                                        true).count();
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-
-                                            if (new_messages_count == 0)
-                                            {
-                                                CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                cfac.is_friend = COMBINED_IS_CONFERENCE;
-                                                cfac.conference_item = n;
-                                                adapter.add_item(cfac);
-                                                // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add conferences -------------
-
-                                // ------------- add groups -------------
-                                List<com.zoffcc.applications.sorm.GroupDB> groups = orma.selectFromGroupDB().
-                                        orderByNotification_silentAsc().
-                                        toList();
-
-                                if (groups != null)
-                                {
-                                    if (groups.size() > 0)
-                                    {
-                                        int i = 0;
-                                        for (i = 0; i < groups.size(); i++)
-                                        {
-                                            GroupDB n = (GroupDB) GroupDB.deep_copy(groups.get(i));
-
-                                            int new_messages_count = 0;
-                                            try
-                                            {
-                                                new_messages_count = orma.selectFromGroupMessage().
-                                                        group_identifierEq(
-                                                        n.group_identifier.toLowerCase()).is_newEq(
-                                                        true).count();
-                                            }
-                                            catch (Exception e)
-                                            {
-                                            }
-
-                                            if (new_messages_count == 0)
-                                            {
-                                                CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
-                                                cfac.is_friend = COMBINED_IS_GROUP;
-                                                cfac.group_item = n;
-                                                adapter.add_item(cfac);
-                                                // Log.i(TAG, "add_all_friends_clear:add:" + n);
-                                            }
-                                        }
-                                    }
-                                }
-                                // ------------- add groups -------------
-
-                                // ===== SORT: pinned items to the top =====
-                                adapter.sort_items();
-                                // ===== SORT: pinned items to the top =====
-                                adapter.end_bulk_update();
-                            }
-                            catch (Exception e)
-                            {
-                                // make sure the bulk window is closed even if building the list failed
-                                // (idempotent: without a begin snapshot it falls back to a full refresh)
-                                adapter.end_bulk_update();
-                            }
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.release:2");
-                            semaphore_friendlist_ui_01.release();
-                            // Log.i(TAG, "semaphore_friendlist_ui_01.release:2:DONE");
-                        };
-
-                        if (main_handler_s != null)
-                        {
-                            main_handler_s.post(myRunnable);
-                        }
-                        // on UI thread ---------------
-                    }
-                    catch (Exception e)
-                    {
-                    }
-                }
-            };
-            t.start();
+            friendlist_rebuild_executor.schedule(() -> rebuild_friendlist_now(), Math.max(0, delay),
+                                                 java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         catch (Exception e)
         {
             Log.i(TAG, "add_all_friends_clear_real:EE:" + e.getMessage());
             e.printStackTrace();
         }
-
-        // Log.i(TAG, "add_all_friends_clear:READY");
-
-        // Log.i(TAG, "add_all_friends_clear:B:");
     }
 
-    synchronized void add_all_friends_clear(final int delay)
+    void add_all_friends_clear(final int delay)
     {
-        // Log.i(TAG, "add_all_friends_clear:** CALL");
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - add_all_friends_clear_last_trigger_ts >= INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS)
+        if (!friendlist_rebuild_scheduled.compareAndSet(false, true))
         {
-            // Log.i(TAG, "add_all_friends_clear:-> REAL");
-            add_all_friends_clear_real(delay);
-            add_all_friends_clear_last_trigger_ts = currentTime;
+            // a rebuild is already pending. it has not started yet, so it will pick up this change too.
+            return;
+        }
+
+        long wait_ms = (add_all_friends_clear_last_trigger_ts + INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS) -
+                       System.currentTimeMillis();
+        if ((wait_ms < 0) || (wait_ms > INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS))
+        {
+            wait_ms = 0;
+        }
+        wait_ms = Math.max(wait_ms, delay);
+
+        try
+        {
+            friendlist_rebuild_executor.schedule(() -> {
+                // clear the flag BEFORE reading the DB, so changes made while we run schedule another rebuild
+                friendlist_rebuild_scheduled.set(false);
+                add_all_friends_clear_last_trigger_ts = System.currentTimeMillis();
+                rebuild_friendlist_now();
+            }, wait_ms, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+        catch (Exception e)
+        {
+            friendlist_rebuild_scheduled.set(false);
+            Log.i(TAG, "add_all_friends_clear:EE:" + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // runs on friendlist_rebuild_executor (never on the UI thread)
+    private void rebuild_friendlist_now()
+    {
+        try
+        {
+            semaphore_friendlist_ui_01.acquire();
+        }
+        catch (InterruptedException e)
+        {
+            return;
+        }
+
+        boolean posted = false;
+        try
+        {
+            final List<CombinedFriendsAndConferences> new_items = build_friendlist_items();
+            final Runnable apply_on_ui = () -> {
+                try
+                {
+                    // keyed bulk update: keep the old rows on screen while the new list
+                    // is applied, then one minimal diff (no full wipe -> clicks survive)
+                    adapter.begin_bulk_update();
+                    try
+                    {
+                        adapter.clear_items(); // clears friends AND conferences!!
+                        for (CombinedFriendsAndConferences cfac : new_items)
+                        {
+                            adapter.add_item(cfac);
+                        }
+                        // ===== SORT: pinned items to the top =====
+                        adapter.sort_items();
+                    }
+                    finally
+                    {
+                        // also closes the bulk window if applying failed
+                        // (idempotent: without a begin snapshot it falls back to a full refresh)
+                        adapter.end_bulk_update();
+                    }
+                }
+                catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+                finally
+                {
+                    semaphore_friendlist_ui_01.release();
+                }
+            };
+
+            if (main_handler_s != null)
+            {
+                posted = main_handler_s.post(apply_on_ui);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.i(TAG, "rebuild_friendlist_now:EE:" + e.getMessage());
+            e.printStackTrace();
+        }
+        finally
+        {
+            if (!posted)
+            {
+                semaphore_friendlist_ui_01.release();
+            }
+        }
+    }
+
+    // builds the friend list in display order (before the pinned-first sort). DB access, no UI access.
+    private static List<CombinedFriendsAndConferences> build_friendlist_items()
+    {
+        final List<CombinedFriendsAndConferences> items = new ArrayList<>();
+        final long now = System.currentTimeMillis();
+
+        // ---- bulk lookups: 3 grouped counts + 1 relay query, instead of per-row queries ----
+        final java.util.Map<String, Integer> unread_friends = FriendListPrecompute.unread_counts("Message",
+                                                                                                 "tox_friendpubkey");
+        final java.util.Map<String, Integer> unread_confs = FriendListPrecompute.unread_counts("ConferenceMessage",
+                                                                                               "conference_identifier");
+        final java.util.Map<String, Integer> unread_groups = FriendListPrecompute.unread_counts("GroupMessage",
+                                                                                                "group_identifier");
+        final java.util.Map<String, String> relays = FriendListPrecompute.relay_map();
+
+        // ------------- friends that were added recently first -------------
+        List<FriendList> fl_recent = null;
+        try
+        {
+            fl_recent = orma.selectFromFriendList().
+                    is_relayNotEq(true).
+                    added_timestampGt(now - ONE_HOUR_IN_MS).
+                    orderByTOX_CONNECTION_on_offDesc().
+                    orderByNotification_silentAsc().
+                    orderByLast_online_timestampDesc().
+                    toList();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        // ------------- all other friends (one query, split by "has new messages" below) -------------
+        List<FriendList> fl_rest = null;
+        try
+        {
+            fl_rest = orma.selectFromFriendList().
+                    is_relayNotEq(true).
+                    added_timestampLe(now - ONE_HOUR_IN_MS).
+                    orderByTOX_CONNECTION_on_offDesc().
+                    orderByNotification_silentAsc().
+                    orderByLast_online_timestampDesc().
+                    toList();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        List<ConferenceDB> confs = null;
+        try
+        {
+            confs = orma.selectFromConferenceDB().
+                    orderByConference_activeDesc().
+                    orderByNotification_silentAsc().
+                    toList();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        List<GroupDB> groups = null;
+        try
+        {
+            groups = orma.selectFromGroupDB().
+                    orderByNotification_silentAsc().
+                    toList();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+
+        // ---- same order as before: recent friends, then everything with new messages
+        //      (friends, conferences, groups), then everything without new messages ----
+        if (fl_recent != null)
+        {
+            for (FriendList f : fl_recent)
+            {
+                items.add(friend_item(f, unread_friends, relays));
+            }
+        }
+
+        final List<CombinedFriendsAndConferences> rest_friends_new = new ArrayList<>();
+        final List<CombinedFriendsAndConferences> rest_friends_old = new ArrayList<>();
+        if (fl_rest != null)
+        {
+            for (FriendList f : fl_rest)
+            {
+                final CombinedFriendsAndConferences cfac = friend_item(f, unread_friends, relays);
+                if (cfac.unread_count > 0)
+                {
+                    rest_friends_new.add(cfac);
+                }
+                else
+                {
+                    rest_friends_old.add(cfac);
+                }
+            }
+        }
+
+        final List<CombinedFriendsAndConferences> confs_new = new ArrayList<>();
+        final List<CombinedFriendsAndConferences> confs_old = new ArrayList<>();
+        if (confs != null)
+        {
+            for (ConferenceDB c : confs)
+            {
+                final CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
+                cfac.is_friend = COMBINED_IS_CONFERENCE;
+                cfac.conference_item = (ConferenceDB) ConferenceDB.deep_copy(c);
+                cfac.precomputed = (unread_confs != null);
+                cfac.unread_count = (cfac.precomputed) ? FriendListPrecompute.count_or_zero(unread_confs,
+                                                                                           c.conference_identifier)
+                                                       : count_conference_unread(c.conference_identifier);
+                ((cfac.unread_count > 0) ? confs_new : confs_old).add(cfac);
+            }
+        }
+
+        final List<CombinedFriendsAndConferences> groups_new = new ArrayList<>();
+        final List<CombinedFriendsAndConferences> groups_old = new ArrayList<>();
+        if (groups != null)
+        {
+            for (GroupDB g : groups)
+            {
+                final CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
+                cfac.is_friend = COMBINED_IS_GROUP;
+                cfac.group_item = (GroupDB) GroupDB.deep_copy(g);
+                final String gid = (g.group_identifier == null) ? null : g.group_identifier.toLowerCase();
+                cfac.precomputed = (unread_groups != null);
+                cfac.unread_count = (cfac.precomputed) ? FriendListPrecompute.count_or_zero(unread_groups, gid)
+                                                       : count_group_unread(gid);
+                ((cfac.unread_count > 0) ? groups_new : groups_old).add(cfac);
+            }
+        }
+
+        items.addAll(rest_friends_new);
+        items.addAll(confs_new);
+        items.addAll(groups_new);
+        items.addAll(rest_friends_old);
+        items.addAll(confs_old);
+        items.addAll(groups_old);
+
+        return items;
+    }
+
+    private static CombinedFriendsAndConferences friend_item(final FriendList f,
+                                                             final java.util.Map<String, Integer> unread_friends,
+                                                             final java.util.Map<String, String> relays)
+    {
+        final CombinedFriendsAndConferences cfac = new CombinedFriendsAndConferences();
+        cfac.is_friend = COMBINED_IS_FRIEND;
+        cfac.friend_item = (FriendList) FriendList.deep_copy(f);
+        cfac.precomputed = (unread_friends != null) && (relays != null);
+        if (cfac.precomputed)
+        {
+            cfac.unread_count = FriendListPrecompute.count_or_zero(unread_friends, f.tox_public_key_string);
+            cfac.relay_pubkey = relays.get(f.tox_public_key_string);
         }
         else
         {
-            long delta_t_ms = currentTime - add_all_friends_clear_last_trigger_ts;
-            // Log.i(TAG, "add_all_friends_clear:  TRIG delta ms=" + delta_t_ms);
-            long trigger_in_ms_again = INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS - delta_t_ms;
-            if ((trigger_in_ms_again < 1) || (trigger_in_ms_again > (INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS + 1)))
-            {
-                trigger_in_ms_again = INTERVAL_ADD_ALL_FRIENDS_CLEAR_MS;
-            }
-            final long trigger_in_ms_again_ = trigger_in_ms_again + 2;
-            final Thread thread = new Thread(() -> {
-                try {
-                    Thread.sleep(trigger_in_ms_again_);
-                    // Log.i(TAG, "add_all_friends_clear:__ CALL from Trigger");
-                    add_all_friends_clear(0);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            });
-            thread.start();
+            cfac.unread_count = count_friend_unread(f.tox_public_key_string);
+        }
+        return cfac;
+    }
+
+    // per-row fallbacks, only used if a bulk query failed
+    private static int count_friend_unread(final String pubkey)
+    {
+        try
+        {
+            return orma.selectFromMessage().tox_friendpubkeyEq(pubkey).is_newEq(true).count();
+        }
+        catch (Exception e)
+        {
+            return 0;
+        }
+    }
+
+    private static int count_conference_unread(final String conference_identifier)
+    {
+        try
+        {
+            return orma.selectFromConferenceMessage().conference_identifierEq(conference_identifier).is_newEq(
+                    true).count();
+        }
+        catch (Exception e)
+        {
+            return 0;
+        }
+    }
+
+    private static int count_group_unread(final String group_identifier_lowercase)
+    {
+        try
+        {
+            return orma.selectFromGroupMessage().group_identifierEq(group_identifier_lowercase).is_newEq(true).count();
+        }
+        catch (Exception e)
+        {
+            return 0;
         }
     }
 

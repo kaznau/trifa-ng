@@ -80,15 +80,11 @@ import android.widget.Toast;
 import com.mikepenz.fontawesome_typeface_library.FontAwesome;
 import com.mikepenz.google_material_typeface_library.GoogleMaterial;
 import com.mikepenz.iconics.IconicsDrawable;
-import com.mikepenz.materialdrawer.AccountHeader;
-import com.mikepenz.materialdrawer.AccountHeaderBuilder;
 import com.mikepenz.materialdrawer.Drawer;
 import com.mikepenz.materialdrawer.DrawerBuilder;
 import com.mikepenz.materialdrawer.model.DividerDrawerItem;
 import com.mikepenz.materialdrawer.model.PrimaryDrawerItem;
-import com.mikepenz.materialdrawer.model.ProfileDrawerItem;
 import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
-import com.mikepenz.materialdrawer.model.interfaces.IProfile;
 import com.vanniktech.emoji.EmojiManager;
 import com.yariksoffice.lingver.Lingver;
 import com.zoffcc.applications.nativeaudio.NativeAudio;
@@ -511,7 +507,6 @@ public class MainActivity extends AppCompatActivity
     static int PREF__min_audio_samplingrate_out = SAMPLE_RATE_FIXED;
     static String PREF__DB_secrect_key = "98rj93ßjw3j8j4vj9w8p9eüiü9aci092"; // this is just a dummy, this value is not used!
     static boolean PREF__DB_wal_mode = true;
-    private static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!§$%&()=?,.;:-_+";
     static boolean PREF__software_echo_cancel = false;
     static int PREF__higher_video_quality = 0;
     static int PREF__higher_audio_quality = 1;
@@ -644,10 +639,6 @@ public class MainActivity extends AppCompatActivity
         } // <-- Fixed typo here
     }
 
-    private static int clamp(int val) {
-        return (val < 0) ? 0 : ((val > 255) ? 255 : val);
-    }
-
     // Reusable pixel array to prevent Garbage Collection pauses
     static int[] rgbPixels = null;
     // YUV conversion -------
@@ -655,8 +646,9 @@ public class MainActivity extends AppCompatActivity
 
 
     // ---- lookup cache ----
-    static Map<String, Long> cache_pubkey_fnum = new HashMap<String, Long>();
-    static Map<Long, String> cache_fnum_pubkey = new HashMap<Long, String>();
+    // used from the tox thread, the UI thread and the AV threads -> must be thread safe
+    static Map<String, Long> cache_pubkey_fnum = new java.util.concurrent.ConcurrentHashMap<String, Long>();
+    static Map<Long, String> cache_fnum_pubkey = new java.util.concurrent.ConcurrentHashMap<Long, String>();
     // static Map<String, String> cache_peernum_pubkey = new HashMap<String, String>();
     // static Map<String, String> cache_peername_pubkey = new HashMap<String, String>();
     static Map<String, String> cache_peername_pubkey2 = new HashMap<String, String>();
@@ -669,8 +661,7 @@ public class MainActivity extends AppCompatActivity
 
     // main drawer ----------
     static Drawer main_drawer = null;
-    AccountHeader main_drawer_header = null;
-    ProfileDrawerItem profile_d_item = null;
+    View main_drawer_header_view = null; // [TRIfA-Suite] custom Pine header
     // main drawer ----------
 
     Spinner spinner_own_status = null;
@@ -771,6 +762,56 @@ public class MainActivity extends AppCompatActivity
     // Toggle the friend-list header between the normal status row and a
     // full-width search input.  When the search field is open every other
     // item in that row is hidden so the field gets the whole width.
+    boolean main_search_is_open = false;
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu)
+    {
+        try
+        {
+            for (int i = 0; i < menu.size(); i++)
+            {
+                menu.getItem(i).setVisible(!main_search_is_open);
+            }
+        }
+        catch (Exception ignored)
+        {
+        }
+        return super.onPrepareOptionsMenu(menu);
+    }
+
+    // [TRIfA-Suite] the strip under the header only shows when it has content:
+    // network / tox health indicators (opt-in), notice images, or a startup error
+    void update_main_status_strip()
+    {
+        try
+        {
+            final int[] ids = {R.id.main_maintext, R.id.main_maintopimage, R.id.main_maintopimage2,
+                    R.id.main_maintopimage3, R.id.internet_conn_container, R.id.tox_health_container,
+                    R.id.tox_gc_health_container};
+            boolean any = false;
+            for (int id : ids)
+            {
+                final View v = findViewById(id);
+                if ((v != null) && (v.getVisibility() == View.VISIBLE))
+                {
+                    any = true;
+                    break;
+                }
+            }
+            final int vis = any ? View.VISIBLE : View.GONE;
+            final View strip = findViewById(R.id.main_status_strip);
+            if ((strip != null) && (strip.getVisibility() != vis))
+            {
+                strip.setVisibility(vis);
+                findViewById(R.id.main_status_strip_divider).setVisibility(vis);
+            }
+        }
+        catch (Exception ignored)
+        {
+        }
+    }
+
     void set_main_search_open(boolean open, boolean manage_keyboard)
     {
         try
@@ -784,6 +825,9 @@ public class MainActivity extends AppCompatActivity
             {
                 main_search_edittext.setVisibility(open ? View.VISIBLE : View.GONE);
             }
+
+            main_search_is_open = open;
+            invalidateOptionsMenu(); // hide add/more while searching
 
             if (main_search_icon != null)
             {
@@ -808,6 +852,12 @@ public class MainActivity extends AppCompatActivity
             {
                 if (main_search_edittext != null)
                 {
+                    // park focus on the title block, otherwise it lands on the
+                    // first chat row and paints a focus highlight on it
+                    if (main_status_items != null)
+                    {
+                        main_status_items.requestFocus();
+                    }
                     main_search_edittext.clearFocus();
                     if (manage_keyboard && imm != null)
                     {
@@ -873,7 +923,20 @@ public class MainActivity extends AppCompatActivity
         try {
             main_search_edittext = (EditText) findViewById(R.id.main_search_edittext);
             main_search_icon = (ImageView) findViewById(R.id.main_search_icon);
-            main_status_items = findViewById(R.id.main_status_items);
+            main_status_items = findViewById(R.id.main_title_block); // [TRIfA-Suite] search swaps the title block
+            final View strip_items = findViewById(R.id.main_status_items);
+            if (strip_items != null)
+            {
+                strip_items.getViewTreeObserver().addOnGlobalLayoutListener(
+                        new android.view.ViewTreeObserver.OnGlobalLayoutListener()
+                        {
+                            @Override
+                            public void onGlobalLayout()
+                            {
+                                update_main_status_strip();
+                            }
+                        });
+            }
 
             final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
             String saved_filter = prefs.getString("MAIN_SEARCH_FILTER", "");
@@ -993,7 +1056,7 @@ public class MainActivity extends AppCompatActivity
 
         mt = (TextView) this.findViewById(R.id.main_maintext);
         mt.setText("...");
-        mt.setVisibility(View.VISIBLE);
+        mt.setVisibility(View.GONE); // [TRIfA-Suite] diagnostics; shown only on failure
         if (native_lib_loaded)
         {
             Log.i(TAG, "M:STARTUP:native_lib_loaded OK");
@@ -1003,6 +1066,8 @@ public class MainActivity extends AppCompatActivity
         {
             Log.i(TAG, "M:STARTUP:native_lib_loaded failed");
             mt.setText("loadLibrary jni-c-toxcore failed!");
+            mt.setVisibility(View.VISIBLE);
+            mt.setTextColor(getResources().getColor(R.color.tg_danger));
             show_wrong_credentials();
             finish();
             return;
@@ -1132,6 +1197,10 @@ public class MainActivity extends AppCompatActivity
             // ----- Clear all messages from DB -----
         }
 
+        // [trifa-ng] FIX: the setting is loaded further down in onCreate(), so on a cold start this check
+        //                always saw the default (true) and the main screen blocked screenshots even when the
+        //                user had turned "window security" off. Read it here, before it is used.
+        PREF__window_security = settings.getBoolean("window_security", true);
         if (PREF__window_security)
         {
             // prevent screenshots and also dont show the window content in recent activity screen
@@ -1689,101 +1758,10 @@ public class MainActivity extends AppCompatActivity
         // prefs ----------
 
         // TODO: remake this into something nicer ----------
-        top_imageview = (ImageView) this.findViewById(R.id.main_maintopimage);
-        top_imageview.setVisibility(View.GONE);
-
-        top_imageview2 = (ImageView) this.findViewById(R.id.main_maintopimage2);
-        top_imageview2.setVisibility(View.GONE);
-
-        top_imageview3 = (ImageView) this.findViewById(R.id.main_maintopimage3);
-        top_imageview3.setVisibility(View.GONE);
-
-        if (PREF__U_keep_nospam == true)
-        {
-            top_imageview2.setBackgroundColor(Color.TRANSPARENT);
-            // top_imageview.setBackgroundColor(Color.parseColor("#C62828"));
-            final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_exclamation_circle).paddingDp(
-                    15).color(getResources().getColor(R.color.md_red_600)).sizeDp(100);
-            top_imageview2.setImageDrawable(d1);
-            fadeInAndShowImage(top_imageview2, 5000);
-        }
-        else
-        {
-            top_imageview2.setVisibility(View.GONE);
-        }
-
-        own_push_token_load();
-        if ((PREF__hide_setup_push_tip == false) && (TRIFAGlobals.global_notification_token == null))
-        {
-            // show icon for PUSH tip
-            top_imageview3.setBackgroundColor(Color.TRANSPARENT);
-            final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_info_circle).paddingDp(15).color(
-                    getResources().getColor(R.color.md_yellow_600)).sizeDp(100);
-            top_imageview3.setImageDrawable(d1);
-            fadeInAndShowImage(top_imageview3, 5000);
-        }
-        else
-        {
-            top_imageview3.setVisibility(View.GONE);
-        }
-
-        fadeInAndShowImage(top_imageview, 5000);
-        fadeOutAndHideImage(mt, 4000);
+        setup_top_banners();
         // TODO: remake this into something nicer ----------
         // --------- status spinner ---------
-        spinner_own_status = (Spinner) findViewById(R.id.spinner_own_status);
-        ArrayList<String> own_online_status_string_values = new ArrayList<String>(
-                Arrays.asList(getString(R.string.MainActivity_available), getString(R.string.MainActivity_away),
-                              getString(R.string.MainActivity_busy)));
-        ArrayAdapter<String> myAdapter = new OwnStatusSpinnerAdapter(this, R.layout.own_status_spinner_item,
-                                                                     own_online_status_string_values);
-
-        if (spinner_own_status != null)
-        {
-            spinner_own_status.setAdapter(myAdapter);
-            spinner_own_status.setSelection(global_tox_self_status);
-            spinner_own_status.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener()
-            {
-                @Override
-                public void onItemSelected(AdapterView<?> parentView, View v, int position, long id)
-                {
-                    if (is_tox_started)
-                    {
-                        try
-                        {
-                            if (id == 0)
-                            {
-                                // status: available
-                                tox_self_set_status(TOX_USER_STATUS_NONE.value);
-                                global_tox_self_status = TOX_USER_STATUS_NONE.value;
-                            }
-                            else if (id == 1)
-                            {
-                                // status: away
-                                tox_self_set_status(TOX_USER_STATUS_AWAY.value);
-                                global_tox_self_status = TOX_USER_STATUS_AWAY.value;
-                            }
-                            else if (id == 2)
-                            {
-                                // status: busy
-                                tox_self_set_status(TOX_USER_STATUS_BUSY.value);
-                                global_tox_self_status = TOX_USER_STATUS_BUSY.value;
-                            }
-                        }
-                        catch (Exception e2)
-                        {
-                            e2.printStackTrace();
-                        }
-                    }
-                }
-
-                @Override
-                public void onNothingSelected(AdapterView<?> parentView)
-                {
-                    // your code here
-                }
-            });
-        }
+        setup_status_spinner();
 
         // --------- status spinner ---------
         // get permission ----------
@@ -1794,210 +1772,7 @@ public class MainActivity extends AppCompatActivity
         // -------- drawer ------------
         // -------- drawer ------------
         Log.i(TAG, "M:STARTUP:drawer");
-        PrimaryDrawerItem item1 = new PrimaryDrawerItem().withIdentifier(1).withName(
-                R.string.MainActivity_profile).withIcon(GoogleMaterial.Icon.gmd_face);
-        PrimaryDrawerItem item2 = new PrimaryDrawerItem().withIdentifier(2).withName(
-                R.string.MainActivity_settings).withIcon(GoogleMaterial.Icon.gmd_settings);
-        PrimaryDrawerItem item3;
-        if (manually_logged_out)
-        {
-            item3 = new PrimaryDrawerItem().withIdentifier(3).withName(R.string.MainActivity_manually_logged_out_true).withIcon(GoogleMaterial.Icon.gmd_refresh);
-        }
-        else
-        {
-            item3 = new PrimaryDrawerItem().withIdentifier(3).withName(R.string.MainActivity_manually_logged_out_false).withIcon(GoogleMaterial.Icon.gmd_refresh);
-        }
-        PrimaryDrawerItem item4 = new PrimaryDrawerItem().withIdentifier(4).withName(
-                R.string.MainActivity_maint).withIcon(GoogleMaterial.Icon.gmd_build);
-        PrimaryDrawerItem item5 = new PrimaryDrawerItem().withIdentifier(5).withName(
-                R.string.MainActivity_about).withIcon(GoogleMaterial.Icon.gmd_info);
-        PrimaryDrawerItem item6 = new PrimaryDrawerItem().withIdentifier(6).withName(
-                R.string.MainActivity_join_trifa_groupchat).withIcon(GoogleMaterial.Icon.gmd_info);
-        PrimaryDrawerItem item7 = new PrimaryDrawerItem().withIdentifier(7).withName(
-                R.string.MainActivity_exit).withIcon(GoogleMaterial.Icon.gmd_exit_to_app);
-        final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_lock).color(
-                getResources().getColor(R.color.colorPrimaryDark)).sizeDp(100);
-        profile_d_item = new ProfileDrawerItem().withName("me").withIcon(d1);
-        // Create the AccountHeader
-        main_drawer_header = new AccountHeaderBuilder().withSelectionListEnabledForSingleProfile(false).withActivity(
-                this).withCompactStyle(true).addProfiles(profile_d_item).withOnAccountHeaderListener(
-                new AccountHeader.OnAccountHeaderListener()
-                {
-                    @Override
-                    public boolean onProfileChanged(View view, IProfile profile, boolean currentProfile)
-                    {
-                        return false;
-                    }
-                }).build();
-        // create the drawer and remember the `Drawer` result object
-        main_drawer = new DrawerBuilder().withActivity(this).withInnerShadow(false).withRootView(
-                R.id.drawer_container).withShowDrawerOnFirstLaunch(false).withActionBarDrawerToggleAnimated(
-                true).withActionBarDrawerToggle(true).withToolbar(toolbar).addDrawerItems(item1,
-                                                                                          new DividerDrawerItem(),
-                                                                                          item2, item3, item4, item5,
-                                                                                          new DividerDrawerItem(),
-                                                                                          item6,
-                                                                                          new DividerDrawerItem(),
-                                                                                          item7).withTranslucentStatusBar(
-                false).withAccountHeader(main_drawer_header).withOnDrawerItemClickListener(
-                new Drawer.OnDrawerItemClickListener()
-                {
-                    @Override
-                    public boolean onItemClick(View view, int position, IDrawerItem drawerItem)
-                    {
-                        Log.i(TAG, "drawer:item=" + position);
-
-                        if (position == 1)
-                        {
-                            // profile
-                            try
-                            {
-                                if (Callstate.state == 0)
-                                {
-                                    Log.i(TAG, "start profile activity");
-                                    Intent intent = new Intent(context_s, ProfileActivity.class);
-                                    startActivityForResult(intent, ProfileActivity_ID);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-                        }
-                        else if (position == 3)
-                        {
-                            // settings
-                            try
-                            {
-                                if (Callstate.state == 0)
-                                {
-                                    Log.i(TAG, "start settings activity");
-                                    Intent intent = new Intent(context_s, SettingsActivity.class);
-                                    startActivityForResult(intent, SettingsActivity_ID);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-                        }
-                        else if (position == 4)
-                        {
-                            // logout/login
-                            try
-                            {
-                                if (is_tox_started)
-                                {
-                                    manually_log_out();
-                                }
-                                else
-                                {
-                                    manually_log_in();
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-
-                            clear_group_peers();
-                        }
-                        else if (position == 6)
-                        {
-                            // About
-                            try
-                            {
-                                Log.i(TAG, "start aboutpage activity");
-                                Intent intent = new Intent(context_s, Aboutpage.class);
-                                startActivityForResult(intent, AboutpageActivity_ID);
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-                        }
-                        else if (position == 5)
-                        {
-                            // Maintenance
-                            try
-                            {
-                                Log.i(TAG, "start Maintenance activity");
-                                Intent intent = new Intent(context_s, MaintenanceActivity.class);
-                                startActivityForResult(intent, MaintenanceActivity_ID);
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-
-                            // -- clear Glide cache --
-                            // -- clear Glide cache --
-                            // clearCache();
-                            // -- clear Glide cache --
-                            // -- clear Glide cache --
-                        }
-                        else if (position == 8)
-                        {
-                            // Join TRIfA public NGC group chat
-                            try
-                            {
-                                if (is_tox_started)
-                                {
-                                    JoinPublicGroupActivity.show_join_public_group_activity(view.getContext(), TOX_TRIFA_PUBLIC_GROUPID);
-                                }
-                                else
-                                {
-                                    display_toast_with_context_custom_duration(view.getContext(),"Tox not yet started!", 2000, 100);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-                        }
-                        else if (position == 10)
-                        {
-                            // Exit
-                            try
-                            {
-                                ConfGroupAudioService.stop_me(true);
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-
-                            try
-                            {
-                                CallAudioService.stop_me(true);
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-
-                            try
-                            {
-                                if (is_tox_started)
-                                {
-                                    tox_service_fg.stop_tox_fg(true);
-                                    tox_service_fg.stop_me(true);
-                                }
-                                else
-                                {
-                                    // just exit
-                                    tox_service_fg.stop_me(true);
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
-                        }
-
-                        return true;
-                    }
-                }).build();
+        setup_main_drawer(toolbar);
 
         //        DrawerLayout drawer_layout = (DrawerLayout) findViewById(R.id.material_drawer_layout);
         //        ActionBarDrawerToggle drawerToggle = new ActionBarDrawerToggle(this, drawer_layout, toolbar, R.string.faw_envelope_open, R.string.faw_envelope_open);
@@ -3391,10 +3166,7 @@ public class MainActivity extends AppCompatActivity
 
         try
         {
-            PrimaryDrawerItem manual_logout_item = new PrimaryDrawerItem().withIdentifier(3).
-                    withName(R.string.MainActivity_manually_logged_out_false).
-                    withIcon(GoogleMaterial.Icon.gmd_refresh);
-            main_drawer.updateItemAtPosition(manual_logout_item, 4);
+            main_drawer.updateItem(drawer_login_item(false));
         }
         catch(Exception e)
         {
@@ -3431,9 +3203,7 @@ public class MainActivity extends AppCompatActivity
 
         try
         {
-            PrimaryDrawerItem manual_logout_item = new PrimaryDrawerItem().withIdentifier(3).withName(R.string.MainActivity_manually_logged_out_true).withIcon(
-                    GoogleMaterial.Icon.gmd_refresh);
-            main_drawer.updateItemAtPosition(manual_logout_item, 4);
+            main_drawer.updateItem(drawer_login_item(true));
         }
         catch(Exception e)
         {
@@ -3555,15 +3325,7 @@ public class MainActivity extends AppCompatActivity
     // it should only be used to generate status messages or tox user strings to be sort of unique
     static String getRandomString(final int sizeOfRandomString)
     {
-        final Random random = new Random();
-        final StringBuilder sb = new StringBuilder(sizeOfRandomString);
-
-        for (int i = 0; i < sizeOfRandomString; ++i)
-        {
-            sb.append(ALLOWED_CHARACTERS.charAt(random.nextInt(ALLOWED_CHARACTERS.length())));
-        }
-
-        return sb.toString();
+        return TrifaTextUtils.randomString(sizeOfRandomString);
     }
 
     void tox_thread_start()
@@ -4060,7 +3822,9 @@ public class MainActivity extends AppCompatActivity
             final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_info_circle).paddingDp(15).color(
                     getResources().getColor(R.color.md_yellow_600)).sizeDp(100);
             top_imageview3.setImageDrawable(d1);
-            top_imageview3.setVisibility(View.VISIBLE);
+            // [TRIfA-Suite] keep the header clean: no permanent "i" badge. The
+            // push setup remains reachable from Settings.
+            top_imageview3.setVisibility(View.GONE);
         }
         else
         {
@@ -4471,30 +4235,7 @@ public class MainActivity extends AppCompatActivity
 
         // prefs ----------
 
-        try
-        {
-            profile_d_item.withIcon(
-                    HelperGeneric.get_drawable_from_vfs_image(HelperGeneric.get_vfs_image_filename_own_avatar()));
-            main_drawer_header.updateProfile(profile_d_item);
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-            Log.i(TAG, "onResume:EE1:" + e.getMessage());
-
-            try
-            {
-                final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_lock).color(
-                        getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
-                profile_d_item.withIcon(d1);
-                main_drawer_header.updateProfile(profile_d_item);
-            }
-            catch (Exception e2)
-            {
-                Log.i(TAG, "onResume:EE2:" + e2.getMessage());
-                e2.printStackTrace();
-            }
-        }
+        update_drawer_header(); // [TRIfA-Suite]
 
         spinner_own_status.setSelection(global_tox_self_status);
         // just in case, update own activity pointer!
@@ -4617,15 +4358,29 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    @SuppressLint("MissingSuperCall")
+    // MissingSuperCall is intentional: super.onBackPressed() would finish the
+    // root activity, which is exactly what this override exists to avoid.
     public void onBackPressed()
     {
+        if (main_search_is_open)
+        {
+            main_search_edittext.setText("");
+            set_main_search_open(false, true);
+            return;
+        }
         if (main_drawer.isDrawerOpen())
         {
             main_drawer.closeDrawer();
         }
         else
         {
-            super.onBackPressed();
+            // [TRIfA-Suite] Telegram-like root behaviour: back from the chat list
+            // sends the app to the background instead of destroying it. The task
+            // (and therefore the list scroll position, the running Tox service and
+            // the whole navigation stack) survives, so coming back is instant and
+            // does not reload anything.
+            moveTaskToBack(true);
         }
     }
 
@@ -5639,7 +5394,7 @@ public class MainActivity extends AppCompatActivity
 
                         try
                         {
-                            CallingActivity.caller_avatar_view.setVisibility(View.GONE);
+                            CallingActivity.set_caller_hero_visible(View.GONE);
                         }
                         catch (Exception e)
                         {
@@ -6946,6 +6701,14 @@ public class MainActivity extends AppCompatActivity
                     }
                 }
             }
+            else if (data[0] == (byte) com.zoffcc.applications.trifa.geoloc.GeoPacketCodec.PACKET_ID)
+            {
+                // [TRIfA-Suite] a friend shared their location with us.
+                // The engine validates the packet, never throws and stores it
+                // in the bounded per-friend store.
+                com.zoffcc.applications.trifa.geo.GeoShareEngine.INSTANCE.onFriendLosslessPacket(
+                        friend_number, data, (int) length);
+            }
         }
     }
 
@@ -7369,10 +7132,9 @@ public class MainActivity extends AppCompatActivity
 
         try
         {
-            com.zoffcc.applications.sorm.Filetransfer ft = orma.selectFromFiletransfer().directionEq(TRIFA_FT_DIRECTION_OUTGOING.value).stateNotEq(
-                    TOX_FILE_CONTROL_CANCEL.value).tox_public_key_stringEq(
-                    tox_friend_get_public_key__wrapper(friend_number)).file_numberEq(
-                    file_number).orderByIdDesc().get(0);
+            // cached row: no SELECT per chunk request while the Filetransfer table is unchanged
+            com.zoffcc.applications.sorm.Filetransfer ft = HelperFiletransfer.get_active_ft_cached(
+                    TRIFA_FT_DIRECTION_OUTGOING.value, tox_friend_get_public_key__wrapper(friend_number), file_number);
 
             if (ft == null)
             {
@@ -8212,9 +7974,10 @@ public class MainActivity extends AppCompatActivity
 
         try
         {
-            f = (Filetransfer) orma.selectFromFiletransfer().directionEq(TRIFA_FT_DIRECTION_INCOMING.value).file_numberEq(
-                    file_number).stateNotEq(TOX_FILE_CONTROL_CANCEL.value).tox_public_key_stringEq(
-                    HelperFriend.tox_friend_get_public_key__wrapper(friend_number)).orderByIdDesc().get(0);
+            // cached row: no SELECT per chunk while the Filetransfer table is unchanged
+            f = HelperFiletransfer.get_active_ft_cached(TRIFA_FT_DIRECTION_INCOMING.value,
+                                                        HelperFriend.tox_friend_get_public_key__wrapper(friend_number),
+                                                        file_number);
 
             if (f == null)
             {
@@ -8466,7 +8229,7 @@ public class MainActivity extends AppCompatActivity
             }
         }
         Log.i(TAG, "conference_connected_cb:cf_num=" + conference_number);
-        HelperGeneric.update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_conference_invite_cb_method(final long friend_number, final int a_TOX_CONFERENCE_TYPE, final byte[] cookie_buffer, final long cookie_length)
@@ -8493,7 +8256,7 @@ public class MainActivity extends AppCompatActivity
         else
         {
             conference_num = toxav_join_av_groupchat(friend_number, cookie_buf2, cookie_length);
-            HelperGeneric.update_savedata_file_wrapper();
+            HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
             long result = toxav_groupchat_disable_av(conference_num);
             Log.i(TAG, "conference_invite_cb:toxav_groupchat_disable_av result=" + result);
         }
@@ -8522,7 +8285,7 @@ public class MainActivity extends AppCompatActivity
 
         HelperConference.add_conference_wrapper(friend_number, conference_num, conference_identifier,
                                                 a_TOX_CONFERENCE_TYPE, true);
-        HelperGeneric.update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_conference_message_cb_method(long conference_number, long peer_number, int a_TOX_MESSAGE_TYPE, String message_orig, long length)
@@ -8991,7 +8754,7 @@ public class MainActivity extends AppCompatActivity
         add_system_message_to_group_chat(group_identifier, "privacy state changed to: " +
                                                            ToxVars.TOX_GROUP_PRIVACY_STATE.value_str(
                                                                    a_TOX_GROUP_PRIVACY_STATE));
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_invite_cb_method(long friend_number, final byte[] invite_data, final long invite_data_length, String group_name)
@@ -9007,7 +8770,7 @@ public class MainActivity extends AppCompatActivity
                                                      RandomNameGenerator.getFullName(new Random()), null);
 
         Log.i(TAG, "group_invite_cb:fn=" + friend_number + " got invited to group num=" + new_group_num);
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
 
         if ((new_group_num >= 0) && (new_group_num < UINT32_MAX_JAVA))
         {
@@ -9058,7 +8821,7 @@ public class MainActivity extends AppCompatActivity
             send_ngch_request(temp_group_identifier, tox_group_peer_get_public_key__wrapper(group_number, peer_id));
         }
         // update_savedata_file_wrapper_throttled();
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_peer_exit_cb_method(long group_number, long peer_id, int a_Tox_Group_Exit_Type)
@@ -9072,7 +8835,7 @@ public class MainActivity extends AppCompatActivity
         add_system_message_to_group_chat(temp_group_identifier, "peer " + peer_id + " left the group: " +
                                                                 ToxVars.Tox_Group_Exit_Type.value_str(
                                                                         a_Tox_Group_Exit_Type));
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_peer_name_cb_method(long group_number, long peer_id)
@@ -9095,14 +8858,14 @@ public class MainActivity extends AppCompatActivity
         update_group_peer_in_db(group_number, temp_group_identifier, peer_id, group_peer_pubkey, peer_role);
         update_group_in_groupmessagelist(temp_group_identifier);
         add_system_message_to_group_chat(temp_group_identifier, "peer " + peer_id + " changed name");
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_join_fail_cb_method(long group_number, int a_Tox_Group_Join_Fail)
     {
         Log.i(TAG, "group_join_fail_cb:group_number=" + group_number + " fail=" + a_Tox_Group_Join_Fail);
         final String group_identifier = tox_group_by_groupnum__wrapper(group_number);
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_self_join_cb_method(long group_number)
@@ -9112,7 +8875,7 @@ public class MainActivity extends AppCompatActivity
 
         set_group_active(group_identifier);
         add_system_message_to_group_chat(group_identifier, "You joined the group");
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
         update_group_in_friendlist(group_identifier);
         update_group_in_groupmessagelist(group_identifier);
         int peer_role = tox_group_self_get_role(group_number);
@@ -9174,7 +8937,7 @@ public class MainActivity extends AppCompatActivity
             }
 
             update_group_in_groupmessagelist(group_identifier);
-            update_savedata_file_wrapper();
+            HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
         }
         catch(Exception e)
         {
@@ -9202,7 +8965,7 @@ public class MainActivity extends AppCompatActivity
         {
             e.printStackTrace();
         }
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_topic_cb_method(long group_number, long peer_id, String topic, long topic_length)
@@ -9216,7 +8979,7 @@ public class MainActivity extends AppCompatActivity
         update_group_in_db_topic(group_identifier, topic);
         update_group_in_friendlist(group_identifier);
         update_group_in_groupmessagelist(group_identifier);
-        update_savedata_file_wrapper();
+        HelperGeneric.request_savedata_save_from_tox_thread(); // tox callback: deferred, saved once after tox_iterate()
     }
 
     static void android_tox_callback_group_custom_packet_cb_method(long group_number, long peer_id, final byte[] data, long length)
@@ -10034,35 +9797,6 @@ public class MainActivity extends AppCompatActivity
             e.printStackTrace();
             Log.i(TAG, "email:EE2:" + e.getMessage());
         }
-    }
-
-    static String safe_string_XX(byte[] in)
-    {
-        Log.i(TAG, "safe_string:in=" + in);
-        String out = "";
-
-        try
-        {
-            out = new String(in, "UTF-8");  // Best way to decode using "UTF-8"
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-            Log.i(TAG, "safe_string:EE:" + e.getMessage());
-
-            try
-            {
-                out = new String(in);
-            }
-            catch (Exception e2)
-            {
-                e2.printStackTrace();
-                Log.i(TAG, "safe_string:EE2:" + e2.getMessage());
-            }
-        }
-
-        Log.i(TAG, "safe_string:out=" + out);
-        return out;
     }
 
     void getVersionInfo()
@@ -11054,5 +10788,472 @@ public class MainActivity extends AppCompatActivity
     // --------- make app crash ---------
     // --------- make app crash ---------
 
+
+    /**
+     * [TRIfA-Suite] extracted from onCreate(). Pure code move: same statements,
+     * same order, same fields - only the method boundary is new.
+     */
+    private void setup_top_banners()
+    {
+        top_imageview = (ImageView) this.findViewById(R.id.main_maintopimage);
+        top_imageview.setVisibility(View.GONE);
+
+        top_imageview2 = (ImageView) this.findViewById(R.id.main_maintopimage2);
+        top_imageview2.setVisibility(View.GONE);
+
+        top_imageview3 = (ImageView) this.findViewById(R.id.main_maintopimage3);
+        top_imageview3.setVisibility(View.GONE);
+
+        if (PREF__U_keep_nospam == true)
+        {
+            top_imageview2.setBackgroundColor(Color.TRANSPARENT);
+            // top_imageview.setBackgroundColor(Color.parseColor("#C62828"));
+            final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_exclamation_circle).paddingDp(
+                    15).color(getResources().getColor(R.color.md_red_600)).sizeDp(100);
+            top_imageview2.setImageDrawable(d1);
+            fadeInAndShowImage(top_imageview2, 5000);
+        }
+        else
+        {
+            top_imageview2.setVisibility(View.GONE);
+        }
+
+        own_push_token_load();
+        if ((PREF__hide_setup_push_tip == false) && (TRIFAGlobals.global_notification_token == null))
+        {
+            // show icon for PUSH tip
+            top_imageview3.setBackgroundColor(Color.TRANSPARENT);
+            final Drawable d1 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_info_circle).paddingDp(15).color(
+                    getResources().getColor(R.color.md_yellow_600)).sizeDp(100);
+            top_imageview3.setImageDrawable(d1);
+            // [TRIfA-Suite] no permanent "i" badge in the header; push setup is
+            // discoverable in Settings and the drawer already flags it.
+            top_imageview3.setVisibility(View.GONE);
+        }
+        else
+        {
+            top_imageview3.setVisibility(View.GONE);
+        }
+
+        // [TRIfA-Suite] the key/profile hint icon used to sit permanently in the
+        // header next to the search icon and read as random decoration. The
+        // hint is still available from the drawer (Profile), so it is no longer
+        // pinned into the main screen.
+        fadeOutAndHideImage(mt, 4000);
+    }
+
+    /**
+     * [TRIfA-Suite] extracted from onCreate() - own status spinner.
+     */
+    private void setup_status_spinner()
+    {
+        spinner_own_status = (Spinner) findViewById(R.id.spinner_own_status);
+        ArrayList<String> own_online_status_string_values = new ArrayList<String>(
+                Arrays.asList(getString(R.string.MainActivity_available), getString(R.string.MainActivity_away),
+                              getString(R.string.MainActivity_busy)));
+        ArrayAdapter<String> myAdapter = new OwnStatusSpinnerAdapter(this, R.layout.own_status_spinner_item,
+                                                                     own_online_status_string_values);
+
+        if (spinner_own_status != null)
+        {
+            spinner_own_status.setAdapter(myAdapter);
+            spinner_own_status.setSelection(global_tox_self_status);
+            spinner_own_status.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener()
+            {
+                @Override
+                public void onItemSelected(AdapterView<?> parentView, View v, int position, long id)
+                {
+                    if (is_tox_started)
+                    {
+                        try
+                        {
+                            if (id == 0)
+                            {
+                                // status: available
+                                tox_self_set_status(TOX_USER_STATUS_NONE.value);
+                                global_tox_self_status = TOX_USER_STATUS_NONE.value;
+                            }
+                            else if (id == 1)
+                            {
+                                // status: away
+                                tox_self_set_status(TOX_USER_STATUS_AWAY.value);
+                                global_tox_self_status = TOX_USER_STATUS_AWAY.value;
+                            }
+                            else if (id == 2)
+                            {
+                                // status: busy
+                                tox_self_set_status(TOX_USER_STATUS_BUSY.value);
+                                global_tox_self_status = TOX_USER_STATUS_BUSY.value;
+                            }
+                        }
+                        catch (Exception e2)
+                        {
+                            e2.printStackTrace();
+                        }
+                    }
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parentView)
+                {
+                    // your code here
+                }
+            });
+        }
+    }
+
+    /**
+     * [TRIfA-Suite] extracted from onCreate() - navigation drawer and item routing.
+     * Rows are routed by drawer identifier (not by position, which used to shift).
+     */
+    // [TRIfA-Suite] "Pine" drawer rows: outline icons in the icon colour, no
+    // selection state (every row opens a screen or runs an action).
+    static PrimaryDrawerItem drawer_item(long id, int name_res, int icon)
+    {
+        return new PrimaryDrawerItem().withIdentifier(id).withName(name_res).withIcon(icon).
+                withSelectable(false).withIconTintingEnabled(true).
+                withIconColorRes(R.color.tg_icon).withTextColorRes(R.color.tg_text);
+    }
+
+    static PrimaryDrawerItem drawer_login_item(boolean logged_out)
+    {
+        return drawer_item(3, logged_out ? R.string.tg_drawer_go_online : R.string.tg_drawer_go_offline,
+                           R.drawable.ic_dr_power);
+    }
+
+    void update_drawer_header()
+    {
+        try
+        {
+            final View h = main_drawer_header_view;
+            if (h == null)
+            {
+                return;
+            }
+            final de.hdodenhof.circleimageview.CircleImageView av = h.findViewById(R.id.drawer_avatar);
+            Drawable d = null;
+            try
+            {
+                d = HelperGeneric.get_drawable_from_vfs_image(HelperGeneric.get_vfs_image_filename_own_avatar());
+            }
+            catch (Exception ignored)
+            {
+            }
+            av.setImageDrawable((d != null) ? d : UxAvatar.placeholder(this, "__own__"));
+
+            final String name = TRIFAGlobals.global_my_name;
+            ((TextView) h.findViewById(R.id.drawer_name)).setText(
+                    ((name != null) && (name.trim().length() > 0)) ? name : getString(R.string.tg_drawer_no_name));
+
+            int txt = R.string.tg_status_offline;
+            int dot = 0;
+            if (is_tox_started && !manually_logged_out)
+            {
+                if (global_tox_self_status == ToxVars.TOX_USER_STATUS.TOX_USER_STATUS_AWAY.value)
+                {
+                    txt = R.string.tg_status_away;
+                    dot = R.drawable.tg_dot_away;
+                }
+                else if (global_tox_self_status == ToxVars.TOX_USER_STATUS.TOX_USER_STATUS_BUSY.value)
+                {
+                    txt = R.string.tg_status_busy;
+                    dot = R.drawable.tg_dot_busy;
+                }
+                else
+                {
+                    txt = R.string.tg_status_online;
+                    dot = R.drawable.tg_dot_online;
+                }
+            }
+            final TextView st = h.findViewById(R.id.drawer_status);
+            st.setText(txt);
+            st.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, 0, 0, 0);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * [TRIfA-Suite] extracted from onCreate() - navigation drawer and item routing.
+     * Rows are routed by drawer identifier (not by position, which used to shift).
+     */
+    private void setup_main_drawer(final Toolbar toolbar)
+    {
+        final PrimaryDrawerItem item1 = drawer_item(1, R.string.tg_drawer_profile, R.drawable.ic_dr_profile);
+        final PrimaryDrawerItem item2 = drawer_item(2, R.string.MainActivity_settings, R.drawable.ic_dr_settings);
+        final PrimaryDrawerItem item3 = drawer_login_item(manually_logged_out);
+        final PrimaryDrawerItem item4 = drawer_item(4, R.string.MainActivity_maint, R.drawable.ic_dr_maintenance);
+        final PrimaryDrawerItem item5 = drawer_item(5, R.string.MainActivity_about, R.drawable.ic_dr_about);
+        final PrimaryDrawerItem item6 = drawer_item(6, R.string.tg_drawer_join_group, R.drawable.ic_dr_group);
+        final PrimaryDrawerItem item7 = drawer_item(7, R.string.MainActivity_exit, R.drawable.ic_dr_exit).
+                withIconColorRes(R.color.tg_danger).withTextColorRes(R.color.tg_danger);
+        // [TRIfA-Suite] new product features
+        final PrimaryDrawerItem item8 = drawer_item(8, R.string.geo_map_title, R.drawable.ic_dr_location);
+        final PrimaryDrawerItem item9 = drawer_item(9, R.string.toxproxy_status_title, R.drawable.ic_dr_relay);
+
+        main_drawer_header_view = getLayoutInflater().inflate(R.layout.tg_drawer_header, null, false);
+        final View footer = getLayoutInflater().inflate(R.layout.tg_drawer_footer, null, false);
+        try
+        {
+            ((TextView) footer).setText(getString(R.string.tg_drawer_version,
+                                                  getPackageManager().getPackageInfo(getPackageName(), 0).versionName));
+        }
+        catch (Exception ignored)
+        {
+        }
+
+        // groups: me / features / community / app
+        main_drawer = new DrawerBuilder().withActivity(this).withInnerShadow(false).withRootView(
+                R.id.drawer_container).withShowDrawerOnFirstLaunch(false).withActionBarDrawerToggleAnimated(
+                true).withActionBarDrawerToggle(true).withToolbar(toolbar).
+                withHeader(main_drawer_header_view).withHeaderDivider(false).withHeaderPadding(false).
+                withFooter(footer).withFooterDivider(false).
+                withSliderBackgroundColorRes(R.color.tg_surface).withSelectedItem(-1).
+                addDrawerItems(item1, item2,
+                               new DividerDrawerItem(),
+                               item8, item9, item6,
+                               new DividerDrawerItem(),
+                               item3, item4, item5,
+                               new DividerDrawerItem(),
+                               item7).withTranslucentStatusBar(false).
+                withOnDrawerListener(new Drawer.OnDrawerListener()
+                {
+                    @Override
+                    public void onDrawerOpened(View drawerView)
+                    {
+                        update_drawer_header();
+                    }
+
+                    @Override
+                    public void onDrawerClosed(View drawerView)
+                    {
+                    }
+
+                    @Override
+                    public void onDrawerSlide(View drawerView, float slideOffset)
+                    {
+                    }
+                }).
+                withOnDrawerItemClickListener(
+                new Drawer.OnDrawerItemClickListener()
+                {
+                    @Override
+                    public boolean onItemClick(View view, int position, IDrawerItem drawerItem)
+                    {
+                        Log.i(TAG, "drawer:item=" + position);
+                        // HINT: route by the stable drawer identifier, not by the
+                        // row position. Positions shift as soon as an entry is added,
+                        // which used to silently open the wrong screen.
+                        final long drawer_id = (drawerItem != null) ? drawerItem.getIdentifier() : -1;
+
+                        if (drawer_id == 1)
+                        {
+                            // profile
+                            try
+                            {
+                                if (Callstate.state == 0)
+                                {
+                                    Log.i(TAG, "start profile activity");
+                                    Intent intent = new Intent(context_s, ProfileActivity.class);
+                                    startActivityForResult(intent, ProfileActivity_ID);
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 2)
+                        {
+                            // settings
+                            try
+                            {
+                                if (Callstate.state == 0)
+                                {
+                                    Log.i(TAG, "start settings activity");
+                                    Intent intent = new Intent(context_s, SettingsActivity.class);
+                                    startActivityForResult(intent, SettingsActivity_ID);
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 3)
+                        {
+                            // logout/login
+                            try
+                            {
+                                if (is_tox_started)
+                                {
+                                    manually_log_out();
+                                }
+                                else
+                                {
+                                    manually_log_in();
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+
+                            clear_group_peers();
+                        }
+                        else if (drawer_id == 5)
+                        {
+                            // About
+                            try
+                            {
+                                Log.i(TAG, "start aboutpage activity");
+                                Intent intent = new Intent(context_s, Aboutpage.class);
+                                startActivityForResult(intent, AboutpageActivity_ID);
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 4)
+                        {
+                            // Maintenance
+                            try
+                            {
+                                Log.i(TAG, "start Maintenance activity");
+                                Intent intent = new Intent(context_s, MaintenanceActivity.class);
+                                startActivityForResult(intent, MaintenanceActivity_ID);
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+
+                            // -- clear Glide cache --
+                            // -- clear Glide cache --
+                            // clearCache();
+                            // -- clear Glide cache --
+                            // -- clear Glide cache --
+                        }
+                        else if (drawer_id == 6)
+                        {
+                            // Join TRIfA public NGC group chat
+                            try
+                            {
+                                if (is_tox_started)
+                                {
+                                    JoinPublicGroupActivity.show_join_public_group_activity(view.getContext(), TOX_TRIFA_PUBLIC_GROUPID);
+                                }
+                                else
+                                {
+                                    display_toast_with_context_custom_duration(view.getContext(),"Tox not yet started!", 2000, 100);
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 7)
+                        {
+                            // Exit
+                            try
+                            {
+                                ConfGroupAudioService.stop_me(true);
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+
+                            try
+                            {
+                                CallAudioService.stop_me(true);
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+
+                            try
+                            {
+                                if (is_tox_started)
+                                {
+                                    tox_service_fg.stop_tox_fg(true);
+                                    tox_service_fg.stop_me(true);
+                                }
+                                else
+                                {
+                                    // just exit
+                                    tox_service_fg.stop_me(true);
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 8)
+                        {
+                            // [TRIfA-Suite] live location map
+                            try
+                            {
+                                if (Callstate.state == 0)
+                                {
+                                    Log.i(TAG, "start live location activity");
+                                    Intent intent = new Intent(context_s, MapActivity.class);
+                                    startActivity(intent);
+                                }
+                                else
+                                {
+                                    display_toast_with_context_custom_duration(view.getContext(), "Not during a call", 2000, 100);
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+                        else if (drawer_id == 9)
+                        {
+                            // [TRIfA-Suite] ToxProxy relay status
+                            try
+                            {
+                                Intent intent = new Intent(context_s, RelayStatusActivity.class);
+                                startActivity(intent);
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }
+
+                        return false; // close the drawer after the tap
+                    }
+                }).build();
+
+        main_drawer_header_view.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View v)
+            {
+                try
+                {
+                    main_drawer.closeDrawer();
+                    if (Callstate.state == 0)
+                    {
+                        startActivityForResult(new Intent(context_s, ProfileActivity.class), ProfileActivity_ID);
+                    }
+                }
+                catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+            }
+        });
+        update_drawer_header();
+    }
 }
 

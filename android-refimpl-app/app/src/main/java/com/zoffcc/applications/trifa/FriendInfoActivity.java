@@ -111,6 +111,12 @@ public class FriendInfoActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        // [TRIfA-Suite] Telegram-like up arrow; same as the system back button
+        if (getSupportActionBar() != null)
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.tg_contact_info);
+        }
 
         mytoxid.setText("*error*");
         mynick.setText("*error*");
@@ -124,6 +130,9 @@ public class FriendInfoActivity extends AppCompatActivity
             final String ip_str = tox_friend_get_connection_ip(tox_friend_by_public_key__wrapper(friend_pubkey));
             final String f_ip_str = ip_str.replaceAll("\0", "");
             fi_ipaddr_text.setText(f_ip_str);
+            final boolean has_ip = (f_ip_str.trim().length() > 0);
+            fi_ipaddr_text.setVisibility(has_ip ? View.VISIBLE : View.GONE);
+            findViewById(R.id.fi_ipaddr_text_header).setVisibility(has_ip ? View.VISIBLE : View.GONE);
         }
         catch(Exception ignored)
         {
@@ -159,6 +168,7 @@ public class FriendInfoActivity extends AppCompatActivity
         fi_toxcapabilities_textview.setText(TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(
                 get_friend_capabilities_from_pubkey(friend_pubkey))) +
                                             msgv3_single_cap);
+        fi_toxcapabilities_textview.setText(fi_toxcapabilities_textview.getText().toString().trim());
 
         String friend_relay_pubkey = get_relay_for_friend(friend_pubkey);
 
@@ -178,7 +188,7 @@ public class FriendInfoActivity extends AppCompatActivity
                 fi_relay_pubkey_textview.setVisibility(View.VISIBLE);
                 fi_relay_pubkey_textview.setText(friend_relay_pubkey);
 
-                remove_friend_relay_button.setText("remove Friends Relay");
+                remove_friend_relay_button.setText(R.string.tg_remove_relay);
                 remove_friend_relay_button.setOnClickListener(new View.OnClickListener()
                 {
                     @Override
@@ -245,22 +255,24 @@ public class FriendInfoActivity extends AppCompatActivity
 
                 if (!is_valid)
                 {
-                    Spannable spannable = new SpannableString(pushurl_for_friend + "\n" + "(*invalid*)");
-                    spannable.setSpan(new ForegroundColorSpan(Color.RED), pushurl_for_friend.length(),
-                                      (pushurl_for_friend + "\n" + "(*invalid*)").length(),
+                    final String bad = "\n\u2717 " + getString(R.string.tg_push_url_bad);
+                    Spannable spannable = new SpannableString(pushurl_for_friend + bad);
+                    spannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.tg_danger)), pushurl_for_friend.length(),
+                                      (pushurl_for_friend + bad).length(),
                                       Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                     fi_pushurl_textview.setText(spannable, TextView.BufferType.SPANNABLE);
                 }
                 else
                 {
-                    Spannable spannable = new SpannableString(pushurl_for_friend + "\n" + "( OK )");
-                    spannable.setSpan(new ForegroundColorSpan(darkenColor(Color.GREEN, 0.3f)),
-                                      pushurl_for_friend.length(), (pushurl_for_friend + "\n" + "( OK )").length(),
+                    final String ok = "\n\u2713 " + getString(R.string.tg_push_url_ok);
+                    Spannable spannable = new SpannableString(pushurl_for_friend + ok);
+                    spannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.tg_online)),
+                                      pushurl_for_friend.length(), (pushurl_for_friend + ok).length(),
                                       Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                     fi_pushurl_textview.setText(spannable, TextView.BufferType.SPANNABLE);
                 }
 
-                remove_friend_pushurl_button.setText("remove Friend Push URL");
+                remove_friend_pushurl_button.setText(R.string.tg_remove_push_url);
                 remove_friend_pushurl_button.setOnClickListener(new View.OnClickListener()
                 {
                     @Override
@@ -287,8 +299,18 @@ public class FriendInfoActivity extends AppCompatActivity
             e.printStackTrace();
         }
 
-        final Drawable d1 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_face).color(
-                getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
+        // relay & push card only when there is something to show
+        try
+        {
+            findViewById(R.id.fi_relay_push_card).setVisibility(
+                    ((friend_relay_pubkey == null) && (pushurl_for_friend == null)) ? View.GONE : View.VISIBLE);
+        }
+        catch (Exception ignored)
+        {
+        }
+
+        // [TRIfA-Suite] Pine placeholder until the real avatar / identicon is loaded
+        final Drawable d1 = UxAvatar.placeholder(this, friend_pubkey);
         profile_icon.setImageDrawable(d1);
 
         try
@@ -320,10 +342,12 @@ public class FriendInfoActivity extends AppCompatActivity
                                         color_pkey = "<font color=\"#8affffff\">";
                                     }
 
-                                    mytoxid.setText(Html.fromHtml(color_pkey + pubkey_temp + ec));
+                                    mytoxid.setText(pubkey_temp);
 
                                     mynick.setText(f.name);
                                     mystatus_message.setText(f.status_message);
+                                    mystatus_message.setVisibility(((f.status_message == null) || (f.status_message.length() == 0)) ? View.GONE : View.VISIBLE);
+                                    update_presence_chip(f);
                                 }
                                 catch (Exception e)
                                 {
@@ -412,7 +436,7 @@ public class FriendInfoActivity extends AppCompatActivity
                     {
                         try
                         {
-                            friend_num_msgs_text.setText("Messages: " + num_str_1);
+                            friend_num_msgs_text.setText(UxFormat.count(FriendInfoActivity.this, R.plurals.tg_msgs_normal, num_str_1));
                         }
                         catch (Exception e)
                         {
@@ -475,5 +499,50 @@ public class FriendInfoActivity extends AppCompatActivity
                         alias_name("").execute();
             }
         }
+    }
+
+    // [TRIfA-Suite] online / away / busy / last seen <time> / offline
+    private void update_presence_chip(FriendList f)
+    {
+        try
+        {
+            final TextView chip = findViewById(R.id.fi_presence_chip);
+            if (HelperFriend.is_friend_online(friendnum) != 0)
+            {
+                if (f.TOX_USER_STATUS == 1)
+                {
+                    UxChip.apply(chip, getString(R.string.tg_status_away), R.color.tg_away);
+                }
+                else if (f.TOX_USER_STATUS == 2)
+                {
+                    UxChip.apply(chip, getString(R.string.tg_status_busy), R.color.tg_danger);
+                }
+                else
+                {
+                    UxChip.apply(chip, getString(R.string.tg_status_online), R.color.tg_online);
+                }
+            }
+            else if ((f.last_online_timestamp_real > 0) &&
+                     (f.last_online_timestamp_real != TRIFAGlobals.LAST_ONLINE_TIMSTAMP_ONLINE_NOW))
+            {
+                UxChip.apply(chip, getString(R.string.tg_last_seen_at,
+                                             UxFormat.short_time(this, f.last_online_timestamp_real)), R.color.tg_offline);
+            }
+            else
+            {
+                UxChip.apply(chip, getString(R.string.tg_status_offline), R.color.tg_offline);
+            }
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

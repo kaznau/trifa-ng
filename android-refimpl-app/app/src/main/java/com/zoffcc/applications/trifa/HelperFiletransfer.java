@@ -88,103 +88,141 @@ import static com.zoffcc.applications.trifa.ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_
 import static com.zoffcc.applications.trifa.ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_FTV2;
 import static com.zoffcc.applications.trifa.TrifaToxService.orma;
 
+import com.zoffcc.applications.trifa.fileshare.AutoAcceptReason;
+import com.zoffcc.applications.trifa.fileshare.FileAutoAcceptPolicy;
+import com.zoffcc.applications.trifa.fileshare.IncomingTransfer;
+
 /** @noinspection ExtractMethodRecommender*/
 public class HelperFiletransfer
 {
+    // ---------------------------------------------------------------------------------------------
+    // cache for the Filetransfer row of a running transfer.
+    //
+    // every file chunk (~1.3 KB) used to look up its Filetransfer row with a 4-condition
+    // SELECT ... ORDER BY id DESC on the tox thread (~7600 queries for a 10 MB file, in each direction).
+    // the row is now cached per (direction, friend pubkey, file number). the cached row is used only
+    // while Filetransfer.write_generation is unchanged, i.e. while NO insert/update/delete happened on
+    // the Filetransfer table since the row was read. any write (state change, cancel, delete, progress
+    // update) makes the next chunk read the row from the DB again, so the result is always the same
+    // as the old per-chunk query.
+    // ---------------------------------------------------------------------------------------------
+    private static final class FtCacheEntry
+    {
+        final Filetransfer ft;
+        final long generation;
+
+        FtCacheEntry(final Filetransfer ft, final long generation)
+        {
+            this.ft = ft;
+            this.generation = generation;
+        }
+    }
+
+    private static final java.util.concurrent.ConcurrentHashMap<String, FtCacheEntry> ft_row_cache =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int FT_ROW_CACHE_MAX_ENTRIES = 200;
+
+    /*
+     * same result as:
+     *   orma.selectFromFiletransfer().directionEq(direction).stateNotEq(TOX_FILE_CONTROL_CANCEL.value).
+     *        tox_public_key_stringEq(friend_pubkey).file_numberEq(file_number).orderByIdDesc().get(0);
+     * like that query it throws if there is no such row.
+     */
+    static Filetransfer get_active_ft_cached(final int direction, final String friend_pubkey, final long file_number)
+    {
+        if (friend_pubkey == null)
+        {
+            return query_active_ft(direction, friend_pubkey, file_number);
+        }
+
+        final String key = direction + ":" + file_number + ":" + friend_pubkey;
+        // read the generation BEFORE the query: if a write happens while we query,
+        // the entry is already outdated and the next call queries again
+        final long generation = Filetransfer.write_generation.get();
+        final FtCacheEntry e = ft_row_cache.get(key);
+        if ((e != null) && (e.generation == generation))
+        {
+            return e.ft;
+        }
+
+        final Filetransfer f = query_active_ft(direction, friend_pubkey, file_number);
+        if (f != null)
+        {
+            if (ft_row_cache.size() >= FT_ROW_CACHE_MAX_ENTRIES)
+            {
+                ft_row_cache.clear();
+            }
+            ft_row_cache.put(key, new FtCacheEntry(f, generation));
+        }
+        else
+        {
+            ft_row_cache.remove(key);
+        }
+        return f;
+    }
+
+    static void remove_active_ft_from_row_cache(final int direction, final String friend_pubkey, final long file_number)
+    {
+        if (friend_pubkey != null)
+        {
+            ft_row_cache.remove(direction + ":" + file_number + ":" + friend_pubkey);
+        }
+    }
+
+    private static Filetransfer query_active_ft(final int direction, final String friend_pubkey, final long file_number)
+    {
+        return (Filetransfer) orma.selectFromFiletransfer().directionEq(direction).stateNotEq(
+                TOX_FILE_CONTROL_CANCEL.value).tox_public_key_stringEq(friend_pubkey).file_numberEq(
+                file_number).orderByIdDesc().get(0);
+    }
+
     private static final String TAG = "trifa.Hlp.Filetransfer";
 
     public static boolean check_auto_accept_incoming_filetransfer(Message message)
     {
         try
         {
-            String mimeType = URLConnection.guessContentTypeFromName(
+            final String mimeType = URLConnection.guessContentTypeFromName(
                     get_filetransfer_filename_from_id(message.filetransfer_id).toLowerCase());
-            // Log.i(TAG, "check_auto_accept_incoming_filetransfer:mime-type=" + mimeType);
+            final long filesize = get_filetransfer_filesize_from_id(message.filetransfer_id);
 
-            if (mimeType != null)
+            // HINT: the rule ladder lives in the pure, unit tested
+            // FileAutoAcceptPolicy (module :fileshare). It also pins the
+            // 1024-vs-1014 bug that shipped upstream in three projects.
+            final FileAutoAcceptPolicy policy = new FileAutoAcceptPolicy(
+                    PREF__auto_accept_image,
+                    FileAutoAcceptPolicy.megabytesToBytes(AUTO_ACCEPT_FT_MAX_IMAGE_SIZE_IN_MB),
+                    PREF__auto_accept_video,
+                    FileAutoAcceptPolicy.megabytesToBytes(AUTO_ACCEPT_FT_MAX_VIDEO_SIZE_IN_MB),
+                    PREF__auto_accept_all_upto,
+                    FileAutoAcceptPolicy.megabytesToBytes(AUTO_ACCEPT_FT_MAX_ANYKIND_SIZE_IN_MB));
+
+            final AutoAcceptReason reason = policy.decide(new IncomingTransfer(mimeType, filesize));
+            if (reason == AutoAcceptReason.NONE)
             {
-                if (PREF__auto_accept_image)
-                {
-                    if (get_filetransfer_filesize_from_id(message.filetransfer_id) <=
-                        (long) AUTO_ACCEPT_FT_MAX_IMAGE_SIZE_IN_MB * 1024 *
-                        1024) // if file size is smaller than 12 MByte accept FT
-                    {
-                        if (mimeType.startsWith("image/"))
-                        {
-                            if (get_filetransfer_state_from_id(message.filetransfer_id) == TOX_FILE_CONTROL_PAUSE.value)
-                            {
-                                // accept FT
-                                set_filetransfer_accepted_from_id(message.filetransfer_id);
-                                set_filetransfer_state_from_id(message.filetransfer_id, TOX_FILE_CONTROL_RESUME.value);
-                                set_message_accepted_from_id(message.id);
-                                set_message_state_from_id(message.id, TOX_FILE_CONTROL_RESUME.value);
-                                tox_file_control(tox_friend_by_public_key__wrapper(message.tox_friendpubkey),
-                                                 get_filetransfer_filenum_from_id(message.filetransfer_id),
-                                                 TOX_FILE_CONTROL_RESUME.value);
-
-                                // update message view
-                                update_single_message_from_messge_id(message.id, true);
-                                // Log.i(TAG, "check_auto_accept_incoming_filetransfer:image:accepted");
-                                return true;
-                            }
-                        }
-                    }
-                }
-
-                if (PREF__auto_accept_video)
-                {
-                    if (get_filetransfer_filesize_from_id(message.filetransfer_id) <=
-                        (long) AUTO_ACCEPT_FT_MAX_VIDEO_SIZE_IN_MB * 1024 *
-                        1024) // if file size is smaller than 40 MByte accept FT
-                    {
-                        if (mimeType.startsWith("video/"))
-                        {
-                            if (get_filetransfer_state_from_id(message.filetransfer_id) == TOX_FILE_CONTROL_PAUSE.value)
-                            {
-                                // accept FT
-                                set_filetransfer_accepted_from_id(message.filetransfer_id);
-                                set_filetransfer_state_from_id(message.filetransfer_id, TOX_FILE_CONTROL_RESUME.value);
-                                set_message_accepted_from_id(message.id);
-                                set_message_state_from_id(message.id, TOX_FILE_CONTROL_RESUME.value);
-                                tox_file_control(tox_friend_by_public_key__wrapper(message.tox_friendpubkey),
-                                                 get_filetransfer_filenum_from_id(message.filetransfer_id),
-                                                 TOX_FILE_CONTROL_RESUME.value);
-
-                                // update message view
-                                update_single_message_from_messge_id(message.id, true);
-                                // Log.i(TAG, "check_auto_accept_incoming_filetransfer:video:accepted");
-                                return true;
-                            }
-                        }
-                    }
-                }
+                return false;
             }
 
-            if (PREF__auto_accept_all_upto)
+            if (get_filetransfer_state_from_id(message.filetransfer_id) != TOX_FILE_CONTROL_PAUSE.value)
             {
-                if (get_filetransfer_filesize_from_id(message.filetransfer_id) <=
-                    (long) AUTO_ACCEPT_FT_MAX_ANYKIND_SIZE_IN_MB * 1014 *
-                    1024) // if file size is smaller than 200 MByte accept FT
-                {
-                    if (get_filetransfer_state_from_id(message.filetransfer_id) == TOX_FILE_CONTROL_PAUSE.value)
-                    {
-                        // accept FT
-                        set_filetransfer_accepted_from_id(message.filetransfer_id);
-                        set_filetransfer_state_from_id(message.filetransfer_id, TOX_FILE_CONTROL_RESUME.value);
-                        set_message_accepted_from_id(message.id);
-                        set_message_state_from_id(message.id, TOX_FILE_CONTROL_RESUME.value);
-                        tox_file_control(tox_friend_by_public_key__wrapper(message.tox_friendpubkey),
-                                         get_filetransfer_filenum_from_id(message.filetransfer_id),
-                                         TOX_FILE_CONTROL_RESUME.value);
-
-                        // update message view
-                        update_single_message_from_messge_id(message.id, true);
-                        // Log.i(TAG, "check_auto_accept_incoming_filetransfer:video:accepted");
-                        return true;
-                    }
-                }
+                // already accepted, running, or the user paused it on purpose
+                return false;
             }
 
+            Log.i(TAG, "auto accept: reason=" + reason + " mime=" + mimeType + " size=" + filesize);
+
+            // accept FT
+            set_filetransfer_accepted_from_id(message.filetransfer_id);
+            set_filetransfer_state_from_id(message.filetransfer_id, TOX_FILE_CONTROL_RESUME.value);
+            set_message_accepted_from_id(message.id);
+            set_message_state_from_id(message.id, TOX_FILE_CONTROL_RESUME.value);
+            tox_file_control(tox_friend_by_public_key__wrapper(message.tox_friendpubkey),
+                             get_filetransfer_filenum_from_id(message.filetransfer_id),
+                             TOX_FILE_CONTROL_RESUME.value);
+
+            // update message view
+            update_single_message_from_messge_id(message.id, true);
+            return true;
         }
         catch (Exception e)
         {
@@ -1187,7 +1225,7 @@ public class HelperFiletransfer
 
     static void share_local_file(final String filename_fullpath, final Context context)
     {
-        Uri file_uri = FileProvider.getUriForFile(context, "com.zoffcc.applications.trifa.std_fileprovider",
+        Uri file_uri = FileProvider.getUriForFile(context, com.zoffcc.applications.trifa.BuildConfig.APPLICATION_ID + ".std_fileprovider",
                                                   new java.io.File(filename_fullpath));
 
         Intent intent = new Intent(Intent.ACTION_SEND, file_uri);
@@ -1218,7 +1256,7 @@ public class HelperFiletransfer
         {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
             {
-                Uri file_uri = FileProvider.getUriForFile(context, "com.zoffcc.applications.trifa.std_fileprovider",
+                Uri file_uri = FileProvider.getUriForFile(context, com.zoffcc.applications.trifa.BuildConfig.APPLICATION_ID + ".std_fileprovider",
                                                           new java.io.File(filename_fullpath));
                 MimeTypeMap myMime = MimeTypeMap.getSingleton();
                 String mimeType = myMime.getMimeTypeFromExtension(getFileExtensionFromUrl(filename_fullpath));
@@ -1254,7 +1292,7 @@ public class HelperFiletransfer
         {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
             {
-                Uri file_uri = FileProvider.getUriForFile(context, "com.zoffcc.applications.trifa.ext2_provider",
+                Uri file_uri = FileProvider.getUriForFile(context, com.zoffcc.applications.trifa.BuildConfig.APPLICATION_ID + ".ext2_provider",
                                                           new java.io.File(filename_fullpath));
                 MimeTypeMap myMime = MimeTypeMap.getSingleton();
                 String mimeType = myMime.getMimeTypeFromExtension(getFileExtensionFromUrl(filename_fullpath));

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#3F51B5</color>
-    <color name="colorPrimaryDark">#303F9F</color>
-    <color name="colorAccent">#FF4081</color>
+    <color name="colorPrimary">@color/tg_header</color>
+    <color name="colorPrimaryDark">@color/tg_statusbar</color>
+    <color name="colorAccent">@color/tg_accent</color>
 
     <color name="black_overlay">#66000000</color>
 
@@ -12,8 +12,8 @@
     <color name="textblock_link_color_for_orange">@android:color/holo_blue_dark</color>
     <color name="textblock_link_color_for_red">@android:color/holo_blue_bright</color>
 
-    <color name="date_bg_color">#EE3F51B5</color>
-    <color name="fast_scroller_color">#3F51B5</color>
+    <color name="date_bg_color">#CC1D5953</color>
+    <color name="fast_scroller_color">@color/tg_accent</color>
     <color name="message_text_date_string_color">#FFFFFF</color>
     <color name="scroll_date_header_color">#FFFFFF</color>
     <color name="message_list_scroll_to_bottom_fab_bg_normal">#9E9E9E</color>
@@ -27,7 +27,7 @@
 
     <color name="friend_list_text_color">#8AFFFFFF</color>
     <color name="gray">#838383</color>
-    <color name="icon_colors">#8AFFFFFF</color>
+    <color name="icon_colors">@color/tg_icon</color>
     <color name="text_on_blue_color">#000000</color>
 
     <!--reds-->
@@ -326,9 +326,9 @@
     <color name="md_blue_grey_900">#263238</color>
 
     <!-- main list row card + meta chips -->
-    <color name="list_card_bg">#1E1E1E</color>
-    <color name="list_chip_bg">#37474F</color>
-    <color name="list_chip_text">#ECEFF1</color>
+    <color name="list_card_bg">@color/tg_surface</color>
+    <color name="list_chip_bg">@color/tg_surface_alt</color>
+    <color name="list_chip_text">@color/tg_text_secondary</color>
 
     <!-- fullscreen message reader -->
     <color name="message_fullscreen_bg">#1E1E1E</color>

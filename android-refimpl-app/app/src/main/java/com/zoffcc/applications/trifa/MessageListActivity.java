@@ -195,6 +195,8 @@ public class MessageListActivity extends AppCompatActivity
     static MenuItem amode_info_menu_item = null;
     static boolean oncreate_finished = false;
     CustomSpinner spinner_filter_msgs = null;
+    // [TRIfA-Suite] Telegram-style single header (avatar, status, more menu, search mode)
+    ChatHeader chat_header = null;
     SearchView messageSearchView = null;
 
     Handler mla_handler = null;
@@ -266,6 +268,13 @@ public class MessageListActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
+        // [TRIfA-Suite] Telegram-like up navigation: a visible back arrow that
+        // performs exactly the same action as the system back button.
+        if (getSupportActionBar() != null)
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         rootView = (ViewGroup) findViewById(R.id.emoji_bar);
         ml_new_message = (com.vanniktech.emoji.EmojiEditText) findViewById(R.id.ml_new_message);
@@ -343,6 +352,8 @@ public class MessageListActivity extends AppCompatActivity
         catch (Exception e)
         {
         }
+
+        install_chat_header();
 
         // give focus to text input
         ml_new_message.requestFocus();
@@ -480,11 +491,7 @@ public class MessageListActivity extends AppCompatActivity
 
         setUpEmojiPopup();
 
-        final Drawable d1 = new IconicsDrawable(getBaseContext()).
-                icon(GoogleMaterial.Icon.gmd_sentiment_satisfied).
-                color(getResources().
-                        getColor(R.color.icon_colors)).
-                sizeDp(80);
+        final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_emoji);
 
         insert_emoji.setImageDrawable(d1);
         // insert_emoji.setImageResource(R.drawable.emoji_ios_category_people);
@@ -498,10 +505,8 @@ public class MessageListActivity extends AppCompatActivity
             }
         });
 
-        final Drawable add_attachement_icon = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_attachment).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
-        final Drawable send_message_icon = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_send).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        final Drawable add_attachement_icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_attach);
+        final Drawable send_message_icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_send);
 
         ml_friend_typing.setText("");
         attachemnt_instead_of_send = true;
@@ -649,12 +654,10 @@ public class MessageListActivity extends AppCompatActivity
         {
         }
 
-        final Drawable d2 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_phone).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        final Drawable d2 = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_call);
         ml_phone_icon.setImageDrawable(d2);
 
-        final Drawable d3 = new IconicsDrawable(this).icon(FontAwesome.Icon.faw_video).color(
-                getResources().getColor(R.color.icon_colors)).sizeDp(80);
+        final Drawable d3 = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_tg_video);
         ml_video_icon.setImageDrawable(d3);
 
         if (PREF__window_security)
@@ -677,6 +680,18 @@ public class MessageListActivity extends AppCompatActivity
                     public void run()
                     {
                         ml_maintext.setText(f_name);
+                        try
+                        {
+                            if (chat_header != null)
+                            {
+                                HelperGeneric.fill_friend_avatar_icon_by_pubkey(
+                                        tox_friend_get_public_key__wrapper(fn), MessageListActivity.this,
+                                        (de.hdodenhof.circleimageview.CircleImageView) chat_header.avatar());
+                            }
+                        }
+                        catch (Exception ignored)
+                        {
+                        }
                     }
                 };
 
@@ -733,7 +748,7 @@ public class MessageListActivity extends AppCompatActivity
                             }
                             catch(Exception e)
                             {
-                                ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                 v.setBackgroundColor(Color.TRANSPARENT);
                                 set_recording_pop_visibilty_s(false);
                                 ml_is_recording = false;
@@ -754,7 +769,7 @@ public class MessageListActivity extends AppCompatActivity
                                 }
                                 catch(Exception e)
                                 {
-                                    ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                    ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                     v.setBackgroundColor(Color.TRANSPARENT);
                                     set_recording_pop_visibilty_s(false);
                                     ml_is_recording = false;
@@ -774,7 +789,7 @@ public class MessageListActivity extends AppCompatActivity
                                 if (count > 50)
                                 {
                                     // HINT: just in case of an endless loop, we return here
-                                    ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                    ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                     v.setBackgroundColor(Color.TRANSPARENT);
                                     set_recording_pop_visibilty_s(false);
                                     ml_is_recording = false;
@@ -791,7 +806,7 @@ public class MessageListActivity extends AppCompatActivity
                             if (!rec_start_result)
                             {
                                 // HINT: some problem on starting the recording
-                                ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                                ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                                 v.setBackgroundColor(Color.TRANSPARENT);
                                 set_recording_pop_visibilty_s(false);
                                 ml_is_recording = false;
@@ -834,7 +849,7 @@ public class MessageListActivity extends AppCompatActivity
                             Log.i(TAG, "onCreate:record_audio:EE:" + e.getMessage());
                             e.printStackTrace();
                         }
-                        ((ImageButton) v).setImageResource(R.drawable.baseline_keyboard_voice_24);
+                        ((ImageButton) v).setImageResource(R.drawable.ic_tg_mic);
                         v.setBackgroundColor(Color.TRANSPARENT);
                         set_recording_pop_visibilty_s(false);
 
@@ -970,8 +985,9 @@ public class MessageListActivity extends AppCompatActivity
 
         Log.i(TAG, "onPause");
         super.onPause();
+        detach_location_banner(); // [TRIfA-Suite]
 
-        ml_button_recaudio.setImageResource(R.drawable.baseline_keyboard_voice_24);
+        ml_button_recaudio.setImageResource(R.drawable.ic_tg_mic);
         ml_button_recaudio.setBackgroundColor(Color.TRANSPARENT);
         set_recording_pop_visibilty_s(false);
         ml_is_recording = false;
@@ -995,7 +1011,7 @@ public class MessageListActivity extends AppCompatActivity
     protected void onStop()
     {
         super.onStop();
-        ml_button_recaudio.setImageResource(R.drawable.baseline_keyboard_voice_24);
+        ml_button_recaudio.setImageResource(R.drawable.ic_tg_mic);
         ml_button_recaudio.setBackgroundColor(Color.TRANSPARENT);
         ml_is_recording = false;
         ml_is_rec_ok = false;
@@ -1018,6 +1034,7 @@ public class MessageListActivity extends AppCompatActivity
         }
 
         change_msg_notification(NOTIFICATION_EDIT_ACTION_REMOVE.value, tox_friend_get_public_key__wrapper(friendnum), null, null);
+        attach_location_banner(); // [TRIfA-Suite]
 
         // ----- convert old messages which did not contain a sent timestamp -----
         try
@@ -1243,11 +1260,7 @@ public class MessageListActivity extends AppCompatActivity
             @Override
             public void onEmojiPopupShown()
             {
-                final Drawable d1 = new IconicsDrawable(getBaseContext()).
-                        icon(FontAwesome.Icon.faw_keyboard).
-                        color(getResources().
-                                getColor(R.color.icon_colors)).
-                        sizeDp(80);
+                final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_keyboard);
 
                 insert_emoji.setImageDrawable(d1);
                 // insert_emoji.setImageResource(R.drawable.about_icon_email);
@@ -1264,11 +1277,7 @@ public class MessageListActivity extends AppCompatActivity
             @Override
             public void onEmojiPopupDismiss()
             {
-                final Drawable d1 = new IconicsDrawable(getBaseContext()).
-                        icon(GoogleMaterial.Icon.gmd_sentiment_satisfied).
-                        color(getResources().
-                                getColor(R.color.icon_colors)).
-                        sizeDp(80);
+                final Drawable d1 = androidx.core.content.ContextCompat.getDrawable(getBaseContext(), R.drawable.ic_tg_emoji);
 
                 insert_emoji.setImageDrawable(d1);
                 // insert_emoji.setImageResource(R.drawable.emoji_ios_category_people);
@@ -1315,6 +1324,7 @@ public class MessageListActivity extends AppCompatActivity
                     {
                         ml_status_icon.setImageResource(R.drawable.circle_red);
                     }
+                    update_header_subtitle();
                 }
                 catch (Exception e)
                 {
@@ -1346,6 +1356,7 @@ public class MessageListActivity extends AppCompatActivity
                     {
                         ml_icon.setImageResource(R.drawable.circle_green);
                     }
+                    update_header_subtitle();
                 }
                 catch (Exception e)
                 {
@@ -1360,6 +1371,80 @@ public class MessageListActivity extends AppCompatActivity
             main_handler_s.post(myRunnable);
         }
     }
+
+    // [TRIfA-Suite] location in the chat -----------------------------------
+    com.zoffcc.applications.trifa.geo.ChatLocation.Banner loc_banner = null;
+
+    String current_friend_pubkey()
+    {
+        return tox_friend_get_public_key__wrapper(friendnum);
+    }
+
+    String current_friend_name()
+    {
+        try
+        {
+            final String n = HelperFriend.get_friend_name_from_pubkey(current_friend_pubkey());
+            if ((n != null) && (n.length() > 0))
+            {
+                return n;
+            }
+        }
+        catch (Exception ignored)
+        {
+        }
+        return getString(R.string.tg_loc_this_contact);
+    }
+
+    com.zoffcc.applications.trifa.geo.ChatLocation.TextSender location_sender()
+    {
+        return new com.zoffcc.applications.trifa.geo.ChatLocation.TextSender()
+        {
+            @Override
+            public void send(String text)
+            {
+                send_text_message(current_friend_pubkey(), text);
+            }
+        };
+    }
+
+    void attach_location_banner()
+    {
+        try
+        {
+            detach_location_banner();
+            final View root = findViewById(R.id.tg_loc_banner);
+            if ((root == null) || (friendnum < 0))
+            {
+                return;
+            }
+            loc_banner = new com.zoffcc.applications.trifa.geo.ChatLocation.Banner(this, root, current_friend_pubkey(),
+                                                                                   current_friend_name());
+            loc_banner.attach();
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    void detach_location_banner()
+    {
+        if (loc_banner != null)
+        {
+            loc_banner.detach();
+            loc_banner = null;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @androidx.annotation.NonNull String[] permissions,
+                                           @androidx.annotation.NonNull int[] grantResults)
+    {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        com.zoffcc.applications.trifa.geo.ChatLocation.onPermissionResult(this, requestCode);
+    }
+    // [TRIfA-Suite] location in the chat -----------------------------------
 
     public void send_attatchment(View view)
     {
@@ -1549,7 +1634,16 @@ public class MessageListActivity extends AppCompatActivity
             {
                 if (view != null)
                 {
-                    send_attatchment(view);
+                    // [TRIfA-Suite] paperclip opens "Photo or file / Location"
+                    final View v_ = view;
+                    com.zoffcc.applications.trifa.geo.ChatLocation.showAttachSheet(this, new Runnable()
+                    {
+                        @Override
+                        public void run()
+                        {
+                            send_attatchment(v_);
+                        }
+                    }, current_friend_pubkey(), current_friend_name(), location_sender());
                 }
             }
             else
@@ -2627,5 +2721,164 @@ public class MessageListActivity extends AppCompatActivity
         Intent intent = new Intent(this, MediaGalleryActivity.class);
         intent.putExtra("friend_pubkey", pubkey);
         startActivity(intent);
+    }
+
+    // [TRIfA-Suite] header: more menu + profile tap -----------------------
+    private void install_chat_header()
+    {
+        chat_header = new ChatHeader(this, messageSearchView);
+        final Runnable open_info = new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                try
+                {
+                    Intent intent = new Intent(MessageListActivity.this, FriendInfoActivity.class);
+                    intent.putExtra("friendnum", friendnum);
+                    startActivity(intent);
+                }
+                catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+            }
+        };
+        chat_header.set_on_profile_click(open_info);
+        chat_header.add_search_menu_entry();
+        chat_header.add_menu(R.string.tg_menu_media, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                open_media_gallery(gallery_btn);
+            }
+        });
+        chat_header.add_menu(new ChatHeader.TitleProvider()
+        {
+            @Override
+            public String title()
+            {
+                return getString(show_only_files ? R.string.tg_menu_all_messages : R.string.tg_menu_files_only);
+            }
+        }, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                set_files_only_filter(!show_only_files);
+            }
+        });
+        chat_header.add_menu(R.string.tg_menu_location, new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                com.zoffcc.applications.trifa.geo.ChatLocation.showLocationSheet(MessageListActivity.this,
+                                                                                 current_friend_pubkey(),
+                                                                                 current_friend_name(),
+                                                                                 location_sender());
+            }
+        });
+        chat_header.add_menu(R.string.tg_menu_info, open_info);
+        update_header_subtitle();
+    }
+
+    // same effect as the old "all / files" spinner (which is hidden now)
+    private void set_files_only_filter(boolean files_only)
+    {
+        try
+        {
+            if (spinner_filter_msgs != null)
+            {
+                spinner_filter_msgs.setSelection(files_only ? 1 : 0);
+            }
+            messageSearchView.setQuery("", false);
+            show_only_files = files_only;
+            search_messages_text = null;
+            MainActivity.message_list_fragment.update_all_messages(false, false, PREF__messageview_paging);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    // online / away / busy / last seen <time> / offline
+    void update_header_subtitle()
+    {
+        if (chat_header == null)
+        {
+            return;
+        }
+        try
+        {
+            final com.zoffcc.applications.sorm.FriendList fl = TrifaToxService.orma.selectFromFriendList().
+                    tox_public_key_stringEq(tox_friend_get_public_key__wrapper(friendnum)).toList().get(0);
+            // presence dot on the header avatar: green online, grey offline
+            ml_icon.setColorFilter(getResources().getColor(
+                    (is_friend_online(friendnum) != 0) ? R.color.tg_online : R.color.tg_offline),
+                                   android.graphics.PorterDuff.Mode.SRC_IN);
+            if (is_friend_online(friendnum) != 0)
+            {
+                final int st = fl.TOX_USER_STATUS;
+                chat_header.set_subtitle(getString(st == 1 ? R.string.tg_status_away :
+                                                   (st == 2 ? R.string.tg_status_busy : R.string.tg_status_online)),
+                                         true);
+            }
+            else if ((fl.last_online_timestamp_real > 0) &&
+                     (fl.last_online_timestamp_real != TRIFAGlobals.LAST_ONLINE_TIMSTAMP_ONLINE_NOW))
+            {
+                chat_header.set_subtitle(getString(R.string.tg_last_seen_at,
+                                                   UxFormat.short_time(this, fl.last_online_timestamp_real)),
+                                         false);
+            }
+            else
+            {
+                chat_header.set_subtitle(getString(R.string.tg_status_offline), false);
+            }
+        }
+        catch (Exception e)
+        {
+            chat_header.set_subtitle(null, false);
+        }
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item)
+    {
+        if (item.getItemId() == android.R.id.home)
+        {
+            // Exactly the system back path: leaves message selection first, then
+            // closes the chat. "up" and "back" can never diverge.
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onBackPressed()
+    {
+        // [TRIfA-Suite] Telegram-like: while messages are selected, back leaves
+        // the selection instead of closing the chat. Without this the user loses
+        // the whole conversation context on a back press during selection.
+        if ((chat_header != null) && chat_header.close_search())
+        {
+            return;
+        }
+        if (amode != null)
+        {
+            try
+            {
+                amode.finish();
+            }
+            catch (Exception e)
+            {
+                e.printStackTrace();
+            }
+            return;
+        }
+        super.onBackPressed();
     }
 }

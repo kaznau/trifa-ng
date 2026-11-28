@@ -155,6 +155,22 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
         friend_line_container = (ViewGroup) itemView.findViewById(R.id.friend_line_container);
     }
 
+    // set only while bindFriendList(fl, meta) runs: values precomputed by the friend list rebuild
+    private CombinedFriendsAndConferences bind_meta = null;
+
+    public void bindFriendList(FriendList fl, CombinedFriendsAndConferences meta)
+    {
+        bind_meta = ((meta != null) && meta.precomputed) ? meta : null;
+        try
+        {
+            bindFriendList(fl);
+        }
+        finally
+        {
+            bind_meta = null;
+        }
+    }
+
     public void bindFriendList(FriendList fl)
     {
         if (fl == null)
@@ -199,37 +215,27 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
         {
         }
 
+        // [TRIfA-Suite] Rows used to be painted amber (never online) or dark
+        // amber (added within the last hour). A saturated full-width block made
+        // the list look broken, had no legend and clashed with the avatar art.
+        // State is now carried by the timestamp chip and the unread badge only.
         friend_line_container.setBackground(null);
-        if (fl.last_online_timestamp == LAST_ONLINE_TIMSTAMP_ONLINE_OFFLINE)
-        {
-            // friend_line_container.setBackgroundResource(R.drawable.friend_list_neveronline_round_bg);
-            friend_line_container.setBackgroundColor(context.getResources().getColor(R.color.md_amber_300));
-        }
-        else
-        {
-            if (fl.added_timestamp > (System.currentTimeMillis() - ONE_HOUR_IN_MS))
-            {
-                friend_line_container.setBackgroundColor(context.getResources().getColor(R.color.md_amber_700));
-            }
-            else
-            {
-                // friend_line_container.setBackgroundResource(R.drawable.friend_list_round_bg);
-                friend_line_container.setBackgroundColor(Color.TRANSPARENT);
-            }
-        }
 
         // Log.i(TAG, "lot=" + fl.last_online_timestamp + " -> " + LAST_ONLINE_TIMSTAMP_ONLINE_NOW);
         if (fl.last_online_timestamp_real == LAST_ONLINE_TIMSTAMP_ONLINE_NOW)
         {
-            f_last_online_timestamp.setText("now");
+            f_last_online_timestamp.setText(context.getString(R.string.tg_last_seen_now));
+            f_last_online_timestamp.setTextColor(context.getResources().getColor(R.color.tg_accent));
         }
-        else if (fl.last_online_timestamp_real == LAST_ONLINE_TIMSTAMP_ONLINE_OFFLINE)
+        else if ((fl.last_online_timestamp_real == LAST_ONLINE_TIMSTAMP_ONLINE_OFFLINE) || (fl.last_online_timestamp_real <= 0))
         {
-            f_last_online_timestamp.setText("never");
+            f_last_online_timestamp.setText(context.getString(R.string.tg_last_seen_never));
+            f_last_online_timestamp.setTextColor(context.getResources().getColor(R.color.tg_text_time));
         }
         else if (fl.last_online_timestamp_real > LAST_ONLINE_TIMSTAMP_ONLINE_OFFLINE)
         {
-            f_last_online_timestamp.setText("" + long_date_time_format(fl.last_online_timestamp_real));
+            f_last_online_timestamp.setText(UxFormat.short_time(context, fl.last_online_timestamp_real));
+            f_last_online_timestamp.setTextColor(context.getResources().getColor(R.color.tg_text_time));
         }
         else
         {
@@ -251,7 +257,7 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
             final Drawable d_notification = new IconicsDrawable(context).
                     icon(GoogleMaterial.Icon.gmd_notifications_off).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_NOT_SELECTED);
             f_notification.setImageDrawable(d_notification);
             f_notification.setOnClickListener(this);
@@ -259,17 +265,15 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
         else
         {
             final Drawable d_notification = new IconicsDrawable(context).
-                    icon(GoogleMaterial.Icon.gmd_notifications_active).
+                    icon(GoogleMaterial.Icon.gmd_notifications_none).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_SELECTED);
             f_notification.setImageDrawable(d_notification);
             f_notification.setOnClickListener(this);
         }
 
-        final Drawable d_lock = new IconicsDrawable(context).
-                icon(FontAwesome.Icon.faw_lock).color(context.getResources().
-                getColor(R.color.colorPrimaryDark)).sizeDp(80);
+        final Drawable d_lock = UxAvatar.placeholder(context, fl.tox_public_key_string);
 
         String name_prefix = "";
 
@@ -469,7 +473,8 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
         f_status_icon.setVisibility(View.VISIBLE);
         f_relay_icon.setVisibility(View.INVISIBLE);
 
-        String relay_ = get_relay_for_friend(fl.tox_public_key_string);
+        // relay and push url: use the values from the rebuild (no DB query on bind) when we have them
+        String relay_ = (bind_meta != null) ? bind_meta.relay_pubkey : get_relay_for_friend(fl.tox_public_key_string);
 
         if (relay_ != null) // friend HAS a relay
         {
@@ -503,7 +508,7 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
         {
             // Log.d(TAG, "004");
 
-            String get_pushurl_for_friend = get_pushurl_for_friend(fl.tox_public_key_string);
+            String get_pushurl_for_friend = (bind_meta != null) ? fl.push_url : get_pushurl_for_friend(fl.tox_public_key_string);
 
             if ((get_pushurl_for_friend != null) && (get_pushurl_for_friend.length() > "https:".length()))
             {
@@ -535,50 +540,27 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
             f_user_status_icon.setImageResource(R.drawable.circle_red);
         }
 
+        // [TRIfA-Suite] Telegram style: no coloured ring around the avatar.
+        // The connection type is shown by the presence dot on the avatar
+        // corner instead: grey = offline, amber = TCP, green = UDP.
         try
         {
+            avatar.setBorderWidth(0);
+            final int dot_color;
             if (fl.TOX_CONNECTION_real == TOX_CONNECTION_NONE.value)
             {
-                avatar.setBorderColor(Color.parseColor("#40000000"));
+                dot_color = R.color.tg_offline;
             }
             else if (fl.TOX_CONNECTION_real == TOX_CONNECTION_TCP.value)
             {
-                if (is_nightmode_active(context))
-                {
-                    avatar.setBorderColor(Color.parseColor("#A8FFCE00"));
-                }
-                else
-                {
-                    avatar.setBorderColor(Color.parseColor("#FFCE00"));
-                }
-            }
-            else // UDP
-            {
-                if (is_nightmode_active(context))
-                {
-                    avatar.setBorderColor(Color.parseColor("#A804B431"));
-                }
-                else
-                {
-                    avatar.setBorderColor(Color.parseColor("#04B431"));
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-
-        try
-        {
-            if (is_nightmode_active(context))
-            {
-                avatar.setBorderWidth((int) dp2px(4));
+                dot_color = R.color.tg_away;
             }
             else
             {
-                avatar.setBorderWidth((int) dp2px(4));
+                dot_color = R.color.tg_online;
             }
+            f_status_icon.setColorFilter(context.getResources().getColor(dot_color),
+                                         android.graphics.PorterDuff.Mode.SRC_IN);
         }
         catch (Exception e)
         {
@@ -587,8 +569,10 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
 
         try
         {
-            int new_messages_count = orma.selectFromMessage().tox_friendpubkeyEq(
-                    fl.tox_public_key_string).is_newEq(true).count();
+            // no DB query on the UI thread when the rebuild already counted it
+            int new_messages_count = (bind_meta != null) ? bind_meta.unread_count :
+                                     orma.selectFromMessage().tox_friendpubkeyEq(
+                                             fl.tox_public_key_string).is_newEq(true).count();
 
             HelperMsgNotification.set_unread_count_for_key(fl.tox_public_key_string, new_messages_count);
 
@@ -596,18 +580,22 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
             {
                 if (new_messages_count > 99)
                 {
-                    unread_count.setText("+"); //("∞");
+                    unread_count.setText("99+");
+                    unread_count.setContentDescription(unread_count.getContext().getString(R.string.ux_unread_more)); //("∞");
                 }
                 else
                 {
                     unread_count.setText("" + new_messages_count);
+                    unread_count.setContentDescription(unread_count.getContext().getResources().getQuantityString(R.plurals.ux_unread_messages, new_messages_count, new_messages_count));
                 }
+                // muted chats get a grey counter, like Telegram
+                unread_count.setBackgroundResource(fl.notification_silent ? R.drawable.tg_unread_badge_muted : R.drawable.tg_unread_badge);
                 unread_count.setVisibility(View.VISIBLE);
             }
             else
             {
                 unread_count.setText("");
-                unread_count.setVisibility(View.INVISIBLE);
+                unread_count.setVisibility(View.GONE);
             }
         }
         catch (Exception e)
@@ -615,7 +603,7 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
             e.printStackTrace();
 
             unread_count.setText("");
-            unread_count.setVisibility(View.INVISIBLE);
+            unread_count.setVisibility(View.GONE);
         }
 
 
@@ -633,7 +621,7 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
             final Drawable d_notification = new IconicsDrawable(context).
                     icon(GoogleMaterial.Icon.gmd_notifications_off).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_NOT_SELECTED);
             f_notification.setImageDrawable(d_notification);
 
@@ -668,9 +656,9 @@ public class FriendListHolder extends RecyclerView.ViewHolder implements View.On
                     notification_silent(this.friendlist.notification_silent).execute();
 
             final Drawable d_notification = new IconicsDrawable(context).
-                    icon(GoogleMaterial.Icon.gmd_notifications_active).
+                    icon(GoogleMaterial.Icon.gmd_notifications_none).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_SELECTED);
             f_notification.setImageDrawable(d_notification);
 

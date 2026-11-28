@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] Pine: search pill, same surface as the section cards -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="?attr/colorControlHighlight" />
-    <corners android:radius="12dp" />
+    <solid android:color="@color/tg_card" />
+    <corners android:radius="24dp" />
 </shape>

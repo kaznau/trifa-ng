@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] geoloc library manifest.
+  No components, no permissions: this module only holds protocol, policy and
+  state logic. Permissions and services are declared by the app module.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

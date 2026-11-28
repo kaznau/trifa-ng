@@ -1049,6 +1049,86 @@ Tox *create_tox(int udp_enabled, int orbot_enabled, const char *proxy_host, uint
     return tox;
 }
 
+/*
+ * cache for the savedata encryption key.
+ * update_savedata_file() is called very often (friend/group/peer changes). deriving the key with scrypt
+ * every time is expensive and runs on whatever thread saves (often the tox_iterate thread).
+ * the key is re-derived only when the passphrase changes. guarded by a mutex: saves can come from
+ * different threads.
+ */
+static pthread_mutex_t savedata_key_cache_mutex = PTHREAD_MUTEX_INITIALIZER;
+static Tox_Pass_Key *savedata_key_cache_key = NULL;
+static uint8_t *savedata_key_cache_passphrase = NULL;
+static size_t savedata_key_cache_passphrase_len = 0;
+
+static void savedata_key_cache_clear_locked(void)
+{
+    if (savedata_key_cache_key != NULL)
+    {
+        tox_pass_key_free(savedata_key_cache_key);
+        savedata_key_cache_key = NULL;
+    }
+
+    if (savedata_key_cache_passphrase != NULL)
+    {
+        sodium_memzero(savedata_key_cache_passphrase, savedata_key_cache_passphrase_len);
+        free(savedata_key_cache_passphrase);
+        savedata_key_cache_passphrase = NULL;
+    }
+
+    savedata_key_cache_passphrase_len = 0;
+}
+
+/* returns true if the data was encrypted with the cached (or newly derived and cached) key */
+static bool savedata_encrypt_with_cached_key(const uint8_t *plain, size_t plain_len,
+        const uint8_t *passphrase, size_t passphrase_len,
+        uint8_t *out, TOX_ERR_ENCRYPTION *error)
+{
+    bool ok = false;
+    pthread_mutex_lock(&savedata_key_cache_mutex);
+
+    const bool same_passphrase = (savedata_key_cache_key != NULL)
+                                 && (savedata_key_cache_passphrase_len == passphrase_len)
+                                 && (sodium_memcmp(savedata_key_cache_passphrase, passphrase, passphrase_len) == 0);
+
+    if (!same_passphrase)
+    {
+        savedata_key_cache_clear_locked();
+        Tox_Err_Key_Derivation err_derive;
+        savedata_key_cache_key = tox_pass_key_derive(passphrase, passphrase_len, &err_derive);
+
+        if ((savedata_key_cache_key == NULL) || (err_derive != TOX_ERR_KEY_DERIVATION_OK))
+        {
+            dbg(9, "update_savedata_file:key cache:derive failed: error=%d", (int)err_derive);
+            savedata_key_cache_clear_locked();
+            pthread_mutex_unlock(&savedata_key_cache_mutex);
+            return false;
+        }
+
+        savedata_key_cache_passphrase = malloc(passphrase_len);
+        if (savedata_key_cache_passphrase == NULL)
+        {
+            savedata_key_cache_clear_locked();
+            pthread_mutex_unlock(&savedata_key_cache_mutex);
+            return false;
+        }
+
+        memcpy(savedata_key_cache_passphrase, passphrase, passphrase_len);
+        savedata_key_cache_passphrase_len = passphrase_len;
+    }
+
+    ok = tox_pass_key_encrypt(savedata_key_cache_key, plain, plain_len, out, error);
+
+    if ((!ok) || (*error != TOX_ERR_ENCRYPTION_OK))
+    {
+        dbg(9, "update_savedata_file:key cache:encrypt failed: error=%d", (int)*error);
+        ok = false;
+    }
+
+    pthread_mutex_unlock(&savedata_key_cache_mutex);
+    return ok;
+}
+
 void update_savedata_file(const Tox *tox, const uint8_t *passphrase, size_t passphrase_len)
 {
     if (tox == NULL)
@@ -1148,8 +1228,16 @@ void update_savedata_file(const Tox *tox, const uint8_t *passphrase, size_t pass
             return;
         }
 
-        TOX_ERR_ENCRYPTION error;
-        tox_pass_encrypt((const uint8_t *)savedata, final_size, passphrase, passphrase_len, savedata_enc, &error);
+        TOX_ERR_ENCRYPTION error = TOX_ERR_ENCRYPTION_FAILED;
+        // PERF: tox_pass_encrypt() runs the scrypt key derivation on EVERY save (~16 MB RAM, 50-300 ms on phones).
+        //       derive the key once per passphrase and reuse it. the output format is the same
+        //       (salt is stored in the file), so loading with tox_pass_decrypt() works unchanged.
+        if (!savedata_encrypt_with_cached_key((const uint8_t *)savedata, final_size, passphrase, passphrase_len,
+                                              (uint8_t *)savedata_enc, &error))
+        {
+            // fallback: the old way (derives the key again)
+            tox_pass_encrypt((const uint8_t *)savedata, final_size, passphrase, passphrase_len, savedata_enc, &error);
+        }
 
         if ((size_enc < TOX_PASS_ENCRYPTION_EXTRA_LENGTH) || (error != TOX_ERR_ENCRYPTION_OK))
         {

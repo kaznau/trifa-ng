@@ -16,7 +16,7 @@
     <string name="title_activity_aboutpage">संबंधित विषय(About)</string>
     <string name="title_activity_set_password">पासवर्ड सेट करें</string>
     <string name="title_activity_check_password">पास वर्ड दर्ज करें</string>
-    <string name="title_activity_share">TRIfA के साथ खोले</string>
+    <string name="title_activity_share">TRIfA-ng के साथ खोले</string>
     <string name="title_activity_maintenance">रखरखाव</string>
     <string-array name="spinner_own_status_array">
         <item>ऑनलाइन</item>
@@ -204,7 +204,7 @@
     <string name="MainActivity_no_button">नहीं</string>
     <string name="MainActivity_ok_take_me_there_button">ठीक है, मुझे वहाँ ले चलो</string>
     <string name="MainActivity_info_dialog_title">जानकारी</string>
-    <string name="MainActivity_add_to_batt_opt">कृपया Batteryoptimization की अपवाद सूची में TRIfA जोड़ें!</string>
+    <string name="MainActivity_add_to_batt_opt">कृपया Batteryoptimization की अपवाद सूची में TRIfA-ng जोड़ें!</string>
     <string name="MainActivity_friend_is_typing">दोस्त टाइप कर रहा है ...</string>
     <string name="MainActivity_notification_new_message">नया संदेश</string>
     <string name="MainActivity_notification_new_message2">नया संदेश</string>
@@ -217,10 +217,10 @@
     <string name="MainActivity_notification_new_message3">नया संदेश</string>
     <string name="MainActivity_notification_new_message4">नया संदेश</string>
     <string name="MainActivity_notification_new_message5">नया संदेश</string>
-    <string name="Aboutpage_0">TRIfA क्रैशलॉग</string>
+    <string name="Aboutpage_0">TRIfA-ng क्रैशलॉग</string>
     <string name="Aboutpage_2">ईमेल के माध्यम से क्रैश रिपोर्ट भेजें</string>
     <string name="Aboutpage_4">क्रैश की जानकारी पढ़ने ...</string>
-    <string name="Aboutpage_5a">TRIfA Android के लिए एक विषाक्त ग्राहक</string>
+    <string name="Aboutpage_5a">TRIfA-ng Android के लिए एक विषाक्त ग्राहक</string>
     <string name="Aboutpage_5b">संस्करण:</string>
     <string name="Aboutpage_6">टॉक्स क्या है?</string>
     <string name="Aboutpage_8">प्रयुक्त पुस्तकालय:</string>
@@ -332,12 +332,12 @@
     <string name="title_activity_grouppeerinfo">समूह सहकर्मी की जानकारी</string>
     <string name="pref_description_toxirc_muted_peers_01">म्यूट किया गया उपयोगकर्ता 1 (उपयोग न होने पर खाली छोड़ दें)</string>
     <string name="pref_title_allow_open_encrypted_file_via_intent">एन्क्रिप्टेड स्टोरेज (Encrypted Storage) से फाइलें खोलें</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">Intent के माध्यम से सीधे एन्क्रिप्टेड स्टोरेज से फाइलें खोलें। यह संभावित रूप से खतरनाक हो सकता है, क्योंकि अन्य दुर्भावनापूर्ण ऐप्स (malicious apps) TRIfA के एन्क्रिप्टेड स्टोरेज में अन्य फाइलें खोल सकते हैं।</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">Intent के माध्यम से सीधे एन्क्रिप्टेड स्टोरेज से फाइलें खोलें। यह संभावित रूप से खतरनाक हो सकता है, क्योंकि अन्य दुर्भावनापूर्ण ऐप्स (malicious apps) TRIfA-ng के एन्क्रिप्टेड स्टोरेज में अन्य फाइलें खोल सकते हैं।</string>
     <string name="pref_description_use_push_service">चेतावनी: यह बैटरी और बैंडविड्थ बचाने के लिए Google FCM या यूनिफाइड पुश का उपयोग करेगा।
 \nऐप HTTPS: कुछ PUSH सर्वर से सीधे कनेक्शन बनाएगा (Tox के माध्यम से नहीं)।
 \nइसे तभी सक्रिय करें जब आप इसे स्वीकार करते हैं।
 \nइस सुविधा के लिए Tox Push Message App इंस्टॉल होना चाहिए।</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Share Intent के माध्यम से TRIfA को फ़ाइलें साझा करें।</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Share Intent के माध्यम से TRIfA-ng को फ़ाइलें साझा करें।</string>
     <string name="add_public_group_activity_help">दिए गए समूह नाम के साथ एक नया सार्वजनिक समूह बनाएं।</string>
     <string name="join_public_group_failed">सार्वजनिक समूह में शामिल होना विफल रहा</string>
     <string name="FriendListHolder_toggle_notification_silent_title">अधिसूचना टॉगल (toggle) करें</string>
@@ -352,7 +352,7 @@
     <string name="add_public_group_activity_name">सार्वजनिक समूह बनाएं</string>
     <string name="pref_title_force_udp_only">बाध्य UDP तरीका</string>
     <string name="layout___friends_pushurl">Friends Push URL:</string>
-    <string name="MainActivity_setup_push_tip_text">आपने पुश नोटिफिकेशन ऐप इंस्टॉल नहीं किया है और पुश नोटिफिकेशन सेटअप नहीं किया है। TRIfA पुश अधिसूचना के बिना पूरी तरह से काम करेगा, लेकिन संदेश प्राप्त करने के लिए इसे लगातार ऑनलाइन रहने की आवश्यकता है। पुश अधिसूचना के साथ आप बैटरी और इंटरनेट बैंडविड्थ बचा सकते हैं।
+    <string name="MainActivity_setup_push_tip_text">आपने पुश नोटिफिकेशन ऐप इंस्टॉल नहीं किया है और पुश नोटिफिकेशन सेटअप नहीं किया है। TRIfA-ng पुश अधिसूचना के बिना पूरी तरह से काम करेगा, लेकिन संदेश प्राप्त करने के लिए इसे लगातार ऑनलाइन रहने की आवश्यकता है। पुश अधिसूचना के साथ आप बैटरी और इंटरनेट बैंडविड्थ बचा सकते हैं।
 \n
 \nक्या आप देखना चाहते हैं कि अब आप पुश अधिसूचना कैसे सेटअप कर सकते हैं\?</string>
     <string name="FriendListHolder_toggle_notification_silent_message">क्या आप इस मित्र के लिए नोटिफिकेशन साइलेंस को टॉगल करना चाहते हैं\?</string>

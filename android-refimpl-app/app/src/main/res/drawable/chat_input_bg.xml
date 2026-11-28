@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] message input surface: a soft rounded field instead of the bare
+  text view that was there before. Colour reuses the day/night card surface so
+  it inherits the existing dark-mode palette.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/list_card_bg" />
+    <corners android:radius="22dp" />
+</shape>

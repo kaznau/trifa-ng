@@ -51,7 +51,8 @@ android {
     }
 
     android {
-        ndkVersion "20.1.5948944"
+        // HINT: pinned to the NDK version actually installed in this build environment
+        ndkVersion "27.0.11718014"
     }
 
     externalNativeBuild {
@@ -249,7 +250,9 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.zoffcc.applications.trifa"
+        // [trifa-ng] own application id, so it installs next to upstream TRIfA and
+        // is not mistaken for it. The Java package/namespace stays com.zoffcc.applications.trifa.
+        applicationId "com.kaznau.trifang"
         minSdkVersion 21
         //noinspection OldTargetApi
         targetSdkVersion 33
@@ -270,6 +273,32 @@ android {
         }
     }
 
+    // [trifa-ng] release signing. The key is NOT in git: put its location and
+    // passwords in android-refimpl-app/keystore.properties (git-ignored):
+    //   storeFile=C:/path/to/trifa-ng-release.jks
+    //   storePassword=...
+    //   keyAlias=trifa-ng
+    //   keyPassword=...
+    // Without that file, assembleRelease still builds, but the APK is unsigned.
+    def ksPropsFile = rootProject.file('keystore.properties')
+    def ksProps = new Properties()
+    if (ksPropsFile.exists()) {
+        ksPropsFile.withInputStream { ksProps.load(it) }
+    }
+    signingConfigs {
+        release {
+            if (ksPropsFile.exists()) {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
     buildTypes {
         debug {
             crunchPngs false
@@ -279,6 +308,9 @@ android {
             // proguardFile ('proguard-disable.pro')
         }
         release {
+            if (ksPropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             crunchPngs false
             ext.enableCrashlytics = false
             minifyEnabled false
@@ -297,6 +329,12 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(path: ':native-audio-jni')
     implementation project(path: ':loggingstdout')
+    // [TRIfA-Suite] location sharing protocol / policy / state (pure, unit tested)
+    implementation project(path: ':geoloc')
+    // [TRIfA-Suite] incoming file auto-accept rules (pure, unit tested)
+    implementation project(path: ':fileshare')
+    // [TRIfA-Suite] offline map for the live location screen
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
     //
     //
     // HINT: can't update to latest version: just too many useless changes and also kotlin again :-(

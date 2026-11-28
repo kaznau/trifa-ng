@@ -62,15 +62,15 @@ public class OwnStatusSpinnerAdapter extends ArrayAdapter<String>
 
         if (position == 0)
         {
-            icon.setImageResource(R.drawable.circle_green);
+            icon.setImageResource(R.drawable.tg_dot_online);
         }
         else if (position == 1)
         {
-            icon.setImageResource(R.drawable.circle_orange);
+            icon.setImageResource(R.drawable.tg_dot_away);
         }
         else if (position == 2)
         {
-            icon.setImageResource(R.drawable.circle_red);
+            icon.setImageResource(R.drawable.tg_dot_busy);
         }
 
         return row;
@@ -87,17 +87,17 @@ public class OwnStatusSpinnerAdapter extends ArrayAdapter<String>
         if (position == 0)
         {
             // label.setTextColor(Color.parseColor("#04B431"));
-            icon.setImageResource(R.drawable.circle_green);
+            icon.setImageResource(R.drawable.tg_dot_online);
         }
         else if (position == 1)
         {
             // label.setTextColor(Color.parseColor("#F7FE2E"));
-            icon.setImageResource(R.drawable.circle_orange);
+            icon.setImageResource(R.drawable.tg_dot_away);
         }
         else if (position == 2)
         {
             // label.setTextColor(Color.parseColor("#FF0000"));
-            icon.setImageResource(R.drawable.circle_red);
+            icon.setImageResource(R.drawable.tg_dot_busy);
         }
 
         return row;

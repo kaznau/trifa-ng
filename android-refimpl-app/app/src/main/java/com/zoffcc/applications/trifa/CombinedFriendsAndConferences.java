@@ -32,6 +32,12 @@ public class CombinedFriendsAndConferences
     ConferenceDB conference_item = null;
     GroupDB group_item = null;
 
+    // values precomputed (off the UI thread) by the friend list rebuild, so the holders
+    // don't have to query the DB on bind. "precomputed == false" -> holders query the DB as before.
+    boolean precomputed = false;
+    int unread_count = 0;
+    String relay_pubkey = null; // friends only: pubkey of the relay, or null if the friend has no relay
+
     final static int COMBINED_IS_FRIEND = 0;
     final static int COMBINED_IS_CONFERENCE = 1;
     final static int COMBINED_IS_GROUP = 2;

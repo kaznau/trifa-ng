@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="Aboutpage_5a">TRIfA, um Cliente Tox para Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng, um Cliente Tox para Android</string>
     <string name="Aboutpage_2">enviar relatório de travamento por e-mail</string>
     <string name="pref_description_X_battery_saving_timeout">A configuração padrão é de 15 minutos</string>
     <string name="pref_title_X_battery_saving_timeout">Tempo desconectado no modo de economia de bateria</string>
@@ -40,7 +40,7 @@
     <string name="AddFriendActivity_4">Sem ToxID</string>
     <string name="AddFriendActivity_3">ToxID incorreto</string>
     <string name="Aboutpage_8">bibliotecas usadas:</string>
-    <string name="Aboutpage_0">Registro de travamentos do TRIfA</string>
+    <string name="Aboutpage_0">Registro de travamentos do TRIfA-ng</string>
     <string name="MainActivity_notification_new_message5">Nova Mensagem</string>
     <string name="MainActivity_notification_new_message4">Nova Mensagem</string>
     <string name="MainActivity_notification_new_message3">Nova Mensagem</string>
@@ -96,7 +96,7 @@
     <string name="pref_header_general">Geral</string>
     <string name="settings_toolbar_title">Configurações</string>
     <string name="title_activity_maintenance">Manutenção</string>
-    <string name="title_activity_share">abrir com TRIfA</string>
+    <string name="title_activity_share">abrir com TRIfA-ng</string>
     <string name="title_activity_check_password">Digite a senha</string>
     <string name="title_activity_set_password">Definir Senha</string>
     <string name="title_activity_aboutpage">Sobre</string>
@@ -169,7 +169,7 @@
     <string name="add_friend_activity_name">Adicionar Amigo</string>
     <string name="layout___enter_pass_longtext">Digite a senha
 \nNÃO há opção de recuperação!</string>
-    <string name="MainActivity_add_to_batt_opt">Favor adicionar TRIfA à lista de exceções para otimização da bateria!</string>
+    <string name="MainActivity_add_to_batt_opt">Favor adicionar TRIfA-ng à lista de exceções para otimização da bateria!</string>
     <string name="add_friend_activity_help">Cole o Tox ID de um amigo na caixa de texto acima ou toque no botão do código QR para ler o código de um amigo com uma câmera.</string>
     <string name="pref_description_X_audio_play_buffer_custom">!! Experimental !!
 \nBuffer de reprodução de áudio em bytes, definido como 0 para desativar a configuração personalizada</string>
@@ -227,7 +227,7 @@
     <string name="pref_description_window_security">A ativação desta configuração adiciona FLAG_SECURE às atividades.
 \nImpede capturas de tela, gravação de tela e exibição de conteúdo na visualização de recentes</string>
     <string name="pref_title_window_security">impedir capturas de tela</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">compartilhar arquivos para o TRIfA via Share Intent.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">compartilhar arquivos para o TRIfA-ng via Share Intent.</string>
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">compartilhar arquivos</string>
     <string name="layout___own_pushurl">URL de Push:</string>
     <string name="layout___remove_own_pushurl">remover a URL de Push</string>
@@ -254,7 +254,7 @@
     <string name="ProfileActivity_delete_avatar_dialog_text">Deseja remover sua foto de perfil\?</string>
     <string name="ProfileActivity_delete_avatar_dialog_title">Remover foto do perfil</string>
     <string name="MainActivity_setup_push_tip_title">Configurações de notificação por push</string>
-    <string name="MainActivity_setup_push_tip_text">Você não instalou o Aplicativo de Notificação por Push nem configurou a Notificação por Push. O TRIfA funcionará plenamente sem a Notificação por Push, mas precisa estar conectado constantemente para receber mensagens. Com a Notificação por Push você pode economizar bateria e largura de banda de internet.
+    <string name="MainActivity_setup_push_tip_text">Você não instalou o Aplicativo de Notificação por Push nem configurou a Notificação por Push. O TRIfA-ng funcionará plenamente sem a Notificação por Push, mas precisa estar conectado constantemente para receber mensagens. Com a Notificação por Push você pode economizar bateria e largura de banda de internet.
 \n
 \nDeseja ver como você pode configurar a Notificação por Push agora\?</string>
     <string name="add_public_group_activity_name">Criar Grupo Público</string>
@@ -294,7 +294,7 @@
     <string name="MessageListHolder_file_incoming_cancel_ft_message">Deseja cancelar esta transferência de arquivos\?</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_title">cancelar a transferência de arquivos</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_message">Deseja cancelar esta transferência de arquivos\?</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">abre arquivos diretamente do armazenamento criptografado via Intent. Isso pode ser potencialmente perigoso, porque outros aplicativos maliciosos podem abrir outros arquivos no armazenamento criptografado do TRIfA.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">abre arquivos diretamente do armazenamento criptografado via Intent. Isso pode ser potencialmente perigoso, porque outros aplicativos maliciosos podem abrir outros arquivos no armazenamento criptografado do TRIfA-ng.</string>
     <string name="pref_description_allow_push_server_ntfy">ATENÇÃO: Se você autorizar que o servidor ntfy.sh receba notificações push, os seus metadados de timestamps podem vazar quando você recebê-las, caso um amigo se inscrever com seu token push. O ntfy.sh NÃO tem senhas e NÃO tem autenticação. Você foi avisado.</string>
     <string name="pref_title_allow_push_server_ntfy">Permitir servidor ntfy.sh</string>
     <string name="pref_title_allow_enable_ngc_features">NGC - Novos Bate-papos em grupo</string>

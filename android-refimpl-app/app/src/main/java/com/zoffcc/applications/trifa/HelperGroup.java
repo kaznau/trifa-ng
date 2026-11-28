@@ -2920,11 +2920,11 @@ public class HelperGroup
                     {
                         try
                         {
-                            final Drawable d3 = new IconicsDrawable(context_s).
-                                    icon(FontAwesome.Icon.faw_video).color(context_s.getResources().
-                                    getColor(R.color.md_light_green_A700)).sizeDp(80);
+                            // [TRIfA-Suite] outline video icon; the state is still the colour
+                            final Drawable d3 = androidx.core.content.ContextCompat.getDrawable(context_s, R.drawable.ic_tg_video).mutate();
+                            d3.setTint(context_s.getResources().getColor(R.color.tg_online));
                             ml_video_icon.setImageDrawable(d3);
-                            ml_video_icon.setPadding((int) dp2px(0), (int) dp2px(0), (int) dp2px(0), (int) dp2px(0));
+                            ml_video_icon.setPadding((int) dp2px(12), (int) dp2px(12), (int) dp2px(12), (int) dp2px(12));
                         }
                         catch (Exception e)
                         {
@@ -2946,10 +2946,10 @@ public class HelperGroup
                     {
                         try
                         {
-                            final Drawable d3 = new IconicsDrawable(context_s).
-                                    icon(FontAwesome.Icon.faw_video).color(context_s.getResources().
-                                    getColor(R.color.md_amber_800)).sizeDp(80);
-                            ml_video_icon.setPadding((int) dp2px(7), (int) dp2px(7), (int) dp2px(7), (int) dp2px(7));
+                            // [TRIfA-Suite] outline video icon; the state is still the colour
+                            final Drawable d3 = androidx.core.content.ContextCompat.getDrawable(context_s, R.drawable.ic_tg_video).mutate();
+                            d3.setTint(context_s.getResources().getColor(R.color.tg_away));
+                            ml_video_icon.setPadding((int) dp2px(12), (int) dp2px(12), (int) dp2px(12), (int) dp2px(12));
                             ml_video_icon.setImageDrawable(d3);
                         }
                         catch (Exception e)
@@ -2972,10 +2972,10 @@ public class HelperGroup
                     {
                         try
                         {
-                            final Drawable d3 = new IconicsDrawable(context_s).
-                                    icon(FontAwesome.Icon.faw_video).color(context_s.getResources().
-                                    getColor(R.color.icon_colors)).sizeDp(80);
-                            ml_video_icon.setPadding((int) dp2px(7), (int) dp2px(7), (int) dp2px(7), (int) dp2px(7));
+                            // [TRIfA-Suite] outline video icon; the state is still the colour
+                            final Drawable d3 = androidx.core.content.ContextCompat.getDrawable(context_s, R.drawable.ic_tg_video).mutate();
+                            d3.setTint(context_s.getResources().getColor(R.color.tg_on_header));
+                            ml_video_icon.setPadding((int) dp2px(12), (int) dp2px(12), (int) dp2px(12), (int) dp2px(12));
                             ml_video_icon.setImageDrawable(d3);
                         }
                         catch (Exception e)

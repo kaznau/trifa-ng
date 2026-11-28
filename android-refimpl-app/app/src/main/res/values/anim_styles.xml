@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] Telegram-like screen transitions.
+
+  Push: the new screen slides in from the right while the old one slides out to
+  the left. Pop (back): exactly the reverse. This is the behaviour users know
+  from Telegram/WhatsApp, and it replaces the platform default "fade in place"
+  that made screen changes feel like reloads.
+
+  The animations are defined locally in res/anim (the platform ones are private),
+  so there is no new dependency and nothing above API 21 is used.
+-->
+<resources>
+
+    <style name="Animation.Trifa.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/trifa_slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/trifa_slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/trifa_slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/trifa_slide_out_right</item>
+    </style>
+
+</resources>

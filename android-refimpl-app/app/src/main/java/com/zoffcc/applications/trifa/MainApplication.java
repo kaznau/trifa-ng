@@ -406,7 +406,8 @@ public class MainApplication extends Application
 
     private void updateTheme(SharedPreferences sharedPreferences)
     {
-        switch (sharedPreferences.getString("dark_mode_pref", "2"))
+        // [TRIfA-Suite] default: follow the system light/dark setting
+        switch (sharedPreferences.getString("dark_mode_pref", "0"))
         {
             case "0":
             {

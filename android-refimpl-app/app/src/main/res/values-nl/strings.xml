@@ -14,7 +14,7 @@
     <string name="title_activity_aboutpage">Over</string>
     <string name="title_activity_set_password">Zet wachtwoord</string>
     <string name="title_activity_check_password">Geef wachtwoord</string>
-    <string name="title_activity_share">Open met TRIFA</string>
+    <string name="title_activity_share">Open met TRIfA-ng</string>
     <string name="settings_toolbar_title">Instellingen</string>
     <string name="pref_header_general">Basis</string>
     <string name="add_friend_activity_name">Voeg een vriend toe</string>

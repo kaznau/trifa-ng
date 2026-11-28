@@ -507,44 +507,51 @@ public class HelperFriend
 
     public static long tox_friend_by_public_key__wrapper(@NonNull String friend_public_key_string)
     {
-        if (MainActivity.cache_pubkey_fnum.containsKey(friend_public_key_string))
+        if (friend_public_key_string == null)
         {
-            // Log.i(TAG, "cache hit:1");
-            return MainActivity.cache_pubkey_fnum.get(friend_public_key_string);
+            // ConcurrentHashMap does not allow null keys. same call as before, just not cached.
+            return MainActivity.tox_friend_by_public_key(friend_public_key_string);
         }
-        else
-        {
-            if (MainActivity.cache_pubkey_fnum.size() >= 180)
-            {
-                // TODO: bad!
-                MainActivity.cache_pubkey_fnum.clear();
-            }
 
-            long result = MainActivity.tox_friend_by_public_key(friend_public_key_string);
-            MainActivity.cache_pubkey_fnum.put(friend_public_key_string, result);
-            return result;
+        // single get() instead of containsKey()+get(): no window for another thread to clear the cache in between
+        final Long cached = MainActivity.cache_pubkey_fnum.get(friend_public_key_string);
+        if (cached != null)
+        {
+            return cached;
         }
+
+        if (MainActivity.cache_pubkey_fnum.size() >= 180)
+        {
+            // TODO: bad!
+            MainActivity.cache_pubkey_fnum.clear();
+        }
+
+        long result = MainActivity.tox_friend_by_public_key(friend_public_key_string);
+        MainActivity.cache_pubkey_fnum.put(friend_public_key_string, result);
+        return result;
     }
 
     public static String tox_friend_get_public_key__wrapper(long friend_number)
     {
-        if (MainActivity.cache_fnum_pubkey.containsKey(friend_number))
+        final String cached = MainActivity.cache_fnum_pubkey.get(friend_number);
+        if (cached != null)
         {
-            // Log.i(TAG, "cache hit:2");
-            return MainActivity.cache_fnum_pubkey.get(friend_number);
+            return cached;
         }
-        else
-        {
-            if (MainActivity.cache_fnum_pubkey.size() >= 180)
-            {
-                // TODO: bad!
-                MainActivity.cache_fnum_pubkey.clear();
-            }
 
-            String result = MainActivity.tox_friend_get_public_key(friend_number);
-            MainActivity.cache_fnum_pubkey.put(friend_number, result);
-            return result;
+        if (MainActivity.cache_fnum_pubkey.size() >= 180)
+        {
+            // TODO: bad!
+            MainActivity.cache_fnum_pubkey.clear();
         }
+
+        String result = MainActivity.tox_friend_get_public_key(friend_number);
+        if (result != null)
+        {
+            // ConcurrentHashMap does not allow null values (and a null result must not be cached anyway)
+            MainActivity.cache_fnum_pubkey.put(friend_number, result);
+        }
+        return result;
     }
 
     static void del_friend_avatar(String friend_pubkey, String avatar_path_name, String avatar_file_name)

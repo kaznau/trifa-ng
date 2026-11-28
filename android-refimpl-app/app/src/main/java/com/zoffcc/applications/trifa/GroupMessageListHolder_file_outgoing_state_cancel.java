@@ -140,7 +140,7 @@ public class GroupMessageListHolder_file_outgoing_state_cancel extends RecyclerV
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -153,7 +153,7 @@ public class GroupMessageListHolder_file_outgoing_state_cancel extends RecyclerV
         layout_message_container.setOnClickListener(onclick_listener);
         layout_message_container.setOnLongClickListener(onlongclick_listener);
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
         textView.setVisibility(View.VISIBLE);
         imageView.setVisibility(View.VISIBLE);

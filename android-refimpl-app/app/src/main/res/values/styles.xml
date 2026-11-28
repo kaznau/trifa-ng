@@ -1,24 +1,197 @@
 <resources>
 
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- [TRIfA-Suite] ONE theme definition for day and night. Every colour
+             is a tg_* token that has a values-night variant, so there is no
+             second AppTheme in values-night that can drift out of sync. -->
+        <item name="android:windowAnimationStyle">@style/Animation.Trifa.Activity</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorControlActivated">@color/tg_accent</item>
+        <item name="colorControlHighlight">@color/tg_pressed</item>
+        <item name="android:colorBackground">@color/tg_bg</item>
+        <item name="android:windowBackground">@color/tg_bg</item>
+        <item name="android:statusBarColor">@color/tg_statusbar</item>
         <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
         <item name="patternViewStyle">@style/PatternView</item>
-        <item name="android:actionModeBackground">@color/md_orange_400</item>
+        <item name="android:actionModeBackground">@color/tg_header</item>
+        <item name="actionModeBackground">@color/tg_header</item>
         <item name="windowActionModeOverlay">true</item>
+        <item name="toolbarStyle">@style/Widget.Trifa.Toolbar</item>
 
-        <item name="material_drawer_background">@color/md_white_1000</item>
-        <item name="material_drawer_primary_text">@color/md_black_1000</item>
-        <item name="material_drawer_primary_icon">@color/gray</item>
+        <item name="material_drawer_background">@color/tg_surface</item>
+        <item name="material_drawer_primary_text">@color/tg_text</item>
+        <item name="material_drawer_primary_icon">@color/tg_icon</item>
+        <item name="material_drawer_secondary_text">@color/tg_text_secondary</item>
+        <item name="material_drawer_divider">@color/tg_divider</item>
+        <item name="material_drawer_selected">@color/tg_pressed</item>
 
-        <item name="android:textColorPrimary">@android:color/black</item>
-        <item name="android:textColorSecondary">@color/gray</item>
+        <item name="android:textColorPrimary">@color/tg_text</item>
+        <item name="android:textColorSecondary">@color/tg_text_secondary</item>
+        <item name="android:textColorLink">@color/tg_text_link</item>
+        <item name="android:listDivider">@drawable/tg_divider</item>
+
+        <item name="alertDialogTheme">@style/ThemeOverlay.Trifa.Dialog</item>
 
         <!-- required by androidx.preference (PreferenceFragmentCompat) -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
 
+    </style>
+
+    <!-- flat header bar, Telegram style: no shadow, title 20sp medium -->
+    <style name="Widget.Trifa.Toolbar" parent="Widget.AppCompat.Toolbar">
+        <item name="android:background">@color/tg_header</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Trifa.ToolbarTitle</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.Trifa.ToolbarSubtitle</item>
+        <!-- [TRIfA-Suite] overflow (⋮) menus follow the app theme instead of the
+             dark header overlay: light card in light mode, dark card in dark mode -->
+        <item name="popupTheme">@style/ThemeOverlay.Trifa.Popup</item>
+    </style>
+
+    <style name="ThemeOverlay.Trifa.Popup" parent="ThemeOverlay.AppCompat.DayNight">
+        <item name="android:colorBackground">@color/tg_card</item>
+        <item name="android:textColorPrimary">@color/tg_text</item>
+        <item name="android:textColorSecondary">@color/tg_text_secondary</item>
+        <item name="colorControlHighlight">@color/tg_pressed</item>
+        <item name="popupMenuStyle">@style/Widget.Trifa.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.Trifa.PopupMenu</item>
+    </style>
+
+    <style name="Widget.Trifa.PopupMenu" parent="Widget.AppCompat.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/tg_popup_bg</item>
+        <item name="android:popupElevation">8dp</item>
+    </style>
+
+    <style name="TextAppearance.Trifa.ToolbarTitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/tg_on_header</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.Trifa.ToolbarSubtitle" parent="TextAppearance.Widget.AppCompat.Toolbar.Subtitle">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/tg_on_header_secondary</item>
+    </style>
+
+    <!-- dialogs: rounded, accent buttons, theme-aware surface -->
+    <style name="ThemeOverlay.Trifa.Dialog" parent="Theme.AppCompat.DayNight.Dialog.Alert">
+        <item name="colorAccent">@color/tg_accent</item>
+        <item name="android:windowBackground">@drawable/tg_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/tg_text</item>
+        <item name="android:textColorSecondary">@color/tg_text_secondary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Trifa.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Trifa.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Trifa.DialogButton</item>
+    </style>
+
+    <style name="Widget.Trifa.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/tg_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- chat list text roles -->
+    <style name="TextAppearance.Trifa.ListTitle" parent="">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/tg_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.Trifa.ListSubtitle" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/tg_text_secondary</item>
+    </style>
+
+    <!-- Pine info/settings screens -->
+    <style name="Trifa.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/ux_space_m</item>
+        <item name="android:layout_marginEnd">@dimen/ux_space_m</item>
+        <item name="android:layout_marginTop">@dimen/ux_space_m</item>
+        <item name="android:background">@drawable/tg_card_bg</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">@dimen/ux_space_s</item>
+        <item name="android:paddingBottom">@dimen/ux_space_s</item>
+    </style>
+
+    <style name="Trifa.CardTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/ux_space_l</item>
+        <item name="android:paddingEnd">@dimen/ux_space_l</item>
+        <item name="android:paddingTop">@dimen/ux_space_s</item>
+        <item name="android:paddingBottom">@dimen/ux_space_xs</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/tg_accent</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Trifa.RowLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/ux_space_l</item>
+        <item name="android:paddingEnd">@dimen/ux_space_l</item>
+        <item name="android:paddingTop">@dimen/ux_space_s</item>
+        <item name="android:textColor">@color/tg_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Trifa.RowValue" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/ux_space_l</item>
+        <item name="android:paddingEnd">@dimen/ux_space_l</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">@dimen/ux_space_s</item>
+        <item name="android:textColor">@color/tg_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Trifa.RowValue.Mono">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textIsSelectable">true</item>
+        <item name="android:textColor">@color/tg_text_secondary</item>
+    </style>
+
+    <style name="Trifa.TextButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/ux_touch_target</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">@dimen/ux_space_l</item>
+        <item name="android:paddingEnd">@dimen/ux_space_l</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/tg_accent</item>
+    </style>
+
+    <!-- [TRIfA-Suite] filled accent action (bottom of add / create / join screens) -->
+    <style name="Trifa.PrimaryButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/tg_primary_button_bg</item>
+        <item name="android:textColor">@color/tg_primary_button_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Trifa.TextButton.Danger">
+        <item name="android:textColor">@color/tg_danger</item>
+    </style>
+
+    <style name="Trifa.TextButton.Quiet">
+        <item name="android:textColor">@color/tg_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Trifa.ListMeta" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/tg_text_time</item>
     </style>
 
     <style name="FullscreenTheme" parent="AppTheme">
@@ -41,4 +214,29 @@
     <!--<item name="contentInsetEnd">0dp</item>-->
     <!--</style>-->
 
+
+    <!-- [TRIfA-Suite] call screen -->
+    <style name="Trifa.CallPill" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:background">@drawable/tg_call_pill_bg</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Trifa.CallStat" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:shadowColor">#99000000</item>
+        <item name="android:shadowRadius">3</item>
+        <item name="android:textColor">#E6FFFFFF</item>
+        <item name="android:textSize">11sp</item>
+    </style>
 </resources>

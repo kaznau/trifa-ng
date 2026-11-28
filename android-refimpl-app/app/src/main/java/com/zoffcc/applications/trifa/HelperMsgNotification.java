@@ -265,7 +265,7 @@ public class HelperMsgNotification
                         b.setLights(0, 0, 0);
                     }
 
-                    String title = "TRIfA";
+                    String title = "TRIfA-ng";
                     String text = context_s.getString(R.string.MainActivity_notification_new_message2);
 
                     if (PREF__notification_show_content)
@@ -415,7 +415,7 @@ public class HelperMsgNotification
                             }
 
                             // Determine Title and Text based on privacy preferences
-                            String title = "TRIfA";
+                            String title = "TRIfA-ng";
                             String text = context_s.getString(R.string.MainActivity_notification_new_message2);
 
                             if (PREF__notification_show_content)

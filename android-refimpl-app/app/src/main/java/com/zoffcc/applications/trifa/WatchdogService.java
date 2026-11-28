@@ -121,7 +121,7 @@ public class WatchdogService extends Service
 
                 Notification notification = new NotificationCompat.
                         Builder(this, channelId_newmessage_sound_and_vibrate).
-                        setContentTitle("TRIfA has stopped working!").
+                        setContentTitle("TRIfA-ng has stopped working!").
                         setContentText("Start the app again by clicking here").
                         setSmallIcon(R.mipmap.ic_launcher).
                         setAutoCancel(true).

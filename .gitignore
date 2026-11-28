@@ -30,3 +30,8 @@ android-refimpl-app/native-audio-jni/.cxx/
 .gradle/
 android-refimpl-app/.kotlin/
 stats/
+android-refimpl-app/geoloc/build/
+android-refimpl-app/fileshare/build/
+android-refimpl-app/keystore.properties
+*.jks
+*.keystore

@@ -8,25 +8,173 @@
     android:orientation="vertical"
     tools:context="com.zoffcc.applications.trifa.ConferenceMessageListActivity">
 
-    <androidx.appcompat.widget.Toolbar xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
+    <!--
+      [TRIfA-Suite] Telegram-style single chat header (generated, same in all
+      three chat screens):
+        (<-) [avatar*] Name ............ (actions) (more)
+                       online / last seen / typing...
+      Search mode swaps the bar for a search field; back closes it.
+      Wired by ChatHeader.java. Legacy ids are kept so existing code works.
+    -->
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
-        android:minHeight="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/tg_header"
+        app:contentInsetStart="0dp"
+        app:contentInsetStartWithNavigation="0dp"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
 
-        <androidx.appcompat.widget.SearchView
-            android:id="@+id/conf_search_view_messages"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:focusable="false"
-            app:iconifiedByDefault="false"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/ml_container_001"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/ml_header_profile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:contentDescription="@string/tg_open_profile"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp">
+
+                    <de.hdodenhof.circleimageview.CircleImageView
+                        android:id="@+id/ml_header_avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/circle_blue" />
+
+                    <FrameLayout
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/tg_header_dot_ring"
+                        android:padding="2dp">
+
+                        <ImageView
+                            android:id="@+id/ml_icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/circle_red" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <!-- user status (away/busy) is shown as subtitle text now -->
+                <ImageView
+                    android:id="@+id/ml_status_icon"
+                    android:layout_width="1dp"
+                    android:layout_height="1dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/circle_green"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/ux_space_m"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/ml_maintext"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:text="@string/layout___name"
+                        android:textColor="@color/tg_on_header"
+                        android:textSize="17sp" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/ml_header_subtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/tg_on_header_secondary"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/ml_friend_typing"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text=""
+                            android:textColor="@color/tg_on_header"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/ml_phone_icon"
+                android:layout_width="@dimen/ux_touch_target"
+                android:layout_height="@dimen/ux_touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/chat_call_audio"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_tg_call"
+                app:tint="@color/tg_on_header"
+                android:onClick="start_call_to_friend" />
+
+            <ImageButton
+                android:id="@+id/ml_header_more"
+                android:layout_width="@dimen/ux_touch_target"
+                android:layout_height="@dimen/ux_touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/tg_menu_more"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_tg_more"
+                app:tint="@color/tg_on_header" />
+
+        </LinearLayout>
+
+        <!-- search mode -->
+        <LinearLayout
+            android:id="@+id/ml_header_search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/conf_search_view_messages"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                app:iconifiedByDefault="false" />
+
+        </LinearLayout>
+
+        </FrameLayout>
     </androidx.appcompat.widget.Toolbar>
+
 
     <!-- the layout which will contain (host) the drawerLayout -->
     <FrameLayout
@@ -41,69 +189,6 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ml_icon"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_alignParentTop="true"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginLeft="6dip"
-                    android:layout_marginRight="1dip"
-                    android:padding="2dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/circle_red" />
-
-                <ImageView
-                    android:id="@+id/ml_status_icon"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:layout_alignParentTop="true"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginLeft="1dip"
-                    android:layout_marginRight="6dip"
-                    android:padding="2dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/circle_green" />
-
-
-                <TextView
-                    android:id="@+id/ml_maintext"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center_vertical"
-                    android:padding="8dp"
-                    android:text="@string/layout___name"
-                    android:textColor="@color/md_black_1000"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:text=""
-                    android:visibility="gone"></TextView>
-
-                <ImageButton
-                    android:id="@+id/ml_phone_icon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="7dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:onClick="start_call_to_friend"
-                    android:padding="7dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/circle_orange" />
-
-
-            </LinearLayout>
 
 
             <fragment
@@ -114,26 +199,6 @@
                 android:layout_weight="1"
                 tools:layout="@layout/conference_message_list_layout" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="15dp"
-                android:layout_gravity="bottom"
-                android:layout_weight="0"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/ml_friend_typing"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="8dp"
-                    android:layout_weight="1"
-                    android:cursorVisible="true"
-                    android:singleLine="true"
-                    android:text=""
-                    android:textColor="@android:color/primary_text_light"
-                    android:textSize="12sp" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/emoji_bar"
@@ -152,7 +217,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="7dp"
                     android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/i_emoji_google_category_people"
+                    app:srcCompat="@drawable/ic_tg_emoji"
                     tools:ignore="ContentDescription" />
 
                 <com.vanniktech.emoji.EmojiEditText
@@ -160,6 +225,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@drawable/chat_input_bg"
+                    android:hint="@string/chat_input_hint"
+                    android:minHeight="@dimen/ux_touch_target"
+                    android:paddingStart="@dimen/ux_space_m"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="@dimen/ux_space_m"
+                    android:paddingBottom="10dp"
+                    android:layout_marginTop="@dimen/ux_space_xs"
+                    android:layout_marginBottom="@dimen/ux_space_xs"
                     android:cursorVisible="true"
                     android:ellipsize="end"
                     android:imeOptions="flagNoPersonalizedLearning|actionSend"
@@ -167,8 +241,8 @@
                     android:maxLines="5"
                     android:singleLine="false"
                     android:text=""
-                    android:textColor="@color/md_black_1000"
-                    android:textSize="19sp" />
+                    android:textColor="@color/tg_text"
+                    android:textSize="16sp" />
 
                 <LinearLayout
                     android:layout_width="50dp"

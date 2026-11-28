@@ -127,7 +127,7 @@ public class MyTokenReceiver extends BroadcastReceiver
                                 NotificationCompat.Builder notificationBuilder = new NotificationCompat.
                                         Builder(context, "trifa_extern_token_receiver_id").
                                         setSmallIcon(R.mipmap.ic_launcher).
-                                        setContentTitle("TRIfA").
+                                        setContentTitle("TRIfA-ng").
                                         setContentText("new Token").
                                         setPriority(NotificationCompat.PRIORITY_HIGH).
                                         setCategory(NotificationCompat.CATEGORY_CALL).

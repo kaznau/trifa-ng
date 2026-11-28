@@ -163,15 +163,15 @@ public class FriendlistAdapter extends RecyclerView.Adapter implements FastScrol
             {
                 case CombinedFriendsAndConferences_model.ITEM_IS_FRIEND:
                     // Log.i(TAG, "onBindViewHolder:ITEM_IS_FRIEND");
-                    ((FriendListHolder) holder).bindFriendList(fl2.friend_item);
+                    ((FriendListHolder) holder).bindFriendList(fl2.friend_item, fl2);
                     break;
                 case CombinedFriendsAndConferences_model.ITEM_IS_CONFERENCE:
                     // Log.i(TAG, "onBindViewHolder:ITEM_IS_CONFERENCE");
-                    ((ConferenceListHolder) holder).bindFriendList(fl2.conference_item);
+                    ((ConferenceListHolder) holder).bindFriendList(fl2.conference_item, fl2);
                     break;
                 case CombinedFriendsAndConferences_model.ITEM_IS_GROUP:
                     // Log.i(TAG, "onBindViewHolder:ITEM_IS_GROUP");
-                    ((GroupListHolder) holder).bindFriendList(fl2.group_item);
+                    ((GroupListHolder) holder).bindFriendList(fl2.group_item, fl2);
                     break;
             }
         }
@@ -242,6 +242,7 @@ public class FriendlistAdapter extends RecyclerView.Adapter implements FastScrol
                         FriendList new_item = new_item_combined.friend_item;
                         if (f.tox_public_key_string.compareTo(new_item.tox_public_key_string) == 0) {
                             found_item = true;
+                            take_precomputed_values(f_combined, new_item_combined);
                             f_combined.friend_item = new_item; // Update the internal item directly
                             break;
                         }
@@ -252,6 +253,7 @@ public class FriendlistAdapter extends RecyclerView.Adapter implements FastScrol
                         GroupDB new_item = new_item_combined.group_item;
                         if (f.group_identifier.compareTo(new_item.group_identifier) == 0) {
                             found_item = true;
+                            take_precomputed_values(f_combined, new_item_combined);
                             f_combined.group_item = new_item;
                             break;
                         }
@@ -262,6 +264,7 @@ public class FriendlistAdapter extends RecyclerView.Adapter implements FastScrol
                         ConferenceDB new_item = new_item_combined.conference_item;
                         if (f.conference_identifier.compareTo(new_item.conference_identifier) == 0) {
                             found_item = true;
+                            take_precomputed_values(f_combined, new_item_combined);
                             f_combined.conference_item = new_item;
                             break;
                         }
@@ -280,6 +283,16 @@ public class FriendlistAdapter extends RecyclerView.Adapter implements FastScrol
             rebuild_visible_and_diff(old_visible, false);
         }
         return found_item;
+    }
+
+    // a row updated outside of the full rebuild: take over the new item's precomputed values.
+    // usually it has none (precomputed == false), so the holder queries the DB again
+    // instead of showing a stale unread count / relay from the last rebuild.
+    private static void take_precomputed_values(CombinedFriendsAndConferences target, CombinedFriendsAndConferences source)
+    {
+        target.precomputed = source.precomputed;
+        target.unread_count = source.unread_count;
+        target.relay_pubkey = source.relay_pubkey;
     }
 
     @Override

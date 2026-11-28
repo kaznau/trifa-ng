@@ -223,6 +223,13 @@ public class MaintenanceActivity extends AppCompatActivity implements StrongBuil
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        try
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite]
+        }
+        catch (Exception ignored)
+        {
+        }
 
         button_iobrowser_start.setOnClickListener(new View.OnClickListener()
         {
@@ -1342,7 +1349,7 @@ public class MaintenanceActivity extends AppCompatActivity implements StrongBuil
             // 2. Build the standard text share intent
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
-            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "TRIfA Native Crash Log");
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "TRIfA-ng Native Crash Log");
             shareIntent.putExtra(Intent.EXTRA_TEXT, tombstoneText);
 
             Intent chooserIntent = Intent.createChooser(shareIntent, "Share Tombstone Log Via:");
@@ -2298,5 +2305,12 @@ public class MaintenanceActivity extends AppCompatActivity implements StrongBuil
                 }
             }
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        finish();
+        return true;
     }
 }

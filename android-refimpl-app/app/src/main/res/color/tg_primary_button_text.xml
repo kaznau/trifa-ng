@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] primary button label: dimmed while the action is unavailable -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#8CFFFFFF" android:state_enabled="false" />
+    <item android:color="#FFFFFFFF" />
+</selector>

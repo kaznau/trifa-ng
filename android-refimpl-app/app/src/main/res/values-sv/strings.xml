@@ -18,7 +18,7 @@
     <string name="title_activity_aboutpage">Handla om</string>
     <string name="title_activity_set_password">Välj lösenord</string>
     <string name="title_activity_check_password">Skriv in lösenord</string>
-    <string name="title_activity_share">öppet med TRIfA</string>
+    <string name="title_activity_share">öppet med TRIfA-ng</string>
     <string name="title_activity_maintenance">Underhåll</string>
     <string-array name="spinner_own_status_array">
         <item>Uppkopplad</item>
@@ -195,7 +195,7 @@
     <string name="MainActivity_no_button">Nej</string>
     <string name="MainActivity_ok_take_me_there_button">OK, ta mig dit</string>
     <string name="MainActivity_info_dialog_title">INFO</string>
-    <string name="MainActivity_add_to_batt_opt">Lägg till TRIfA i undantagslistan för Batteryoptimization!</string>
+    <string name="MainActivity_add_to_batt_opt">Lägg till TRIfA-ng i undantagslistan för Batteryoptimization!</string>
     <string name="MainActivity_friend_is_typing">vän skriver ...</string>
     <string name="MainActivity_notification_new_message">nytt meddelande</string>
     <string name="MainActivity_notification_new_message2">nytt meddelande</string>
@@ -208,10 +208,10 @@
     <string name="MainActivity_notification_new_message3">nytt meddelande</string>
     <string name="MainActivity_notification_new_message4">nytt meddelande</string>
     <string name="MainActivity_notification_new_message5">nytt meddelande</string>
-    <string name="Aboutpage_0">TRIfA Crashlog</string>
+    <string name="Aboutpage_0">TRIfA-ng Crashlog</string>
     <string name="Aboutpage_2">skicka Crash-rapport via e-post</string>
     <string name="Aboutpage_4">läser kraschinfo ...</string>
-    <string name="Aboutpage_5a">TRIfA en Tox-klient för Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng en Tox-klient för Android</string>
     <string name="Aboutpage_5b">Version:</string>
     <string name="Aboutpage_6">Vad är Tox?</string>
     <string name="Aboutpage_8">begagnade bibliotek:</string>

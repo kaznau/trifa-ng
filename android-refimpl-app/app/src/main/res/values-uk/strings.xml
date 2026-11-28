@@ -27,7 +27,7 @@
     <string name="pref_header_general">Головні</string>
     <string name="settings_toolbar_title">Налаштування</string>
     <string name="title_activity_maintenance">Обслуговування</string>
-    <string name="title_activity_share">відкрити з TRIfA</string>
+    <string name="title_activity_share">відкрити з TRIfA-ng</string>
     <string name="title_activity_check_password">Ввести пароль</string>
     <string name="title_activity_set_password">Встановити пароль</string>
     <string name="title_activity_aboutpage">Про</string>
@@ -87,7 +87,7 @@
     <string name="pref_title_software_echo_cancel">Ехоподавлення</string>
     <string name="pref_description_auto_accept_all_upto">автоматично приймати всі файли розміром до 200 MByte</string>
     <string name="pref_description_auto_accept_image">автоматично приймати зображення та світлини розміром до 12 МБайт</string>
-    <string name="MainActivity_add_to_batt_opt">Будь ласка, додайте TRIfA до списку винятків для оптимізації батареї!</string>
+    <string name="MainActivity_add_to_batt_opt">Будь ласка, додайте TRIfA-ng до списку винятків для оптимізації батареї!</string>
     <string name="layout___set_password_or_skip">Встановіть пароль або пропустіть.
 \n
 \nЯкщо ви вирішите пропустити, то

@@ -18,7 +18,7 @@
     <string name="title_activity_aboutpage">Hakkında</string>
     <string name="title_activity_set_password">Parola Ayarla</string>
     <string name="title_activity_check_password">Parola Girin</string>
-    <string name="title_activity_share">TRIfA ile aç</string>
+    <string name="title_activity_share">TRIfA-ng ile aç</string>
     <string name="title_activity_maintenance">Bakım</string>
     <string-array name="spinner_own_status_array">
         <item>İnternet üzerinden</item>
@@ -204,7 +204,7 @@
     <string name="MainActivity_no_button">hayır</string>
     <string name="MainActivity_ok_take_me_there_button">Tamam, beni oraya götür</string>
     <string name="MainActivity_info_dialog_title">BİLGİ</string>
-    <string name="MainActivity_add_to_batt_opt">Lütfen pil tasarrufu için istisna listesine TRIfA\'yı ekleyin!</string>
+    <string name="MainActivity_add_to_batt_opt">Lütfen pil tasarrufu için istisna listesine TRIfA-ng\'yı ekleyin!</string>
     <string name="MainActivity_friend_is_typing">arkadaş yazıyor ...</string>
     <string name="MainActivity_notification_new_message">yeni Mesaj</string>
     <string name="MainActivity_notification_new_message2">yeni Mesaj</string>
@@ -217,10 +217,10 @@
     <string name="MainActivity_notification_new_message3">yeni Mesaj</string>
     <string name="MainActivity_notification_new_message4">yeni Mesaj</string>
     <string name="MainActivity_notification_new_message5">yeni Mesaj</string>
-    <string name="Aboutpage_0">TRIfA Çökme Günlüğü</string>
+    <string name="Aboutpage_0">TRIfA-ng Çökme Günlüğü</string>
     <string name="Aboutpage_2">E-posta ile çökme bildirimi gönder</string>
     <string name="Aboutpage_4">çökme bilgisi okunuyor ...</string>
-    <string name="Aboutpage_5a">TRIfA Android için bir Tox İstemcisi</string>
+    <string name="Aboutpage_5a">TRIfA-ng Android için bir Tox İstemcisi</string>
     <string name="Aboutpage_5b">Sürüm:</string>
     <string name="Aboutpage_6">Tox nedir?</string>
     <string name="Aboutpage_8">kullanılan kütüphaneler:</string>
@@ -332,7 +332,7 @@
     <string name="pref_description_toxirc_muted_peers_02">Sesi Kapatılan Kullanıcı 2 (kullanılmıyorsa boş bırakın)</string>
     <string name="pref_description_toxirc_muted_peers_01">Sesi Kapatılan Kullanıcı 1 (kullanılmıyorsa boş bırakın)</string>
     <string name="pref_title_toxirc_muted_peers_01">Toxirc Köprüsü Sesi Kapatılan Kullanıcılar</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Dosyaları paylaşma amacı ile TRIFA\'ya paylaşın.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Dosyaları paylaşma amacı ile TRIfA-ng\'ya paylaşın.</string>
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">Dosyaları paylaş</string>
     <string name="pref_title_use_push_service">Push Hizmeti Kullan</string>
     <string name="pref_description_use_push_service">UYARI: Bu, Pil ve Bant genişliğinden tasarruf etmek için Google FCM veya Unified Push kullanacaktır.
@@ -357,7 +357,7 @@
     <string name="pref_title_use_incognito_keyboard2">Gizli Klavye</string>
     <string name="pref_description_use_incognito_keyboard2">klavyenin girdiğiniz kelimelerden öğrenmemesini belirtmek için açın</string>
     <string name="MainActivity_setup_push_tip_title">Anında Bildirim Kurulumu</string>
-    <string name="MainActivity_setup_push_tip_text">Anında Bildirim Uygulamasını kurmadınız ve Anında Bildirimi ayarlamadınız. TRIfA, Anında Bildirim olmadan tamamen çalışacaktır, ancak mesajları alabilmek için sürekli çevrim içi olması gerekir. Anında Bildirim ile pil ve internet bant genişliğinden tasarruf edebilirsiniz.
+    <string name="MainActivity_setup_push_tip_text">Anında Bildirim Uygulamasını kurmadınız ve Anında Bildirimi ayarlamadınız. TRIfA-ng, Anında Bildirim olmadan tamamen çalışacaktır, ancak mesajları alabilmek için sürekli çevrim içi olması gerekir. Anında Bildirim ile pil ve internet bant genişliğinden tasarruf edebilirsiniz.
 \n
 \nAnında Bildirimi şimdi nasıl kurabileceğinizi görmek ister misiniz\?</string>
     <string name="ProfileActivity_delete_avatar_dialog_text">Profil resminizi kaldırmak istiyor musunuz\?</string>
@@ -399,7 +399,7 @@
     <string name="MessageListHolder_file_incoming_cancel_ft_message">Bu dosya aktarımını iptal etmek istiyor musunuz\?</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_title">Dosya aktarımını iptal et</string>
     <string name="pref_title_allow_open_encrypted_file_via_intent">dosyaları şifreli depolama alanından aç</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">Intent aracılığıyla doğrudan şifrelenen depolama alanından dosya aç. Bu tehlikeli olabilir çünkü diğer kötü amaçlı uygulamalar TRIfA\'nın şifrelenen depolama alanındaki diğer dosyaları açabilir.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">Intent aracılığıyla doğrudan şifrelenen depolama alanından dosya aç. Bu tehlikeli olabilir çünkü diğer kötü amaçlı uygulamalar TRIfA-ng\'nın şifrelenen depolama alanındaki diğer dosyaları açabilir.</string>
     <string name="pref_title_allow_enable_ngc_features">NGC - Yeni Grup Sohbetleri</string>
     <string name="pref_title_allow_push_server_ntfy">ntfy.sh Sunucusuna İzin Ver</string>
     <string name="pref_description_allow_push_server_ntfy">UYARI: Anlık bildirimler için ntfy.sh sunucusuna izin verin. Bu, bir arkadaşınız anlık bildirim belirtecinizle abone olursa, anlık bildirimler aldığınızda zaman damgalarının üst verilerini sızdırabilir. ntfy.sh parola ve kimlik doğrulamasına sahip DEĞİLDİR. Uyarıldınız.</string>

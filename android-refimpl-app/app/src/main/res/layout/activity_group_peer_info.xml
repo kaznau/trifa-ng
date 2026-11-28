@@ -1,15 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] Group member info, "Pine" design (same system as Group info
+  and Contact info).
+
+    hero (avatar, name, role, presence chip)
+    card: Member (joined, notifications toggle)
+    card: Public key
+    card: Private message (field + Send)
+    card: Manage (role, remove from group) - only for owner / admins
+
+  Every id and view type used by GroupPeerInfoActivity is unchanged.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/tg_surface_alt"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar xmlns:app="http://schemas.android.com/apk/res-auto"
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
-        android:minHeight="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/tg_header"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <ScrollView
@@ -19,266 +33,229 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/ux_space_xl">
 
-
-            <de.hdodenhof.circleimageview.CircleImageView xmlns:app="http://schemas.android.com/apk/res-auto"
-                android:id="@+id/pi_profile_icon"
-                android:layout_width="match_parent"
-                android:layout_height="300dp"
-                android:layout_gravity="center"
-                android:layout_marginLeft="15dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginRight="15dp"
-                android:layout_marginBottom="20dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:src="@mipmap/ic_launcher_round"
-                app:civ_border_color="#40000000"
-                app:civ_border_width="2dp" />
-
+            <!-- hero ............................................. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="@color/tg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/ux_space_xl"
+                android:paddingBottom="@dimen/ux_space_l">
 
-                <TextView
-                    android:id="@+id/pi_nick_text_header"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:layout_marginLeft="20dp"
-                    android:layout_weight="0"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="2dp"
-                    android:paddingBottom="15dp"
-                    android:text="@string/layout___nick"
-                    android:textAlignment="textStart"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/pi_profile_icon"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:importantForAccessibility="no"
+                    app:civ_border_width="0dp" />
 
                 <TextView
                     android:id="@+id/pi_nick_text"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginLeft="20dp"
-                    android:layout_marginRight="20dp"
-                    android:layout_weight="800"
-                    android:fontFamily="monospace"
-                    android:paddingLeft="4dp"
-                    android:paddingBottom="15dp"
-                    android:text="my nick er werwer werwer"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="2"
+                    android:paddingStart="@dimen/ux_space_xl"
+                    android:paddingEnd="@dimen/ux_space_xl"
+                    android:textAlignment="center"
+                    android:textColor="@color/tg_text"
                     android:textIsSelectable="true"
-                    android:textSize="16sp"
-                    android:typeface="monospace" />
+                    android:textSize="22sp"
+                    tools:text="Alice" />
 
+                <TextView
+                    android:id="@+id/group_peerrole_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/tg_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Admin" />
+
+                <TextView
+                    android:id="@+id/pi_presence_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:background="@drawable/tg_status_pill"
+                    android:drawablePadding="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="@dimen/ux_space_m"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="@dimen/ux_space_m"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/tg_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="online" />
             </LinearLayout>
 
-            <TextView
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___pubkey"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:layout_height="1dp"
+                android:background="@color/tg_divider" />
 
-            <TextView
-                android:id="@+id/pi_toxprvkey_textview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:text="TOXID94583458340958309458093850934805830583085389053095DUMMY"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
+            <!-- member ........................................... -->
+            <LinearLayout style="@style/Trifa.Card">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_section_member" />
 
                 <TextView
                     android:id="@+id/peer_first_join_text_header"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:layout_marginLeft="20dp"
-                    android:layout_weight="0"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="2dp"
-                    android:paddingBottom="15dp"
-                    android:text="@string/layout___peer_first_join_date"
-                    android:textAlignment="textStart"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    style="@style/Trifa.RowLabel"
+                    android:text="@string/tg_first_joined" />
 
                 <TextView
                     android:id="@+id/peer_first_join_text"
+                    style="@style/Trifa.RowValue"
+                    tools:text="Mar 4" />
+
+                <View
+                    android:id="@+id/pi_mute_divider"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginLeft="20dp"
-                    android:layout_marginRight="20dp"
-                    android:layout_weight="800"
-                    android:fontFamily="monospace"
-                    android:paddingLeft="4dp"
-                    android:paddingBottom="15dp"
-                    android:text="1900 01 01 00:00:00"
-                    android:textIsSelectable="true"
-                    android:textSize="16sp"
-                    android:typeface="monospace" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
-
-            <TextView
-                android:id="@+id/group_peerrole_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:text="\?\? Unknown Group Role \?\?"
-                android:textIsSelectable="false"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="Set new Peer role:"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:orientation="horizontal"
-                android:visibility="visible">
-
-                <androidx.appcompat.widget.AppCompatSpinner
-                    android:id="@+id/group_peerrole_select"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="left"
-                    android:layout_weight="80"
-                    android:textSize="13sp" />
+                    android:layout_height="1px"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:background="@color/tg_divider" />
 
                 <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/group_peerrole_set_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="right"
-                    android:layout_weight="10"
-                    android:gravity="center"
-                    android:text="Set new Role"
-                    android:textAllCaps="false"
-                    android:textSize="13sp" />
-
+                    android:id="@+id/group_notification_silent_button"
+                    style="@style/Trifa.TextButton"
+                    android:text="@string/tg_mute_member" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
+            <!-- public key ....................................... -->
+            <LinearLayout style="@style/Trifa.Card">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/group_kickpeer_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginBottom="15dp"
-                android:text="kick peer from group"
-                android:visibility="visible" />
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_public_key" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
+                <TextView
+                    android:id="@+id/pi_toxprvkey_textview"
+                    style="@style/Trifa.RowValue.Mono"
+                    tools:text="94583458340958309458093850934805830583085389053095" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/group_notification_silent_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:layout_marginBottom="15dp"
-                android:inputType="text"
-                android:text="mute Notifications for Peer"
-                android:visibility="visible" />
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="@dimen/ux_space_s"
+                    android:text="@string/tg_long_press_to_copy"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
+            <!-- private message .................................. -->
+            <LinearLayout
+                android:id="@+id/pi_private_card"
+                style="@style/Trifa.Card">
 
-            <TextView
-                android:id="@+id/dumm_99"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:layout_weight="800"
-                android:fontFamily="monospace"
-                android:paddingLeft="4dp"
-                android:paddingBottom="15dp"
-                android:text="[DEBUG] send private message:"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:typeface="monospace" />
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_private_message" />
 
-            <EditText
-                android:id="@+id/group_send_private_message"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:hint="Private Message"
-                android:imeOptions="flagNoPersonalizedLearning"
-                android:inputType="text"
-                android:textSize="16sp" />
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingTop="0dp"
+                    android:text="@string/tg_private_message_explain"
+                    android:textSize="12sp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text=""
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/ux_space_m"
+                    android:paddingTop="@dimen/ux_space_s"
+                    android:paddingEnd="@dimen/ux_space_xs"
+                    android:paddingBottom="@dimen/ux_space_s">
+
+                    <EditText
+                        android:id="@+id/group_send_private_message"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/chat_input_bg"
+                        android:hint="@string/chat_input_hint"
+                        android:imeOptions="flagNoPersonalizedLearning"
+                        android:inputType="textMultiLine"
+                        android:maxLines="4"
+                        android:minHeight="@dimen/ux_touch_target"
+                        android:paddingStart="@dimen/ux_space_m"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="@dimen/ux_space_m"
+                        android:paddingBottom="10dp"
+                        android:textColor="@color/tg_text"
+                        android:textSize="16sp" />
+
+                    <ImageButton
+                        android:id="@+id/pi_send_private_button"
+                        android:layout_width="@dimen/ux_touch_target"
+                        android:layout_height="@dimen/ux_touch_target"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/chat_send"
+                        android:padding="12dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_tg_send" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- manage (owner / admins only) ...................... -->
+            <LinearLayout
+                android:id="@+id/pi_manage_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_section_manage" />
+
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:text="@string/tg_change_role" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/ux_space_s"
+                    android:paddingEnd="@dimen/ux_space_s">
+
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/group_peerrole_select"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/ux_touch_target"
+                        android:layout_weight="1" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/group_peerrole_set_button"
+                        style="@style/Widget.AppCompat.Button.Borderless"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/ux_touch_target"
+                        android:text="@string/tg_apply"
+                        android:textAllCaps="false"
+                        android:textColor="@color/tg_accent"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1px"
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:layout_marginTop="@dimen/ux_space_xs"
+                    android:background="@color/tg_divider" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/group_kickpeer_button"
+                    style="@style/Trifa.TextButton.Danger"
+                    android:text="@string/tg_remove_member" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
-
 </LinearLayout>

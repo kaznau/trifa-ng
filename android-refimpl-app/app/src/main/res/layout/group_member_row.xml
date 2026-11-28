@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] one member row in the group Info screen (Telegram style) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/ux_space_l"
+        android:paddingTop="@dimen/ux_space_s"
+        android:paddingEnd="@dimen/ux_space_l"
+        android:paddingBottom="@dimen/ux_space_s">
+
+        <FrameLayout
+            android:layout_width="@dimen/tg_avatar_s"
+            android:layout_height="@dimen/tg_avatar_s">
+
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/member_avatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+
+            <FrameLayout
+                android:id="@+id/member_online_dot"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/tg_status_dot"
+                android:padding="2dp">
+
+                <ImageView
+                    android:id="@+id/member_online_dot_inner"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:src="@drawable/circle_green" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ux_space_l"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/member_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Trifa.ListTitle"
+                tools:text="Alice" />
+
+            <TextView
+                android:id="@+id/member_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:textColor="@color/tg_text_secondary"
+                android:textSize="14sp"
+                tools:text="online" />
+        </LinearLayout>
+
+        <!-- role badge (founder / moderator), like Telegram's "owner" / "admin" -->
+        <TextView
+            android:id="@+id/member_role"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ux_space_s"
+            android:textColor="@color/tg_accent"
+            android:textSize="13sp"
+            android:visibility="gone"
+            tools:text="owner"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/member_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:layout_marginStart="74dp"
+        android:background="@color/tg_divider" />
+</LinearLayout>

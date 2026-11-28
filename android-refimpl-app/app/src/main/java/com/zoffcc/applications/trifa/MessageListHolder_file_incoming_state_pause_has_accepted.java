@@ -142,7 +142,7 @@ public class MessageListHolder_file_incoming_state_pause_has_accepted extends Re
             }
         }
 
-        date_time.setText(long_date_time_format(m.rcvd_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.rcvd_timestamp)); // [TRIfA-Suite]
 
         try
         {
@@ -189,17 +189,11 @@ public class MessageListHolder_file_incoming_state_pause_has_accepted extends Re
 
         final Message message = m;
 
-        final Drawable d1 = new IconicsDrawable(context).
-                icon(GoogleMaterial.Icon.gmd_check_circle).
-                backgroundColor(Color.TRANSPARENT).
-                color(Color.parseColor("#EF088A29")).sizeDp(50);
+        final Drawable d1 = UxCall.ft_button(context, true) /* [TRIfA-Suite] */;
         button_ok.setImageDrawable(d1);
         button_ok.setVisibility(View.GONE);
 
-        final Drawable d2 = new IconicsDrawable(context).
-                icon(GoogleMaterial.Icon.gmd_highlight_off).
-                backgroundColor(Color.TRANSPARENT).
-                color(Color.parseColor("#A0FF0000")).sizeDp(50);
+        final Drawable d2 = UxCall.ft_button(context, false) /* [TRIfA-Suite] */;
         button_cancel.setImageDrawable(d2);
 
         ft_buttons_container.setVisibility(View.VISIBLE);

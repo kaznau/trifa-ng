@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] chat bubble, Telegram style (token colour, 16dp radius,
+     no outline). Incoming, highlighted (active transfer). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@android:color/holo_orange_light"/>
+    <solid android:color="@color/tg_bubble_in" />
     <stroke
-        android:width="3dip"
-        android:color="@color/md_orange_A700"/>
-    <corners android:radius="10dip"/>
-    <padding
-        android:bottom="0dip"
-        android:left="0dip"
-        android:right="0dip"
-        android:top="0dip"/>
+        android:width="1dp"
+        android:color="@color/tg_bubble_border" />
+    <corners android:radius="16dp" />
 </shape>

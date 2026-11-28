@@ -16,7 +16,7 @@
     <string name="title_activity_aboutpage">در باره</string>
     <string name="title_activity_set_password">گذاشتن رمز عبور</string>
     <string name="title_activity_check_password">رمز عبور را وارد کنید</string>
-    <string name="title_activity_share">با TRIfA باز کنید</string>
+    <string name="title_activity_share">با TRIfA-ng باز کنید</string>
     <string name="title_activity_maintenance">نگهداری</string>
     <string-array name="spinner_own_status_array">
         <item>برخط</item>
@@ -203,7 +203,7 @@
     <string name="MainActivity_no_button">نه</string>
     <string name="MainActivity_ok_take_me_there_button">خوب ، من را آنجا ببر</string>
     <string name="MainActivity_info_dialog_title">اطلاعات</string>
-    <string name="MainActivity_add_to_batt_opt">لطفاً برای استفاده از Batteryoptimization ، TRIfA را به لیست استثناء اضافه کنید!</string>
+    <string name="MainActivity_add_to_batt_opt">لطفاً برای استفاده از Batteryoptimization ، TRIfA-ng را به لیست استثناء اضافه کنید!</string>
     <string name="MainActivity_friend_is_typing">دوست در حال تایپ کردن است ...</string>
     <string name="MainActivity_notification_new_message">پیام جدید</string>
     <string name="MainActivity_notification_new_message2">پیام جدید</string>
@@ -216,10 +216,10 @@
     <string name="MainActivity_notification_new_message3">پیام جدید</string>
     <string name="MainActivity_notification_new_message4">پیام جدید</string>
     <string name="MainActivity_notification_new_message5">پیام جدید</string>
-    <string name="Aboutpage_0">TRIfA Crashlog</string>
+    <string name="Aboutpage_0">TRIfA-ng Crashlog</string>
     <string name="Aboutpage_2">گزارش Crash را از طریق ایمیل ارسال کنید</string>
     <string name="Aboutpage_4">خواندن اطلاعات خرابی ...</string>
-    <string name="Aboutpage_5a">TRIfA a Tox Client برای Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng a Tox Client برای Android</string>
     <string name="Aboutpage_5b">نسخه:</string>
     <string name="Aboutpage_6">Tox چیست؟</string>
     <string name="Aboutpage_8">کتابخانه های استفاده شده:</string>

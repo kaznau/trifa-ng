@@ -188,7 +188,7 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -242,7 +242,7 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
         layout_message_container.setOnClickListener(onclick_listener);
         layout_message_container.setOnLongClickListener(onlongclick_listener);
 
-        date_time.setText(long_date_time_format(m.rcvd_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.rcvd_timestamp)); // [TRIfA-Suite]
 
         final Message message = m;
 
@@ -334,7 +334,7 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
                 //                final Drawable d3 = new IconicsDrawable(this.context).
                 //                        icon(GoogleMaterial.Icon.gmd_photo).
                 //                        backgroundColor(Color.TRANSPARENT).
-                //                        color(Color.parseColor("#AA000000")).sizeDp(50);
+                //                        color(androidx.core.content.ContextCompat.getColor(context, R.color.tg_icon)).sizeDp(50);
 
                 // ft_preview_image.setImageDrawable(d3);
                 ft_preview_image.setImageResource(R.drawable.round_loading_animation);
@@ -410,7 +410,7 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
                     final Drawable d4 = new IconicsDrawable(context).
                             icon(GoogleMaterial.Icon.gmd_ondemand_video).
                             backgroundColor(Color.TRANSPARENT).
-                            color(Color.parseColor("#AA000000")).sizeDp(50);
+                            color(androidx.core.content.ContextCompat.getColor(context, R.color.tg_icon)).sizeDp(50);
 
                     if (1 == 2 - 0)
                     {
@@ -504,7 +504,7 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
                 final Drawable d3 = new IconicsDrawable(this.context).
                         icon(GoogleMaterial.Icon.gmd_attachment).
                         backgroundColor(Color.TRANSPARENT).
-                        color(Color.parseColor("#AA000000")).sizeDp(50);
+                        color(androidx.core.content.ContextCompat.getColor(context, R.color.tg_icon)).sizeDp(50);
 
                 resize_viewgroup(ft_preview_container, 60);
                 resize_view(ft_preview_image, 60);
@@ -528,11 +528,11 @@ public class MessageListHolder_file_incoming_state_cancel extends RecyclerView.V
 
             if (export_filename_with_path == null)
             {
-                ft_export_button.setImageResource(android.R.drawable.ic_menu_save);
+                ft_export_button.setImageResource(R.drawable.ic_ft_save);
             }
             else
             {
-                ft_export_button.setImageResource(android.R.drawable.ic_menu_set_as);
+                ft_export_button.setImageResource(R.drawable.ic_ft_saved);
             }
             if (PREF__allow_open_encrypted_file_via_intent)
             {

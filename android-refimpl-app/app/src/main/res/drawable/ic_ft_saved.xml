@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] file already saved to the device (was the stock "set as" icon) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:pathData="M7,12.5l3.2,3.2L17,9M4.5,15.5v2.5a2,2 0 0,0 2,2h11a2,2 0 0,0 2,-2v-2.5" android:strokeColor="@color/tg_accent" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="1.9" />
+</vector>

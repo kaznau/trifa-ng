@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] bottom sheet surface: card colour, rounded top -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tg_card" />
+    <corners android:topLeftRadius="16dp" android:topRightRadius="16dp" />
+</shape>

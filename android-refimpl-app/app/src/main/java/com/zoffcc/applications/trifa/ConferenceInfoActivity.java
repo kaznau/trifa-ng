@@ -59,6 +59,12 @@ public class ConferenceInfoActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        // [TRIfA-Suite] Telegram-like up arrow; same as the system back button
+        if (getSupportActionBar() != null)
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.tg_conf_info);
+        }
 
         if ((conf_id == null) || (conf_id.equals("-1")))
         {
@@ -81,12 +87,139 @@ public class ConferenceInfoActivity extends AppCompatActivity
             e.printStackTrace();
         }
 
+        fill_hero(-1);
+    }
+
+    // [TRIfA-Suite] hero + members (Pine design) ---------------------------
+    private void fill_hero(int member_count)
+    {
+        try
+        {
+            boolean av = false;
+            boolean active = false;
+            try
+            {
+                final com.zoffcc.applications.sorm.ConferenceDB c = orma.selectFromConferenceDB().
+                        conference_identifierEq(conf_id.toLowerCase()).toList().get(0);
+                av = (c.kind == ToxVars.TOX_CONFERENCE_TYPE.TOX_CONFERENCE_TYPE_AV.value);
+                active = HelperConference.is_conference_active(conf_id);
+            }
+            catch (Exception ignored)
+            {
+            }
+            final de.hdodenhof.circleimageview.CircleImageView avatar = findViewById(R.id.conf_info_avatar);
+            if (avatar.getDrawable() == null)
+            {
+                avatar.setImageDrawable(UxAvatar.placeholder(this, conf_id, R.drawable.ic_tg_group));
+            }
+            ((TextView) findViewById(R.id.conf_info_title)).setText(this_title.getText());
+            String sub = getString(av ? R.string.tg_conf_av : R.string.tg_conf_text);
+            if (member_count >= 0)
+            {
+                sub = sub + getString(R.string.tg_subtitle_sep) + getResources().getQuantityString(
+                        R.plurals.tg_members_count, member_count, member_count);
+            }
+            ((TextView) findViewById(R.id.conf_info_subtitle)).setText(sub);
+            UxChip.apply((TextView) findViewById(R.id.conf_info_status_chip),
+                         getString(active ? R.string.tg_conf_active : R.string.tg_conf_inactive),
+                         active ? R.color.tg_online : R.color.tg_offline);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    private void load_members()
+    {
+        final String cid = conf_id;
+        new Thread()
+        {
+            @Override
+            public void run()
+            {
+                final java.util.List<ConferenceMembers.Member> members = ConferenceMembers.load(cid);
+                runOnUiThread(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        show_members(members);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void show_members(java.util.List<ConferenceMembers.Member> members)
+    {
+        final android.widget.LinearLayout list = findViewById(R.id.conf_members_list);
+        if ((list == null) || isFinishing())
+        {
+            return;
+        }
+        list.removeAllViews();
+        ((TextView) findViewById(R.id.conf_members_header)).setText(
+                getResources().getQuantityString(R.plurals.tg_members_count, members.size(), members.size()));
+        findViewById(R.id.conf_members_empty).setVisibility(members.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
+        fill_hero(members.size());
+
+        final android.view.LayoutInflater inflater = android.view.LayoutInflater.from(this);
+        int shown = 0;
+        for (final ConferenceMembers.Member m : members)
+        {
+            if (shown++ >= 300)
+            {
+                break;
+            }
+            final android.view.View row = inflater.inflate(R.layout.group_member_row, list, false);
+            ((TextView) row.findViewById(R.id.member_name)).setText(
+                    (m.name.length() > 0) ? m.name : ((m.pubkey != null && m.pubkey.length() >= 8) ? m.pubkey.substring(0, 8) : "?"));
+            final TextView st = row.findViewById(R.id.member_status);
+            st.setText(getString(m.self ? R.string.tg_member_you : (m.offline ? R.string.tg_status_offline : R.string.tg_status_online)));
+            st.setTextColor(getResources().getColor((!m.offline && !m.self) ? R.color.tg_accent : R.color.tg_text_secondary));
+            ((android.widget.ImageView) row.findViewById(R.id.member_online_dot_inner)).setColorFilter(
+                    getResources().getColor(m.offline ? R.color.tg_offline : R.color.tg_online),
+                    android.graphics.PorterDuff.Mode.SRC_IN);
+            ((de.hdodenhof.circleimageview.CircleImageView) row.findViewById(R.id.member_avatar)).setImageDrawable(
+                    UxAvatar.placeholder(this, m.pubkey));
+            // same target as the old drawer entry
+            row.setOnClickListener(new android.view.View.OnClickListener()
+            {
+                @Override
+                public void onClick(android.view.View v)
+                {
+                    try
+                    {
+                        Intent intent = new Intent(ConferenceInfoActivity.this, ConferencePeerInfoActivity.class);
+                        intent.putExtra("peer_pubkey", m.pubkey);
+                        intent.putExtra("conf_id", conf_id);
+                        intent.putExtra("offline", m.offline);
+                        startActivity(intent);
+                    }
+                    catch (Exception e)
+                    {
+                        e.printStackTrace();
+                    }
+                }
+            });
+            list.addView(row);
+        }
+        if (list.getChildCount() > 0)
+        {
+            final android.view.View last_div = list.getChildAt(list.getChildCount() - 1).findViewById(R.id.member_divider);
+            if (last_div != null)
+            {
+                last_div.setVisibility(android.view.View.GONE);
+            }
+        }
     }
 
     @Override
     protected void onResume()
     {
         super.onResume();
+        load_members();
 
         Thread t = new Thread()
         {
@@ -127,8 +260,8 @@ public class ConferenceInfoActivity extends AppCompatActivity
                     {
                         try
                         {
-                            conf_num_msgs_text.setText("Non System Messages: " + num_str_1);
-                            conf_num_system_msgs_text.setText("System Messages: " + num_str_2);
+                            conf_num_msgs_text.setText(UxFormat.count(ConferenceInfoActivity.this, R.plurals.tg_msgs_normal, num_str_1));
+                            conf_num_system_msgs_text.setText(UxFormat.count(ConferenceInfoActivity.this, R.plurals.tg_msgs_system, num_str_2));
                         }
                         catch (Exception e)
                         {
@@ -173,5 +306,12 @@ public class ConferenceInfoActivity extends AppCompatActivity
         catch (Exception ignored)
         {
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

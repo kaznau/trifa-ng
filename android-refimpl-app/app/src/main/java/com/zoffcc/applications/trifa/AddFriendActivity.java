@@ -51,6 +51,7 @@ public class AddFriendActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite] back arrow
 
         toxid_text = (EditText) findViewById(R.id.friend_toxid);
         button_add = (Button) findViewById(R.id.friend_addbutton);
@@ -178,5 +179,13 @@ public class AddFriendActivity extends AppCompatActivity
                 toxid_text.setText(contents);
             }
         }
+    }
+
+    // [TRIfA-Suite] toolbar back arrow behaves exactly like the system back key
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

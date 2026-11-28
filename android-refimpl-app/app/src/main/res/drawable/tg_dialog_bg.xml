@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rounded dialog surface with the standard 24dp inset Telegram/Material use -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="24dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/tg_surface" />
+        <corners android:radius="12dp" />
+    </shape>
+</inset>

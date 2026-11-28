@@ -3,7 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/message_entry_padding">
+    android:paddingLeft="8dp"
+    android:paddingTop="@dimen/tg_msg_gap"
+    android:paddingRight="8dp"
+    android:paddingBottom="@dimen/tg_msg_gap">
 
     <LinearLayout
         android:id="@+id/layout_message_container"
@@ -22,12 +25,13 @@
 
             <de.hdodenhof.circleimageview.CircleImageView
                 android:id="@+id/img_avatar"
-                android:layout_width="50dp"
+                android:layout_width="0dp"
                 android:layout_height="30dp"
                 android:layout_marginTop="0dp"
                 android:layout_weight="3"
                 android:gravity="top"
                 android:src="@drawable/user_pratikshya"
+                android:visibility="gone"
                 app:civ_border_color="#50000000"
                 app:civ_border_width="2dp"
                 app:civ_fill_color="@color/md_grey_400" />
@@ -49,11 +53,15 @@
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="0dp"
-                android:layout_marginRight="20dp"
+                android:layout_marginRight="48dp"
                 android:layout_weight="6"
                 android:background="@drawable/rounded_orange_bg"
                 android:minHeight="50dp"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingLeft="10dp"
+                android:paddingTop="8dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="8dp">
 
                 <LinearLayout
                     android:layout_width="fill_parent"
@@ -80,9 +88,9 @@
                         android:layout_alignParentRight="true"
                         android:layout_toRightOf="@id/m_icon"
                         android:text="..."
-                        android:textColor="#8A000000"
-                        android:textColorLink="@color/textblock_link_color_for_orange"
-                        android:textSize="8sp"
+                        android:textColor="@color/tg_bubble_text"
+                        android:textColorLink="@color/tg_text_link"
+                        android:textSize="13sp"
                         app:emojiSize="@dimen/emoji_size_in_textview" />
 
                 </LinearLayout>
@@ -183,23 +191,23 @@
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginRight="20dp"
-                    android:minHeight="65dp"
+                    android:minHeight="56dp"
                     android:orientation="horizontal"
                     android:visibility="gone">
 
                     <ImageButton
                         android:id="@+id/ft_button_ok"
-                        android:layout_width="65dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginLeft="25dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginLeft="12dp"
                         android:layout_marginTop="8dp"
-                        android:layout_marginRight="25dp"
+                        android:layout_marginRight="12dp"
                         android:layout_marginBottom="8dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:elevation="4dp"
-                        android:padding="2dp"
-                        android:src="@android:drawable/ic_menu_add"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/tg_ft_accept"
+                        android:scaleType="fitCenter"
+                        android:src="@null"
                         android:visibility="gone" />
 
                     <ImageButton
@@ -212,99 +220,82 @@
 
                     <ImageButton
                         android:id="@+id/ft_button_cancel"
-                        android:layout_width="65dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginLeft="25dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginLeft="12dp"
                         android:layout_marginTop="8dp"
-                        android:layout_marginRight="25dp"
+                        android:layout_marginRight="12dp"
                         android:layout_marginBottom="8dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:elevation="4dp"
-                        android:padding="2dp"
-                        android:src="@android:drawable/ic_menu_close_clear_cancel"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/tg_ft_cancel"
+                        android:scaleType="fitCenter"
+                        android:src="@null"
                         android:visibility="gone" />
 
                 </LinearLayout>
 
-            </LinearLayout>
+            <!-- [TRIfA-Suite] footer inside the card: actions left, time right -->
+                <LinearLayout
+                    android:id="@+id/tg_ft_footer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="24dp"
+                    android:orientation="horizontal">
 
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="0dp"
-            android:orientation="horizontal"
-            android:padding="0dp">
-
-            <LinearLayout
+                    <LinearLayout
                 android:id="@+id/ft_export_button_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="0dp"
-                android:orientation="horizontal"
-                android:visibility="visible">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageButton
                     android:id="@+id/ft_export_button"
-                    android:layout_width="40dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="left"
-                    android:layout_marginLeft="25dp"
-                    android:layout_marginRight="0dp"
-                    android:layout_marginBottom="1dp"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="export"
-                    android:elevation="4dp"
-                    android:padding="0dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="-6dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/tg_ft_save"
+                    android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@android:drawable/ic_menu_save"
-                    android:visibility="gone"
-                    tools:ignore="HardcodedText" />
+                    android:src="@drawable/ic_ft_save"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/ft_share_button"
-                    android:layout_width="40dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="left"
-                    android:layout_marginLeft="15dp"
-                    android:layout_marginRight="0dp"
-                    android:layout_marginBottom="1dp"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="share"
-                    android:elevation="4dp"
-                    android:padding="0dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/tg_ft_open"
+                    android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@android:drawable/ic_menu_share"
-                    android:visibility="gone"
-                    tools:ignore="HardcodedText" />
+                    android:src="@drawable/ic_ft_share"
+                    android:visibility="gone" />
             </LinearLayout>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="10"
-                android:visibility="invisible" />
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
 
-            <TextView
+                    <TextView
                 android:id="@+id/date_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top"
-                android:layout_marginTop="-7dp"
-                android:layout_marginRight="20dp"
-                android:layout_marginBottom="@dimen/message_entry_datetime_bottom_padding"
-                android:gravity="top"
-                android:padding="0dp"
-                android:text="2017-06-20 14:00:12"
-                android:textAlignment="gravity"
-                android:textColor="#EFEFEF"
-                android:textSize="9sp" />
+                android:layout_gravity="center_vertical"
+                android:text="14:00"
+                android:textColor="@color/tg_text_secondary"
+                android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
 
         </LinearLayout>
+
+        
 
     </LinearLayout>
 
@@ -324,7 +315,7 @@
             android:layout_marginLeft="10dp"
             android:layout_marginRight="10dp"
             android:layout_weight="100"
-            android:background="#FFFFFF" />
+            android:background="@android:color/transparent" />
 
         <TextView
             android:id="@+id/message_text_date_string"
@@ -351,7 +342,7 @@
             android:layout_marginLeft="10dp"
             android:layout_marginRight="10dp"
             android:layout_weight="100"
-            android:background="#FFFFFF" />
+            android:background="@android:color/transparent" />
 
     </LinearLayout>
 

@@ -20,7 +20,7 @@
     <string name="title_activity_aboutpage">Относно</string>
     <string name="title_activity_set_password">Задаване на парола</string>
     <string name="title_activity_check_password">Въведете парола</string>
-    <string name="title_activity_share">Отваряне с TRIfA</string>
+    <string name="title_activity_share">Отваряне с TRIfA-ng</string>
     <string name="title_activity_maintenance">Техническо обслужване</string>
     <string name="settings_toolbar_title">Настройки</string>
     <string name="pref_header_general">Общи настройки</string>
@@ -62,7 +62,7 @@
     <string name="pref_title_local_discovery_enabled">Откриване в местната мрежа</string>
     <string name="pref_description_local_discovery_enabled">Използване на възли от местната мрежа при първоначално зареждане</string>
     <string name="pref_description_U_keep_nospam">Предпазване на стойността на полето АнтиСпам. Опасно, отметнете само ако знаете какво правите!</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Дава възможност за споделяне на файлове с TRIfA чрез „Споделяне“ от Андроид.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Дава възможност за споделяне на файлове с TRIfA-ng чрез „Споделяне“ от Андроид.</string>
     <string name="pref_title_allow_screen_off_in_audio_call">Изключване на екрана</string>
     <string name="pref_title_speakerphone_tweak">Поправка на високоговорителя при разговори</string>
     <string name="pref_description_speakerphone_tweak">Ако приложението не превключва на високоговорител по време на обаждане, пробвайте като включите тази настройка.</string>
@@ -106,7 +106,7 @@
     <string name="MainActivity_new_noti_token_dialog_title">Код за сигурност</string>
     <string name="MainActivity_new_noti_token_dialog_text">Получен е нов код за сигурност. Да бъде ли използван?</string>
     <string name="MainActivity_info_dialog_title">ИНФОРМАЦИЯ</string>
-    <string name="MainActivity_add_to_batt_opt">Добавете TRIfA към списъка с изключения за оптимизиране на батерията!</string>
+    <string name="MainActivity_add_to_batt_opt">Добавете TRIfA-ng към списъка с изключения за оптимизиране на батерията!</string>
     <string name="MainActivity_friend_is_typing">Контакт въвежда…</string>
     <string name="MainActivity_notification_new_message">Ново съобщение</string>
     <string name="MainActivity_notification_new_message2">Ново съобщение</string>
@@ -120,10 +120,10 @@
     <string name="MainActivity_setup_push_tip_title">Настройка на известия Push</string>
     <string name="ProfileActivity_delete_avatar_dialog_title">Премахване на профилна снимка</string>
     <string name="ProfileActivity_delete_avatar_dialog_text">Желаете ли да премахнете снимката на профила?</string>
-    <string name="Aboutpage_0">Дневник на сривове на TRIfA</string>
+    <string name="Aboutpage_0">Дневник на сривове на TRIfA-ng</string>
     <string name="Aboutpage_2">Изпращане на подробности за срив по ел. поща</string>
     <string name="Aboutpage_4">Прочитане на информация за срива…</string>
-    <string name="Aboutpage_5a">TRIfA клиент за Tox за Андроид</string>
+    <string name="Aboutpage_5a">TRIfA-ng клиент за Tox за Андроид</string>
     <string name="Aboutpage_5b">Издание:</string>
     <string name="Aboutpage_6">Какво е Tox\?</string>
     <string name="AddFriendActivity_3">Неправилен Tox ID</string>
@@ -216,7 +216,7 @@
     <string name="layout___conf_id">Идентиф. групов разгвор:</string>
     <string name="layout___friends_relay_pubkey">Явен ключ на контакт-ретранслатор:</string>
     <string name="layout___waiting_for_orbot">Изпакване на Orbot…</string>
-    <string name="MainActivity_setup_push_tip_text">Не сте инсталирали приложението Tox Push Message App и няма настроени известия Push. Приложението TRIfA работи пълноценно и без тях, но трябва да е постоянно свързано, за да получава съобщенията. С известията Push можете да спестите батерия и мрежов трафик.\n\nЖелаете ли да видите как да настроите известия Push сега?</string>
+    <string name="MainActivity_setup_push_tip_text">Не сте инсталирали приложението Tox Push Message App и няма настроени известия Push. Приложението TRIfA-ng работи пълноценно и без тях, но трябва да е постоянно свързано, за да получава съобщенията. С известията Push можете да спестите батерия и мрежов трафик.\n\nЖелаете ли да видите как да настроите известия Push сега?</string>
     <string name="layout___remove_friends_pushurl">Премахване адрес за Push на контакт-ретранслатор</string>
     <string name="layout___run_vacuum_on_sql_database">Изпълняване на VACUUM на SQLite</string>
     <string name="layout___run_analyze_on_sql_database">Изпълняване на ANALYZE на SQLite</string>
@@ -254,7 +254,7 @@
     <string name="pref_title_custom_bootstrap_nodes">Използване на собствени начални възли</string>
     <string name="pref_description_notification_show_content">Показване на изпращача и съдържанието в известията</string>
     <string name="pref_title_allow_open_encrypted_file_via_intent">Отваряне на файлове от шифрованото хранилище</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">Отваряне на файлове директно от шифрованото хранилище чрез „намерение“. Може да бъде опасно, тъй като злонамерени приложения могат да отворят всякакви файлове от шифрованото хранилище на TRIfA.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">Отваряне на файлове директно от шифрованото хранилище чрез „намерение“. Може да бъде опасно, тъй като злонамерени приложения могат да отворят всякакви файлове от шифрованото хранилище на TRIfA-ng.</string>
     <string name="invite_join_conference_success">Получихте покана за присъединяване към групов разговор</string>
     <string name="invite_join_group_success">Получихте покана за присъединяване към група</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_title">Отказ от файла</string>

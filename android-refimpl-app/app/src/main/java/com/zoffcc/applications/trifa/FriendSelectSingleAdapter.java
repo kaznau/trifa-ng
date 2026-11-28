@@ -296,9 +296,7 @@ public class FriendSelectSingleAdapter extends RecyclerView.Adapter<RecyclerView
         }
 
         final de.hdodenhof.circleimageview.CircleImageView avatar = holder.avatar;
-        final Drawable d_lock = new IconicsDrawable(context).
-                icon(FontAwesome.Icon.faw_lock).color(context.getResources().
-                getColor(R.color.colorPrimaryDark)).sizeDp(80);
+        final Drawable d_lock = UxAvatar.placeholder(context, fl.tox_public_key_string);
 
         // ------ now fill with data ------
         avatar.setImageDrawable(d_lock);

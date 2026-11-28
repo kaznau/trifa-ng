@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">TRIfA</string>
+    <string name="app_name" translatable="false">TRIfA-ng</string>
     <string name="main_search_hint">Search</string>
     <string name="main_search_open_desc">Search friends</string>
     <string name="main_search_close_desc">Close search</string>
@@ -29,7 +29,7 @@
     <string name="title_activity_aboutpage">About</string>
     <string name="title_activity_set_password">Set Password</string>
     <string name="title_activity_check_password">Enter Password</string>
-    <string name="title_activity_share">open with TRIfA</string>
+    <string name="title_activity_share">open with TRIfA-ng</string>
     <string name="title_activity_maintenance">Maintenance</string>
     <string name="title_activity_export">Export</string>
 
@@ -202,13 +202,13 @@
     <string name="pref_description_h264_encoder_use_intra_refresh">Use intra-refresh instead of full keyframes for H264 video. Can reduce stutter on weak connections; leave on unless you have video problems.</string>
 
     <string name="pref_title_start_on_boot">Start on boot</string>
-    <string name="pref_description_start_on_boot">Launch TRIfA automatically after the phone boots.\n\nOn Android 10 and newer you must also allow Display over other apps for TRIfA; a dialog explains this when you enable it.</string>
+    <string name="pref_description_start_on_boot">Launch TRIfA-ng automatically after the phone boots.\n\nOn Android 10 and newer you must also allow Display over other apps for TRIfA-ng; a dialog explains this when you enable it.</string>
 
     <string name="pref_title_use_incognito_keyboard2">Incognito keyboard</string>
     <string name="pref_description_use_incognito_keyboard2">Ask the keyboard not to learn or store the words you type. Not all keyboards honor this.</string>
 
     <string name="pref_title_window_security">Block screenshots</string>
-    <string name="pref_description_window_security">Hide TRIfA content from screenshots, screen recording and the recent-apps preview (Android FLAG_SECURE).</string>
+    <string name="pref_description_window_security">Hide TRIfA-ng content from screenshots, screen recording and the recent-apps preview (Android FLAG_SECURE).</string>
 
     <string name="pref_title_message_paging_num_msgs_per_page">Messages loaded per chat</string>
     <string name="pref_description_message_paging_num_msgs_per_page">Open chats faster by loading only the newest N messages. 0 loads everything. A load-all-messages button appears when older messages exist.</string>
@@ -221,7 +221,7 @@
     <string name="pref_description_notification_show_content">Show the sender and message text in notifications. Turn off to hide message content on your lock screen.</string>
 
     <string name="pref_title_use_push_service">Use push service</string>
-    <string name="pref_description_use_push_service">Save battery and data by receiving wake-up pushes (Google FCM or UnifiedPush) instead of keeping Tox always connected.\n\nTrade-off: TRIfA talks to push servers over HTTPS, outside Tox, which can reveal when you get messages. Needs the Tox Push Message app installed. Enable only if you accept this.</string>
+    <string name="pref_description_use_push_service">Save battery and data by receiving wake-up pushes (Google FCM or UnifiedPush) instead of keeping Tox always connected.\n\nTrade-off: TRIfA-ng talks to push servers over HTTPS, outside Tox, which can reveal when you get messages. Needs the Tox Push Message app installed. Enable only if you accept this.</string>
 
     <string name="pref_title_allow_push_server_ntfy">Allow ntfy.sh push server</string>
     <string name="pref_description_allow_push_server_ntfy">Use ntfy.sh for push delivery.\n\nWarning: ntfy.sh has no accounts or authentication. Anyone who learns your push token can subscribe and see when you receive pushes (timing metadata). Enable only if you accept this.</string>
@@ -246,10 +246,10 @@
     <string name="pref_description_U_keep_nospam">Keep the same NoSpam value fixed.\n\nUnsafe: this weakens spam protection. Only enable if you understand the consequences.</string>
 
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">Receive shared files</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Allow other apps to share files into TRIfA using the Android share menu.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Allow other apps to share files into TRIfA-ng using the Android share menu.</string>
 
     <string name="pref_title_allow_open_encrypted_file_via_intent">Open encrypted files via other apps</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">Let other apps open files directly from the encrypted storage of TRIfA.\n\nWarning: a malicious app could use this to read other files in your encrypted storage. Enable only if you need it.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">Let other apps open files directly from the encrypted storage of TRIfA-ng.\n\nWarning: a malicious app could use this to read other files in your encrypted storage. Enable only if you need it.</string>
 
     <string name="pref_title_allow_screen_off_in_audio_call">Allow screen off in calls</string>
     <string name="pref_description_allow_screen_off_in_audio_call">Let the screen turn off during a voice call to save battery. If calls misbehave when the screen turns off, disable this.</string>
@@ -442,7 +442,7 @@
     <string name="MainActivity_new_noti_token_dialog_title">Token</string>
     <string name="MainActivity_new_noti_token_dialog_text">New Notification Token received. Use this Token?</string>
     <string name="MainActivity_info_dialog_title">INFO</string>
-    <string name="MainActivity_add_to_batt_opt">Please add TRIfA to the exception list for Batteryoptimization!</string>
+    <string name="MainActivity_add_to_batt_opt">Please add TRIfA-ng to the exception list for Batteryoptimization!</string>
     <string name="MainActivity_friend_is_typing">friend is typing ...</string>
     <string name="MainActivity_notification_new_message">new Message</string>
     <string name="MainActivity_notification_new_message2">new Message</string>
@@ -456,17 +456,17 @@
     <string name="MainActivity_notification_new_message4">new Message</string>
     <string name="MainActivity_notification_new_message5">new Message</string>
     <string name="MainActivity_setup_push_tip_title">Setup Push Notification</string>
-    <string name="MainActivity_setup_push_tip_text">You have not installed the Push Notification App and setup Push Notification. TRIfA will fully work without Push Notification, but it needs to be online constantly to receive Messages.With Push Notification you can save Battery and Internetbandwidth.\n\nDo you want to see how you can Setup Push Notification now?</string>
+    <string name="MainActivity_setup_push_tip_text">You have not installed the Push Notification App and setup Push Notification. TRIfA-ng will fully work without Push Notification, but it needs to be online constantly to receive Messages.With Push Notification you can save Battery and Internetbandwidth.\n\nDo you want to see how you can Setup Push Notification now?</string>
 
     <string name="MessageListActivity_longpress_to_record_audiomsg">long press to record an Audio Message</string>
 
     <string name="ProfileActivity_delete_avatar_dialog_title">Remove Profile Picture</string>
     <string name="ProfileActivity_delete_avatar_dialog_text">Do you want to remove your Profile Picture?</string>
 
-    <string name="Aboutpage_0">TRIfA Crashlog</string>
+    <string name="Aboutpage_0">TRIfA-ng Crashlog</string>
     <string name="Aboutpage_2">send Crash report via Email</string>
     <string name="Aboutpage_4">reading crash info ...</string>
-    <string name="Aboutpage_5a">TRIfA a Tox Client for Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng a Tox Client for Android</string>
     <string name="Aboutpage_5b">Version:</string>
     <string name="Aboutpage_6">What is Tox?</string>
     <string name="Aboutpage_8">used libraries:</string>
@@ -580,9 +580,9 @@
     <string name="title_activity_wrong_credentials">Wrong Credentials</string>
     <string name="wrong_credentials_error">Wrong Credentials</string>
     <string name="layout___add_friend">Add Friend</string>
-    <string name="layout___create_new_private_group">Create new Private Group</string>
-    <string name="layout___create_new_public_group">Create new Public Group</string>
-    <string name="layout___join_public_group">Join a Public Group</string>
+    <string name="layout___create_new_private_group">New private group</string>
+    <string name="layout___create_new_public_group">New public group</string>
+    <string name="layout___join_public_group">Join public group</string>
     <!-- Layout texts -->
     <!-- Layout texts -->
     <!-- Layout texts -->
@@ -594,4 +594,357 @@
         <item quantity="other">Delete %d selected messages? This cannot be undone.</item>
     </plurals>
 
+    <!-- ==================== [TRIfA-ng] location sharing ==================== -->
+    <string name="geo_map_title">Live location</string>
+    <string name="geo_service_title">Location sharing is active</string>
+    <string name="geo_stop_sharing">Stop sharing</string>
+    <string name="geo_channel_name">Location sharing</string>
+    <string name="geo_channel_description">Shown while your position is being sent to the contacts you selected.</string>
+    <string name="geo_you">You</string>
+
+    <string name="geo_status_perm_title">Location permission needed</string>
+    <string name="geo_status_perm_body">To show your contacts on the map and to share your own position, this app needs access to your location. Nothing is shared until you explicitly select contacts.</string>
+    <string name="geo_grant">Grant permission</string>
+
+    <string name="geo_status_location_off_title">Location services are off</string>
+    <string name="geo_status_location_off_body">Turn on location in the system settings so the map can follow you.</string>
+    <string name="geo_open_settings">Open settings</string>
+
+    <string name="geo_status_no_friends_title">No contacts yet</string>
+    <string name="geo_status_no_friends_body">Add a contact first, then you can decide who is allowed to see your position.</string>
+
+    <string name="geo_status_not_sharing_title">Not sharing your location</string>
+    <string name="geo_status_not_sharing_body">Nobody can see your position right now. Choose the contacts you trust.</string>
+    <string name="geo_choose_contacts">Choose contacts</string>
+
+    <string name="geo_status_sharing_title">Sharing with %1$s</string>
+    <string name="geo_status_sharing_body">Updates every few seconds while the notification is visible. Stop sharing from the notification.</string>
+    <string name="geo_manage">Manage</string>
+
+    <string name="geo_sheet_title">Share my location with</string>
+    <string name="geo_sheet_subtitle">Only the contacts you enable here receive your position. Everyone else only sees what you decide to send in a chat.</string>
+    <string name="geo_sheet_stop_all">Stop sharing with everyone</string>
+    <string name="geo_share_with">Share my location with %1$s</string>
+    <string name="geo_contact_count">%1$s contacts</string>
+    <string name="geo_no_fix_yet">No position received yet</string>
+    <string name="geo_waiting_fix">Waiting for a location fix…</string>
+
+    <string name="geo_center_on_me">Center map on my position</string>
+    <string name="geo_open_share_sheet">Choose the contacts that may see my location</string>
+    <string name="geo_back">Back</string>
+    <string name="geo_dark_mode_map">Dark map (night mode)</string>
+
+    <string name="geo_age_just_now">just now</string>
+    <string name="geo_age_seconds">%1$d s ago</string>
+    <string name="geo_age_minutes">%1$d min ago</string>
+    <string name="geo_age_hours">%1$d h ago</string>
+    <string name="geo_age_days">%1$d d ago</string>
+
+    <plurals name="geo_service_text">
+        <item quantity="one">%1$d contact sees your location</item>
+        <item quantity="other">%1$d contacts see your location</item>
+    </plurals>
+    <plurals name="geo_sharing_count">
+        <item quantity="one">%1$d contact</item>
+        <item quantity="other">%1$d contacts</item>
+    </plurals>
+
+    <!-- ==================== [TRIfA-ng] ToxProxy relay ==================== -->
+    <string name="toxproxy_status_title">Relay (ToxProxy)</string>
+    <string name="toxproxy_intro">A ToxProxy relay is an always-on device that stores your incoming messages while this phone is offline and delivers them when it reconnects. It never holds your private key.</string>
+    <string name="toxproxy_own_relay">Paired relay</string>
+    <string name="toxproxy_none">No relay paired yet</string>
+    <string name="toxproxy_push_url">Push URL</string>
+    <string name="toxproxy_not_set">not set</string>
+    <string name="toxproxy_howto">To pair a relay: add the relay account as a contact, then use the contact menu entry “add as ToxProxy relay”.</string>
+    <string name="toxproxy_refresh">Refresh</string>
+    <string name="toxproxy_connection_on">connected</string>
+    <string name="toxproxy_connection_off">offline</string>
+    <string name="toxproxy_diagnostics">Diagnostics</string>
+    <string name="toxproxy_state_online">Relay is reachable</string>
+    <string name="toxproxy_state_offline">Relay is not reachable right now. Messages are queued locally until the relay is back.</string>
+    <string name="toxproxy_copy">Copy</string>
+    <string name="toxproxy_copied">Copied to clipboard</string>
+    <!-- [TRIfA-ng] chat input + accessibility labels -->
+    <string name="chat_input_hint">Message…</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_record_audio">Record a voice message</string>
+    <string name="chat_insert_emoji">Insert emoji</string>
+    <string name="ux_unread_more">More than 99 unread messages</string>
+    <string name="tg_menu_search">Search</string>
+    <string name="tg_menu_media">Shared media</string>
+    <string name="tg_menu_files_only">Show only files</string>
+    <string name="tg_menu_all_messages">Show all messages</string>
+    <string name="tg_menu_info">Info</string>
+    <string name="tg_menu_more">More options</string>
+    <string name="tg_status_online">online</string>
+    <string name="tg_status_away">away</string>
+    <string name="tg_status_busy">busy</string>
+    <string name="tg_status_offline">offline</string>
+    <string name="tg_last_seen_at">last seen %1$s</string>
+    <string name="tg_group_peers">%1$d online, %2$d offline</string>
+    <string name="tg_members">Members</string>
+    <string name="tg_group_info">Group info</string>
+    <string name="tg_member_you">you</string>
+    <string name="tg_role_founder">owner</string>
+    <string name="tg_role_moderator">admin</string>
+    <string name="tg_role_observer">observer</string>
+    <string name="tg_section_settings">Settings</string>
+    <string name="tg_section_you">You in this group</string>
+    <string name="tg_section_messages">Messages</string>
+    <string name="tg_section_advanced">Advanced</string>
+    <string name="tg_voice_state">Who can send messages</string>
+    <string name="tg_voice_unset">—</string>
+    <string name="tg_voice_founder">Only the owner</string>
+    <string name="tg_voice_moderator">Owner and admins</string>
+    <string name="tg_voice_all">Everyone</string>
+    <string name="tg_apply">Apply</string>
+    <string name="tg_group_type">Type</string>
+    <string name="tg_group_public">Public group</string>
+    <string name="tg_group_private">Private group (invite only)</string>
+    <string name="tg_group_type_unknown">Unknown</string>
+    <string name="tg_your_role">Your role</string>
+    <string name="tg_role_member">member</string>
+    <string name="tg_your_public_key">Your public key in this group</string>
+    <string name="tg_group_id">Group ID</string>
+    <string name="tg_long_press_to_copy">Long-press to select and copy</string>
+    <string name="tg_reconnect">Reconnect</string>
+    <string name="tg_conn_connected">Connected</string>
+    <string name="tg_conn_connecting">Connecting…</string>
+    <string name="tg_conn_error">Connection error</string>
+    <string name="tg_conn_left">You left this group</string>
+    <string name="tg_delete_system_messages">Delete system messages</string>
+    <string name="tg_dump_offline_peers">Write saved offline peers to the log (debug)</string>
+    <string name="tg_subtitle_sep">" · "</string>
+    <string name="tg_saved">Saved</string>
+    <string name="tg_delete">Delete</string>
+    <string name="tg_delete_system_messages_q">Delete system messages?</string>
+    <string name="tg_delete_system_messages_body">All join, leave and other system messages in this group will be permanently deleted. Your chat messages are kept.</string>
+    <string name="tg_hint_group_name">Group name</string>
+    <string name="tg_hint_peer_limit">Maximum members</string>
+    <string name="tg_hint_my_name">Your name in this group</string>
+    <string name="tg_section_contact">Contact</string>
+    <string name="tg_section_connection">Connection</string>
+    <string name="tg_section_relay_push">Relay and push</string>
+    <string name="tg_hint_alias">Nickname</string>
+    <string name="tg_alias_explain">Only you see this name; it replaces theirs in your chat list.</string>
+    <string name="tg_ip_address">Current IP address</string>
+    <string name="tg_public_key">Public key</string>
+    <string name="tg_capabilities">Capabilities</string>
+    <string name="tg_relay_key">Relay public key</string>
+    <string name="tg_push_url">Push URL</string>
+    <string name="tg_remove_relay">Remove relay</string>
+    <string name="tg_remove_push_url">Remove push URL</string>
+    <string name="tg_push_url_ok">allowed push server</string>
+    <string name="tg_push_url_bad">not an allowed push server</string>
+    <string name="tg_contact_info">Contact info</string>
+    <string name="tg_section_member">Member</string>
+    <string name="tg_section_manage">Manage</string>
+    <string name="tg_member_info">Member info</string>
+    <string name="tg_first_joined">First joined</string>
+    <string name="tg_unknown">unknown</string>
+    <string name="tg_mute_member">Mute notifications from this member</string>
+    <string name="tg_unmute_member">Unmute notifications from this member</string>
+    <string name="tg_private_message">Private message</string>
+    <string name="tg_private_message_explain">Only this member receives it. It appears in the group chat marked as private.</string>
+    <string name="tg_private_message_sent">Private message sent</string>
+    <string name="tg_private_message_failed">Could not send the private message</string>
+    <string name="tg_change_role">Role</string>
+    <string name="tg_role_set_ok">Role changed</string>
+    <string name="tg_role_set_failed">Could not change the role (you may not have permission)</string>
+    <string name="tg_remove_member">Remove from group</string>
+    <string name="tg_remove_member_q">Remove %1$s from the group?</string>
+    <string name="tg_remove_member_body">They will be kicked from this group. They can only come back if they are invited again (private group) or rejoin (public group).</string>
+    <string name="tg_remove">Remove</string>
+    <string name="tg_member_removed">Member removed</string>
+    <string name="tg_conf_info">Conference info</string>
+    <string name="tg_conf_id">Conference ID</string>
+    <string name="tg_hint_conf_name">Conference name</string>
+    <string name="tg_conf_text">Text conference</string>
+    <string name="tg_conf_av">Audio conference</string>
+    <string name="tg_conf_active">Active</string>
+    <string name="tg_conf_inactive">Not joined</string>
+    <string name="tg_conf_inactive_members">Members are shown while you are in this conference.</string>
+    <string name="tg_own_status">Your status</string>
+    <string name="tg_drawer_profile">My profile</string>
+    <string name="tg_drawer_go_offline">Go offline</string>
+    <string name="tg_drawer_go_online">Go online</string>
+    <string name="tg_drawer_join_group">Join TRIfA group</string>
+    <string name="tg_drawer_no_name">Set your name</string>
+    <string name="tg_drawer_version">TRIfA-ng %1$s</string>
+    <string name="tg_profile_generate">Generate</string>
+    <string name="tg_profile_nospam_done">New Tox ID generated</string>
+    <string name="tg_profile_toxid_copied">Tox ID copied</string>
+    <string name="tg_profile_change_photo">Change photo</string>
+    <string name="tg_profile_remove_photo">Remove photo</string>
+    <string name="tg_profile_section_name">Name and status</string>
+    <string name="tg_profile_hint_name">Name</string>
+    <string name="tg_profile_hint_status">Status message</string>
+    <string name="tg_profile_name_explain">Your contacts see these. Changes are saved when you leave this screen.</string>
+    <string name="tg_profile_section_toxid">Your Tox ID</string>
+    <string name="tg_profile_toxid_explain">Share this ID or let someone scan the code so they can add you.</string>
+    <string name="tg_profile_qr_desc">QR code of your Tox ID</string>
+    <string name="tg_profile_copy_toxid">Copy Tox ID</string>
+    <string name="tg_profile_new_nospam">Generate new nospam</string>
+    <string name="tg_profile_nospam_explain">Changes the end of your ID. Friend requests to the old ID stop working; existing contacts are kept.</string>
+    <string name="tg_profile_identicon">Identicon</string>
+    <string name="tg_profile_identicon_explain">Pattern made from your public key. Compare it with a contact\'s to check you have the right ID.</string>
+    <string name="tg_profile_section_relay">Relay (ToxProxy)</string>
+    <string name="tg_profile_remove_relay">Remove relay</string>
+    <string name="tg_profile_section_push">Push notifications URL</string>
+    <string name="tg_profile_remove_push">Remove push URL</string>
+    <string name="tg_profile_section_caps">Capabilities</string>
+    <string name="tg_profile_section_network">Network</string>
+    <string name="tg_profile_show_connections">Show active connections</string>
+    <string name="tg_about_section_build">Build</string>
+    <string name="tg_about_section_links">Links</string>
+    <string name="tg_about_section_libs">Open-source libraries</string>
+    <string name="tg_about_build">Build</string>
+    <string name="tg_about_build_type">Build type</string>
+    <string name="tg_about_trifa_commit">TRIfA-ng commit</string>
+    <string name="tg_about_jni_commit">JNI commit</string>
+    <string name="tg_about_toxcore_commit">c-toxcore commit</string>
+    <string name="tg_about_android_api">Android API level</string>
+    <string name="tg_about_cpu_abi">CPU ABI</string>
+    <string name="tg_about_website">Project website</string>
+    <string name="tg_maint_general">General</string>
+    <string name="tg_maint_language">App language</string>
+    <string name="tg_maint_storage">Storage and database</string>
+    <string name="tg_maint_vacuum">Compact database (VACUUM)</string>
+    <string name="tg_maint_analyze">Optimise database (ANALYZE)</string>
+    <string name="tg_maint_glide">Clear image cache</string>
+    <string name="tg_maint_emoji">Reset favourite emoji</string>
+    <string name="tg_maint_avatars">Delete all avatar images</string>
+    <string name="tg_maint_network">Network</string>
+    <string name="tg_maint_nodes_update">Update bootstrap nodes from the internet</string>
+    <string name="tg_maint_nodes_reset">Reset bootstrap nodes to default</string>
+    <string name="tg_maint_tests">Tests and diagnostics</string>
+    <string name="tg_maint_test_notification">Play notification sound</string>
+    <string name="tg_maint_test_ringtone">Play ringtone</string>
+    <string name="tg_maint_audio_test">Audio latency test</string>
+    <string name="tg_maint_profiler">Tox profiler</string>
+    <string name="tg_maint_iobrowser">Browse encrypted storage</string>
+    <string name="tg_maint_support">Support</string>
+    <string name="tg_maint_report">Report a bug or issue</string>
+    <string name="tg_maint_danger">Danger zone</string>
+    <string name="tg_maint_danger_note">These write unencrypted copies of your identity, files or chats, or replace your identity. Anyone with the exported files can read them.</string>
+    <string name="tg_maint_reveal">Reveal passwords and export</string>
+    <string name="tg_maint_export_savedata">Export Tox savedata (unencrypted)</string>
+    <string name="tg_maint_export_files">Export encrypted files (unencrypted copy)</string>
+    <string name="tg_maint_export_chats">Export chats (unencrypted copy)</string>
+    <string name="tg_maint_import_savedata">Import Tox savedata (replaces your identity)</string>
+    <string name="tg_maint_share_crash">Share crash report (may contain private data)</string>
+    <string name="tg_maint_debug">Debug information</string>
+    <string name="tg_add_friend_title">Friend\'s Tox ID</string>
+    <string name="tg_add_hint_toxid">Tox ID</string>
+    <string name="tg_add_friend_help">Paste the 76-character Tox ID your friend shared, or scan their QR code.</string>
+    <string name="tg_add_scan_qr">Scan QR code</string>
+    <string name="tg_add_friend_button">Add friend</string>
+    <string name="tg_add_private_title">New private group</string>
+    <string name="tg_add_private_help">Only people you invite can join a private group.</string>
+    <string name="tg_add_public_title">New public group</string>
+    <string name="tg_add_public_help">Anyone with the group ID can find and join a public group.</string>
+    <string name="tg_add_hint_group_name">Group name</string>
+    <string name="tg_add_group_button">Create group</string>
+    <string name="tg_join_title">Join a public group</string>
+    <string name="tg_add_hint_group_id">Group ID</string>
+    <string name="tg_join_help">Enter the 64-character group ID (0–9, A–F).</string>
+    <string name="tg_join_warning">Joining a public group by its ID does not always work yet.</string>
+    <string name="tg_join_button">Join group</string>
+    <string name="tg_call_accept">Answer</string>
+    <string name="tg_call_hang_up">Hang up</string>
+    <string name="tg_call_decline">Decline</string>
+    <string name="tg_call_mute">Mute microphone</string>
+    <string name="tg_call_flip_camera">Switch camera</string>
+    <string name="tg_call_misc">Send signal</string>
+    <string name="tg_call_volume">Call volume</string>
+    <string name="tg_call_avatar">Contact photo</string>
+    <string name="tg_call_q_low">Low</string>
+    <string name="tg_call_q_high">High</string>
+    <string name="tg_call_q_title">Video quality</string>
+    <string name="tg_call_incoming_audio">Incoming audio call</string>
+    <string name="tg_call_incoming_video">Incoming video call</string>
+    <string name="tg_call_calling">Calling…</string>
+    <string name="tg_call_speaker_on">Speaker on</string>
+    <string name="tg_call_speaker_off">Speaker off</string>
+    <string name="tg_call_aec">Echo cancel: %1$s</string>
+    <string name="tg_call_waiting_title">Waiting for</string>
+    <string name="tg_call_waiting_sub">to come online. The call starts as soon as they do.</string>
+    <string name="tg_call_cancel">Cancel</string>
+    <string name="tg_unlock_title">Unlock TRIfA-ng</string>
+    <string name="tg_unlock_sub">Enter your password to open your chats.</string>
+    <string name="tg_unlock_no_recovery">Your data is encrypted with this password. There is no way to recover it if you forget it.</string>
+    <string name="tg_setpw_title">Welcome to TRIfA-ng</string>
+    <string name="tg_setpw_sub">Choose a password. It encrypts your identity, chats and files on this device.</string>
+    <string name="tg_setpw_set">Set password</string>
+    <string name="tg_setpw_skip">Skip, generate one for me</string>
+    <string name="tg_setpw_warning">There is no way to recover a forgotten password. If you skip, a random password is generated and stored on this device.</string>
+    <string name="tg_wrong_pw_title">Wrong password</string>
+    <string name="tg_wrong_pw_sub">TRIfA-ng could not unlock your data with that password. Close the app and open it again to retry.</string>
+    <string name="tg_ft_accept">Accept file</string>
+    <string name="tg_ft_cancel">Cancel transfer</string>
+    <string name="tg_bubble_sent">sent %1$s</string>
+    <string name="tg_bubble_delivered">delivered %1$s</string>
+    <string name="tg_viewer_share">Share or save</string>
+    <string name="tg_viewer_info">File details</string>
+    <string name="tg_viewer_encrypted">Encrypted</string>
+    <string name="tg_ft_save">Save to device</string>
+    <string name="tg_ft_open">Open with another app</string>
+    <string name="tg_attach_title">Send</string>
+    <string name="tg_attach_file">Photo or file</string>
+    <string name="tg_attach_file_sub">From your gallery or files</string>
+    <string name="tg_attach_location">Location</string>
+    <string name="tg_attach_location_sub">Your current position or live location</string>
+    <string name="tg_menu_location">Location</string>
+    <string name="tg_loc_title">Location</string>
+    <string name="tg_loc_send_now">Send my current location</string>
+    <string name="tg_loc_send_now_sub">One message with a map link</string>
+    <string name="tg_loc_getting_fix">Getting your location…</string>
+    <string name="tg_loc_no_fix">Could not get your location. Check that location is turned on.</string>
+    <string name="tg_loc_live">Share live location with %1$s</string>
+    <string name="tg_loc_live_sub">Updates their map while it is on. A notification shows while it runs.</string>
+    <string name="tg_loc_open_map">Open map</string>
+    <string name="tg_loc_open_map_sub">See who shares their location with you</string>
+    <string name="tg_loc_see_on_map">See %1$s on the map</string>
+    <string name="tg_loc_updated">Updated %1$s</string>
+    <string name="tg_loc_privacy_note">Live location goes only to this contact, directly over Tox. The map link in a sent location uses openstreetmap.org.</string>
+    <string name="tg_loc_permission_denied">Location permission was not granted</string>
+    <string name="tg_loc_message_prefix">Location:</string>
+    <string name="tg_loc_accuracy">(±%1$d m)</string>
+    <string name="tg_loc_stop">Stop</string>
+    <string name="tg_loc_stopped">Stopped sharing your location with %1$s</string>
+    <string name="tg_loc_banner_mine">Sharing your live location</string>
+    <string name="tg_loc_banner_mine_sub">%1$s can see where you are</string>
+    <string name="tg_loc_banner_theirs">%1$s is sharing their location</string>
+    <string name="tg_loc_banner_both">You are both sharing live location</string>
+    <string name="tg_loc_banner_their_age">%1$s updated %2$s</string>
+    <string name="tg_loc_dist_m">%1$d m away</string>
+    <string name="tg_loc_dist_km">%1$s km away</string>
+    <string name="tg_loc_this_contact">this contact</string>
+    <string name="geo_map_credit" translatable="false">© OpenStreetMap contributors</string>
+    <string name="geo_map_credit_desc">Map data © OpenStreetMap contributors. Opens the copyright page.</string>
+    <string name="tg_open_profile">Open chat info</string>
+    <string name="chat_call_audio">Voice call</string>
+    <string name="chat_call_video">Video call</string>
+    <string name="chat_group_video">Group video</string>
+    <string name="chat_group_invite">Invite friend</string>
+    <string name="ux_toggle_notifications">Toggle notifications for this chat</string>
+    <string name="tg_last_seen_now">online</string>
+    <string name="tg_last_seen_never">never</string>
+    <plurals name="ux_unread_messages">
+        <item quantity="one">%1$d unread message</item>
+        <item quantity="other">%1$d unread messages</item>
+    </plurals>
+    <plurals name="tg_members_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <plurals name="tg_msgs_normal">
+        <item quantity="one">%1$d message</item>
+        <item quantity="other">%1$d messages</item>
+    </plurals>
+    <plurals name="tg_msgs_system">
+        <item quantity="one">%1$d system message (join / leave)</item>
+        <item quantity="other">%1$d system messages (join / leave)</item>
+    </plurals>
 </resources>

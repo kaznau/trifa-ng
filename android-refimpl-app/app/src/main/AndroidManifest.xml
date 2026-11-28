@@ -66,6 +66,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- [TRIfA-Suite] location sharing: permission is requested on the map screen only,
+         and nothing is sent before the user enables a contact. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <application
         android:name=".MainApplication"
@@ -74,7 +79,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher4"
         android:roundIcon="@mipmap/ic_launcher4_round"
-        android:label="TRIfA"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:requestLegacyExternalStorage="false"
         android:theme="@style/AppTheme"
@@ -288,6 +293,23 @@
             android:label="@string/title_activity_wrong_credentials">
         </activity>
 
+        <!-- [TRIfA-Suite] live location map + ToxProxy relay status -->
+        <activity
+            android:name=".MapActivity"
+            android:configChanges="screenSize|locale|touchscreen|navigation|orientation|fontScale|keyboard|keyboardHidden"
+            android:label="@string/geo_map_title"
+            android:theme="@style/Theme.Trifa.Material"
+            android:exported="false">
+        </activity>
+
+        <activity
+            android:name=".RelayStatusActivity"
+            android:configChanges="screenSize|locale|touchscreen|navigation|orientation|fontScale|keyboard|keyboardHidden"
+            android:label="@string/toxproxy_status_title"
+            android:theme="@style/Theme.Trifa.Material"
+            android:exported="false">
+        </activity>
+
         <activity
             android:name=".IOBrowser" >
         </activity>
@@ -390,6 +412,14 @@
             android:exported="false">
         </service>
 
+        <!-- [TRIfA-Suite] publishes the own position to the contacts the user enabled -->
+        <service
+            android:name=".geo.LocationShareService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location">
+        </service>
+
         <receiver android:name=".ConfGroupAudioService$ButtonReceiver" android:enabled="true">
         </receiver>
 
@@ -418,7 +448,7 @@
 
         <provider
             android:name=".StdContentProvider"
-            android:authorities="com.zoffcc.applications.trifa.std_fileprovider"
+            android:authorities="${applicationId}.std_fileprovider"
             android:grantUriPermissions="true"
             android:exported="false">
             <meta-data
@@ -428,7 +458,7 @@
 
         <provider
             android:name=".Ext2ContentProvider"
-            android:authorities="com.zoffcc.applications.trifa.ext2_provider"
+            android:authorities="${applicationId}.ext2_provider"
             android:grantUriPermissions="true"
             android:exported="false">
             <meta-data
@@ -436,11 +466,16 @@
                 android:resource="@xml/ext2filepaths" />
         </provider>
 
+        <!-- [TRIfA-Suite] HARDENING: this provider used to be exported="true", so any
+             app on the device could invoke its query/openFile implementation. It is
+             only ever used by this app, which hands out per-URI read grants
+             (FLAG_GRANT_READ_URI_PERMISSION) to the app the user picked. Those grants
+             keep working with exported="false". -->
         <provider
             android:name=".IOCipherContentProvider"
-            android:authorities="com.zoffcc.applications.trifa.ext1_fileprovider"
+            android:authorities="${applicationId}.ext1_fileprovider"
             android:grantUriPermissions="true"
-            android:exported="true">
+            android:exported="false">
         </provider>
 
     </application>

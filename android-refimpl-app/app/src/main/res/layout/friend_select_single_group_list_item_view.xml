@@ -76,7 +76,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="example group"
-                android:textColor="@color/md_black_1000"
+                android:textColor="@color/tg_text"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:typeface="monospace" />

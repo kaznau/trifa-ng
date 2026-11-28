@@ -126,7 +126,7 @@ public class MyExternReceiver extends BroadcastReceiver
                                 NotificationCompat.Builder notificationBuilder = new NotificationCompat.
                                         Builder(context, "trifa_extern_msg_receiver_id").
                                         setSmallIcon(R.mipmap.ic_launcher).
-                                        setContentTitle("TRIfA").
+                                        setContentTitle("TRIfA-ng").
                                         setContentText("Incoming Message").
                                         setPriority(NotificationCompat.PRIORITY_HIGH).
                                         setCategory(NotificationCompat.CATEGORY_CALL).

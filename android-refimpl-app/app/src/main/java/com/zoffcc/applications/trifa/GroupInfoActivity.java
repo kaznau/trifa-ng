@@ -29,6 +29,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.zoffcc.applications.sorm.GroupPeerDB;
@@ -124,7 +125,9 @@ public class GroupInfoActivity extends AppCompatActivity
         group_voicestate_select = findViewById(R.id.group_voicestate_select);
         group_voicestate_set_button = findViewById(R.id.group_voicestate_set_button);
 
-        this.tox_ngc_group_voicestate_items = new String[]{"---", "FOUNDER", "MODERATOR", "ALL"};
+        // [TRIfA-Suite] readable labels; the order (0..3) is what the code below relies on
+        this.tox_ngc_group_voicestate_items = new String[]{getString(R.string.tg_voice_unset), getString(
+                R.string.tg_voice_founder), getString(R.string.tg_voice_moderator), getString(R.string.tg_voice_all)};
         ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
                                                                 tox_ngc_group_voicestate_items);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -179,17 +182,17 @@ public class GroupInfoActivity extends AppCompatActivity
             {
                 try
                 {
-                    String role_str = (String) group_voicestate_select.getSelectedItem();
+                    final int pos = group_voicestate_select.getSelectedItemPosition();
                     int new_role = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value;
-                    if (role_str.equals("FOUNDER"))
+                    if (pos == 1)
                     {
                         new_role = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_FOUNDER.value;
                     }
-                    else if (role_str.equals("MODERATOR"))
+                    else if (pos == 2)
                     {
                         new_role = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_MODERATOR.value;
                     }
-                    else if (role_str.equals("ALL"))
+                    else if (pos == 3)
                     {
                         new_role = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value;
                     }
@@ -202,6 +205,7 @@ public class GroupInfoActivity extends AppCompatActivity
                     int result = tox_group_founder_set_voice_state(tox_group_by_groupid__wrapper(group_id), new_role);
                     Log.i(TAG, "setting new voicestate to: " + new_role + " result=" + result);
                     update_savedata_file_wrapper();
+                    display_toast(getString(R.string.tg_saved), false, 0);
                 }
                 catch (Exception ignored)
                 {
@@ -219,6 +223,12 @@ public class GroupInfoActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        // [TRIfA-Suite] Telegram-like up arrow; same as the system back button
+        if (getSupportActionBar() != null)
+        {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.tg_group_info);
+        }
 
         if ((group_id == null) || (group_id.equals("-1")))
         {
@@ -279,7 +289,7 @@ public class GroupInfoActivity extends AppCompatActivity
             e.printStackTrace();
         }
 
-        String privacy_state_text = "Unknown Group Privacy State";
+        String privacy_state_text = getString(R.string.tg_group_type_unknown);
 
         try
         {
@@ -289,11 +299,11 @@ public class GroupInfoActivity extends AppCompatActivity
 
             if (privacy_state == ToxVars.TOX_GROUP_PRIVACY_STATE.TOX_GROUP_PRIVACY_STATE_PUBLIC.value)
             {
-                privacy_state_text = "Public Group";
+                privacy_state_text = getString(R.string.tg_group_public);
             }
             else if (privacy_state == ToxVars.TOX_GROUP_PRIVACY_STATE.TOX_GROUP_PRIVACY_STATE_PRIVATE.value)
             {
-                privacy_state_text = "Private (Invitation only) Group";
+                privacy_state_text = getString(R.string.tg_group_private);
             }
         }
         catch (Exception e)
@@ -302,6 +312,8 @@ public class GroupInfoActivity extends AppCompatActivity
         }
 
         this_privacy_status_text.setText(privacy_state_text);
+        hero_type_text = privacy_state_text;
+        fill_hero();
 
         group_update_connected_status_on_groupinfo(group_num);
 
@@ -429,11 +441,10 @@ public class GroupInfoActivity extends AppCompatActivity
                 try
                 {
                     AlertDialog.Builder builder = new AlertDialog.Builder(v.getContext());
-                    builder.setTitle("Delete System Messages");
-                    builder.setMessage(
-                            "Do you want to delete ALL system generated messages (like join/leave/exit messages) in this group permanently?");
+                    builder.setTitle(R.string.tg_delete_system_messages_q);
+                    builder.setMessage(R.string.tg_delete_system_messages_body);
 
-                    builder.setPositiveButton("Yes, I want to delete them!", new DialogInterface.OnClickListener()
+                    builder.setPositiveButton(R.string.tg_delete, new DialogInterface.OnClickListener()
                     {
                         public void onClick(DialogInterface dialog, int id)
                         {
@@ -486,7 +497,7 @@ public class GroupInfoActivity extends AppCompatActivity
         try
         {
             final int myrole = tox_group_self_get_role(group_num);
-            group_myrole_text.setText(ToxVars.Tox_Group_Role.value_str(myrole));
+            group_myrole_text.setText(role_label(myrole, true));
         }
         catch (Exception e)
         {
@@ -501,12 +512,23 @@ public class GroupInfoActivity extends AppCompatActivity
             final int is_connected = tox_group_is_connected(group_num);
             if (is_group_we_left(group_id))
             {
-                group_connection_status_text.setText("You left the group, but can rejoin it");
+                set_status_chip(getString(R.string.tg_conn_left), R.color.tg_danger);
                 group_reconnect_button.setVisibility(View.VISIBLE);
             }
             else
             {
-                group_connection_status_text.setText(TRIFAGlobals.TOX_GROUP_CONNECTION_STATUS.value_str(is_connected));
+                if (is_connected == TRIFAGlobals.TOX_GROUP_CONNECTION_STATUS.TOX_GROUP_CONNECTION_STATUS_CONNECTED.value)
+                {
+                    set_status_chip(getString(R.string.tg_conn_connected), R.color.tg_online);
+                }
+                else if (is_connected == TRIFAGlobals.TOX_GROUP_CONNECTION_STATUS.TOX_GROUP_CONNECTION_STATUS_CONNECTING.value)
+                {
+                    set_status_chip(getString(R.string.tg_conn_connecting), R.color.tg_away);
+                }
+                else
+                {
+                    set_status_chip(getString(R.string.tg_conn_error), R.color.tg_danger);
+                }
                 if (is_connected == TRIFAGlobals.TOX_GROUP_CONNECTION_STATUS.TOX_GROUP_CONNECTION_STATUS_CONNECTED.value)
                 {
                     group_reconnect_button.setVisibility(View.GONE);
@@ -562,8 +584,8 @@ public class GroupInfoActivity extends AppCompatActivity
                         {
                             try
                             {
-                                group_num_msgs_text.setText("Non System Messages: " + num_str_1);
-                                group_num_system_msgs_text.setText("System Messages: " + num_str_2);
+                                group_num_msgs_text.setText(UxFormat.count(group_num_msgs_text.getContext(), R.plurals.tg_msgs_normal, num_str_1));
+                                group_num_system_msgs_text.setText(UxFormat.count(group_num_system_msgs_text.getContext(), R.plurals.tg_msgs_system, num_str_2));
                             }
                             catch (Exception e)
                             {
@@ -591,6 +613,177 @@ public class GroupInfoActivity extends AppCompatActivity
     {
         super.onResume();
         reload_message_counts(group_id);
+        load_members();
+    }
+
+    // [TRIfA-Suite] hero + humanized values ---------------------------------
+    private String hero_type_text = "";
+    private int hero_member_count = -1;
+
+    private void fill_hero()
+    {
+        try
+        {
+            final TextView title = findViewById(R.id.group_info_title);
+            final TextView sub = findViewById(R.id.group_info_subtitle);
+            final de.hdodenhof.circleimageview.CircleImageView av = findViewById(R.id.group_info_avatar);
+            if (av.getDrawable() == null)
+            {
+                av.setImageDrawable(UxAvatar.placeholder(this, group_id, R.drawable.ic_tg_group));
+            }
+            title.setText(this_title.getText());
+            String subtitle = hero_type_text;
+            if (hero_member_count >= 0)
+            {
+                subtitle = subtitle + getString(R.string.tg_subtitle_sep) + getResources().getQuantityString(
+                        R.plurals.tg_members_count, hero_member_count, hero_member_count);
+            }
+            sub.setText(subtitle);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
+    // status chip under the group name: text + state colour (dot and text)
+    private void set_status_chip(String text, int color_res)
+    {
+        UxChip.apply(group_connection_status_text, text, color_res);
+    }
+
+    String role_label(int role, boolean capitalize)
+    {
+        int res = R.string.tg_role_member;
+        if (role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
+        {
+            res = R.string.tg_role_founder;
+        }
+        else if (role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
+        {
+            res = R.string.tg_role_moderator;
+        }
+        else if (role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
+        {
+            res = R.string.tg_role_observer;
+        }
+        final String s = getString(res);
+        return (capitalize && s.length() > 0) ? (s.substring(0, 1).toUpperCase() + s.substring(1)) : s;
+    }
+
+    // [TRIfA-Suite] Members section (Telegram puts members in the info page) --
+    private static final int MAX_MEMBER_ROWS = 300;
+
+    private void load_members()
+    {
+        final String gid = group_id;
+        new Thread()
+        {
+            @Override
+            public void run()
+            {
+                final java.util.List<GroupMembers.Member> members = GroupMembers.load(gid);
+                runOnUiThread(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        show_members(members);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    private void show_members(java.util.List<GroupMembers.Member> members)
+    {
+        final android.widget.LinearLayout list = findViewById(R.id.group_members_list);
+        final TextView header = findViewById(R.id.group_members_header);
+        if ((list == null) || isFinishing())
+        {
+            return;
+        }
+        list.removeAllViews();
+        header.setText(getResources().getQuantityString(R.plurals.tg_members_count, members.size(), members.size()));
+        hero_member_count = members.size();
+        fill_hero();
+
+        final android.view.LayoutInflater inflater = android.view.LayoutInflater.from(this);
+        int shown = 0;
+        for (final GroupMembers.Member m : members)
+        {
+            if (shown++ >= MAX_MEMBER_ROWS)
+            {
+                break;
+            }
+            final View row = inflater.inflate(R.layout.group_member_row, list, false);
+            ((TextView) row.findViewById(R.id.member_name)).setText(
+                    (m.name.length() > 0) ? m.name : ((m.pubkey != null && m.pubkey.length() >= 8) ? m.pubkey.substring(0, 8) : "?"));
+
+            final boolean online = m.connection_status != 0;
+            String status = getString(online ? R.string.tg_status_online : R.string.tg_status_offline);
+            if (m.self)
+            {
+                status = getString(R.string.tg_member_you);
+            }
+            final TextView st = row.findViewById(R.id.member_status);
+            st.setText(status);
+            st.setTextColor(getResources().getColor((online && !m.self) ? R.color.tg_accent : R.color.tg_text_secondary));
+
+            ((ImageView) row.findViewById(R.id.member_online_dot_inner)).setColorFilter(
+                    getResources().getColor(online ? R.color.tg_online : R.color.tg_offline),
+                    android.graphics.PorterDuff.Mode.SRC_IN);
+            ((de.hdodenhof.circleimageview.CircleImageView) row.findViewById(R.id.member_avatar)).setImageDrawable(
+                    UxAvatar.placeholder(this, m.pubkey));
+
+            final TextView role = row.findViewById(R.id.member_role);
+            if (m.role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
+            {
+                role.setText(R.string.tg_role_founder);
+                role.setVisibility(View.VISIBLE);
+            }
+            else if (m.role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
+            {
+                role.setText(R.string.tg_role_moderator);
+                role.setVisibility(View.VISIBLE);
+            }
+            else if (m.role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
+            {
+                role.setText(R.string.tg_role_observer);
+                role.setTextColor(getResources().getColor(R.color.tg_text_secondary));
+                role.setVisibility(View.VISIBLE);
+            }
+
+            // same target as the old drawer entry: the peer's info page
+            row.setOnClickListener(new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    try
+                    {
+                        Intent intent = new Intent(GroupInfoActivity.this, GroupPeerInfoActivity.class);
+                        intent.putExtra("peer_pubkey", m.pubkey);
+                        intent.putExtra("group_id", group_id);
+                        startActivity(intent);
+                    }
+                    catch (Exception e)
+                    {
+                        e.printStackTrace();
+                    }
+                }
+            });
+            list.addView(row);
+        }
+        // no divider under the last row: the card edge closes the list
+        if (list.getChildCount() > 0)
+        {
+            final View last_div = list.getChildAt(list.getChildCount() - 1).findViewById(R.id.member_divider);
+            if (last_div != null)
+            {
+                last_div.setVisibility(View.GONE);
+            }
+        }
     }
 
     @Override
@@ -633,5 +826,12 @@ public class GroupInfoActivity extends AppCompatActivity
         catch (Exception ignored)
         {
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

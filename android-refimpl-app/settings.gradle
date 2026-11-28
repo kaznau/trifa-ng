@@ -1,3 +1,5 @@
 include ':app'
 include ':native-audio-jni'
 include ':loggingstdout'
+include ':geoloc'
+include ':fileshare'

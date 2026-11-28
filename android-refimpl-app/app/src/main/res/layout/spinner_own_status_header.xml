@@ -1,18 +1,16 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] own status shown in the header: a small dot after the title -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
     android:layout_height="match_parent"
-    android:background="?attr/colorPrimary"
-    android:paddingBottom="0dp"
-    android:paddingLeft="0dp"
-    android:paddingTop="0dp">
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp">
 
     <ImageView
         android:id="@+id/spinner_item_icon_02"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:layout_gravity="center_vertical|left"
-        android:gravity="center_vertical|left"
-        android:src="@drawable/circle_green"/>
-
-</LinearLayout>
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_gravity="center_vertical"
+        android:contentDescription="@null"
+        android:src="@drawable/tg_dot_online" />
+</FrameLayout>

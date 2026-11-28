@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] UX design tokens (v1).
+
+  The legacy UI hardcodes sizes everywhere (277 literal `textSize`, 1911 literal
+  `dp` values, mixed `dp`/`dip`). New and touched screens must use these tokens
+  so spacing and radii stay consistent and can be tuned in one place.
+
+  The scale is a 4dp grid, which is what Material uses; it works unchanged on
+  Android 5 (minSdk 21) because these are plain dimension resources.
+-->
+<resources>
+
+    <!-- spacing scale (4dp grid) -->
+    <dimen name="ux_space_xs">4dp</dimen>
+    <dimen name="ux_space_s">8dp</dimen>
+    <dimen name="ux_space_m">12dp</dimen>
+    <dimen name="ux_space_l">16dp</dimen>
+    <dimen name="ux_space_xl">24dp</dimen>
+
+    <!-- shape -->
+    <dimen name="ux_radius_card">12dp</dimen>
+    <dimen name="ux_radius_chip">8dp</dimen>
+
+    <!-- components -->
+    <dimen name="ux_avatar_l">56dp</dimen>
+    <dimen name="ux_avatar_border">2dp</dimen>
+    <dimen name="ux_status_dot">16dp</dimen>
+    <dimen name="ux_touch_target">48dp</dimen>
+    <dimen name="ux_row_min_height">76dp</dimen>
+
+
+    <!-- Telegram-style chat list (v2) -->
+    <dimen name="tg_row_height">72dp</dimen>
+    <dimen name="tg_row_padding_start">10dp</dimen>
+    <dimen name="tg_row_padding_end">12dp</dimen>
+    <dimen name="tg_avatar">54dp</dimen>
+    <dimen name="tg_avatar_s">42dp</dimen>
+    <dimen name="tg_status_dot">16dp</dimen>
+    <dimen name="tg_badge">24dp</dimen>
+    <dimen name="tg_inline_icon_touch">28dp</dimen>
+    <!-- row padding start + avatar + gap: divider starts under the text -->
+    <dimen name="tg_divider_inset">76dp</dimen>
+    <dimen name="tg_divider_inset_s">64dp</dimen>
+    <dimen name="tg_strip_height">48dp</dimen>
+
+    <!-- [TRIfA-Suite] call screen buttons -->
+    <dimen name="tg_call_button">56dp</dimen>
+    <dimen name="tg_call_button_big">68dp</dimen>
+    <!-- [TRIfA-Suite] space above and below each chat message row (6dp between bubbles) -->
+    <dimen name="tg_msg_gap">3dp</dimen>
+</resources>

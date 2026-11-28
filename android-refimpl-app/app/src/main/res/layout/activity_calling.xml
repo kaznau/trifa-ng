@@ -1,58 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] Call screen, "Pine" design (audio and video calls).
+  - Ringing / calling / audio call: a centred hero (avatar, name, status line)
+    on a deep Pine gradient instead of a full-screen face glyph on black.
+  - Video call: remote video full screen, a rounded self preview bottom-right,
+    a duration pill top-left, translucent AEC / speaker pills.
+  - Bottom bar: round buttons (green accept, red hang up, translucent toggles).
+  Every id and every listener in CallingActivity is unchanged.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/calling_activity_top_viewgroup"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
+    android:background="@drawable/tg_call_bg"
     android:orientation="vertical"
     tools:context="com.zoffcc.applications.trifa.CallingActivity">
 
-
-    <!--android:background="#0277bd"-->
-
-
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="fill_parent"
-        android:layout_marginBottom="0dp"
+        android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="horizontal">
-
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-
             <com.zoffcc.applications.trifa.CustomVideoImageView
                 android:id="@+id/video_view"
-                android:layout_width="fill_parent"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginTop="0dp"
                 android:background="@android:color/black" />
 
+            <!-- top scrim keeps the white text readable over bright video -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_gravity="top"
+                android:background="@drawable/tg_call_scrim_top"
+                android:elevation="24dp" />
+
+            <!-- connection quality hairline: green UDP, amber TCP, red offline -->
             <LinearLayout
                 android:id="@+id/calling_friend_online_status"
                 android:layout_width="match_parent"
-                android:layout_height="3dp"
-                android:layout_marginLeft="0dp"
-                android:background="#04b431"
-                android:elevation="25dp"
-                android:orientation="vertical">
-
-            </LinearLayout>
+                android:layout_height="2dp"
+                android:background="#3FC27A"
+                android:elevation="27dp"
+                android:orientation="vertical" />
 
             <TextView
                 android:id="@+id/top_text_line"
                 android:layout_width="match_parent"
-                android:layout_height="35dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:ellipsize="end"
                 android:elevation="25dp"
-                android:gravity="center_vertical"
-                android:text="xxxxxxxx"
-                android:textAlignment="center"
-                android:textColor="@color/md_grey_400"
-                android:textSize="18sp" />
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="96dp"
+                android:paddingEnd="96dp"
+                android:shadowColor="#80000000"
+                android:shadowRadius="4"
+                android:text=""
+                android:textColor="#FFFFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <FrameLayout
                 android:id="@+id/debug001"
@@ -62,142 +77,124 @@
                 android:layout_marginLeft="8dp"
                 android:layout_marginTop="30dp"
                 android:background="@null"
-                android:elevation="25dp">
+                android:elevation="25dp"
+                android:visibility="gone">
 
                 <TextView
                     android:id="@+id/debug001_text"
                     android:layout_width="match_parent"
                     android:layout_height="35dp"
                     android:gravity="center"
-                    android:text="xxxxxxxx"
-                    android:textColor="@color/md_grey_400"
-                    android:textSize="22sp" />
+                    android:text=""
+                    android:textColor="#99FFFFFF"
+                    android:textSize="14sp" />
             </FrameLayout>
 
-
+            <!-- call duration pill -->
             <FrameLayout
                 android:id="@+id/video_box_left_top_01"
-                android:layout_width="125dp"
-                android:layout_height="125dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_gravity="top|left"
-                android:layout_marginLeft="8dp"
-                android:layout_marginTop="30dp"
-                android:background="@null">
+                android:layout_marginLeft="12dp"
+                android:layout_marginTop="40dp"
+                android:background="@null"
+                android:elevation="26dp">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/right_left_text_1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@color/md_grey_900"
-                        android:elevation="2dp"
-                        android:paddingLeft="5dp"
-                        android:paddingRight="5dp"
-                        android:text="1m 20s"
-                        android:textColor="@color/md_grey_400"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:background="@drawable/tg_call_pill_bg"
+                        android:fontFamily="monospace"
+                        android:paddingLeft="12dp"
+                        android:paddingTop="4dp"
+                        android:paddingRight="12dp"
+                        android:paddingBottom="4dp"
+                        android:text="0:00"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="14sp" />
 
                 </LinearLayout>
             </FrameLayout>
 
+            <!-- codec / bitrate / fps stats (technical, kept small and quiet) -->
             <FrameLayout
                 android:id="@+id/video_box_right_top_01"
-                android:layout_width="125dp"
-                android:layout_height="245dp"
+                android:layout_width="132dp"
+                android:layout_height="wrap_content"
                 android:layout_gravity="top|right"
-                android:layout_marginTop="30dp"
-                android:alpha="0.5"
-                android:background="@null">
+                android:layout_marginTop="40dp"
+                android:layout_marginRight="10dp"
+                android:alpha="0.75"
+                android:background="@null"
+                android:elevation="26dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/right_top_text_1"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:elevation="2dp"
-                        android:text="O:VP8 4000 kbit/s"
-                        android:textColor="@color/md_green_700"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/Trifa.CallStat"
+                        android:text="" />
 
                     <TextView
                         android:id="@+id/right_top_text_1b"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:elevation="2dp"
-                        android:text="I:VP8 4000 kbit/s"
-                        android:textColor="@color/md_green_700"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/Trifa.CallStat"
+                        android:text="" />
 
                     <TextView
                         android:id="@+id/right_top_text_2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:elevation="2dp"
-                        android:text="A 350 kbit/s"
-                        android:textColor="@color/md_red_700"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/Trifa.CallStat"
+                        android:text="" />
 
                     <TextView
                         android:id="@+id/right_top_text_3"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:elevation="2dp"
-                        android:text="IN   0 fps"
-                        android:textColor="@color/md_green_700"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/Trifa.CallStat"
+                        android:text="" />
 
                     <TextView
                         android:id="@+id/right_top_text_4"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:elevation="2dp"
-                        android:text="Out 0 fps"
-                        android:textColor="@color/md_red_700"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/Trifa.CallStat"
+                        android:text="" />
 
                     <ImageView
                         android:id="@+id/audio_device_icon"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
                         android:layout_gravity="right"
                         android:layout_marginTop="6dp"
-                        android:layout_marginRight="5dp"
-                        android:elevation="10dp"
+                        android:importantForAccessibility="no"
                         android:src="@null" />
 
                 </LinearLayout>
             </FrameLayout>
 
+            <!-- remote audio volume -->
             <FrameLayout
                 android:id="@+id/video_box_right_volumeslider_01"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center|right"
-                android:layout_marginTop="10dp"
-                android:layout_marginRight="45dp"
-                android:background="@null"
-                android:elevation="2dp">
+                android:layout_width="260dp"
+                android:layout_height="44dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/tg_call_pill_bg"
+                android:elevation="26dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
                     android:background="@null"
-                    android:elevation="2dp"
                     android:orientation="vertical">
 
                     <SeekBar
@@ -206,10 +203,13 @@
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:background="@null"
-                        android:elevation="8dp"
+                        android:contentDescription="@string/tg_call_volume"
                         android:indeterminate="false"
                         android:max="100"
-                        android:progress="5" />
+                        android:progress="5"
+                        android:progressBackgroundTint="#66FFFFFF"
+                        android:progressTint="#FFFFFFFF"
+                        android:thumbTint="#FFFFFFFF" />
 
                 </LinearLayout>
             </FrameLayout>
@@ -229,22 +229,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="20dp"
                     android:layout_gravity="bottom"
-                    android:elevation="8dp"
                     android:gravity="center_horizontal"
                     android:text="Video delay: 0 ms"
-                    android:textColor="@color/md_green_600"
-                    android:textSize="14sp"
-                    android:visibility="gone"
-                    android:textStyle="bold" />
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
                     android:background="@null"
-                    android:elevation="2dp"
-                    android:visibility="gone"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
                     <SeekBar
                         android:id="@+id/video_add_delay_slider_seekbar"
@@ -252,7 +249,6 @@
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:background="@null"
-                        android:elevation="8dp"
                         android:indeterminate="false"
                         android:max="100"
                         android:progress="5" />
@@ -260,129 +256,147 @@
                 </LinearLayout>
             </FrameLayout>
 
+            <!-- echo cancellation and speaker toggles -->
             <FrameLayout
                 android:id="@+id/video_box_aec"
-                android:layout_width="110dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center|left"
-                android:layout_marginLeft="10dp"
-                android:layout_marginTop="150dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:layout_marginLeft="12dp"
+                android:layout_marginBottom="120dp"
                 android:background="@null"
-                android:elevation="2dp">
+                android:elevation="26dp">
 
                 <Button
                     android:id="@+id/video_box_aec_button"
-                    android:layout_width="70dp"
-                    android:layout_height="50dp"
-                    android:background="#300000FF"
-                    android:elevation="8dp"
-                    android:gravity="center"
-                    android:text="- AEC -"
-                    android:textColor="#4046BD46"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    style="@style/Trifa.CallPill"
+                    android:text="AEC" />
 
             </FrameLayout>
 
             <FrameLayout
                 android:id="@+id/video_speaker_aec"
-                android:layout_width="110dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center|left"
-                android:layout_marginLeft="10dp"
-                android:layout_marginTop="210dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:layout_marginLeft="12dp"
+                android:layout_marginBottom="70dp"
                 android:background="@null"
-                android:elevation="2dp">
+                android:elevation="26dp">
 
                 <Button
                     android:id="@+id/video_box_speaker_button"
-                    android:layout_width="100dp"
-                    android:layout_height="50dp"
-                    android:background="#300000FF"
-                    android:elevation="8dp"
-                    android:gravity="center"
-                    android:text="- Speaker -"
-                    android:textColor="#4046BD46"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    style="@style/Trifa.CallPill"
+                    android:text="Speaker" />
 
             </FrameLayout>
 
-
+            <!-- microphone level (left) -->
             <LinearLayout
-                android:layout_width="5dp"
+                android:layout_width="4dp"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="0dp"
+                android:layout_marginLeft="2dp"
                 android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="30dp"
-                    android:gravity="center_horizontal|bottom"
-                    android:text="O"
-                    android:textColor="@color/md_white_1000"
-                    android:textSize="5sp" />
 
                 <com.google.speech.levelmeter.BarLevelDrawable
                     android:id="@+id/audio_bar_in_v"
-                    android:layout_width="5dp"
+                    android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="30dp"
+                    android:layout_marginTop="96dp"
+                    android:layout_marginBottom="96dp"
                     android:elevation="10dp" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/caller_avatar_view"
+            <!-- ringing / calling / audio call hero -->
+            <FrameLayout
+                android:id="@+id/call_hero"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginLeft="2dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginRight="2dp"
-                android:layout_marginBottom="2dp"
-                android:background="@android:color/black"
-                android:elevation="20dp" />
+                android:background="@drawable/tg_call_bg"
+                android:elevation="20dp">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="88dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp">
+
+                    <FrameLayout
+                        android:layout_width="164dp"
+                        android:layout_height="164dp"
+                        android:background="@drawable/tg_call_avatar_ring">
+
+                        <ImageView
+                            android:id="@+id/caller_avatar_view"
+                            android:layout_width="132dp"
+                            android:layout_height="132dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/tg_call_avatar_ring"
+                            android:contentDescription="@string/tg_call_avatar"
+                            android:scaleType="centerCrop" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/call_hero_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text=""
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="28sp" />
+
+                    <TextView
+                        android:id="@+id/call_hero_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:text=""
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- remote level (right) -->
             <LinearLayout
-                android:layout_width="5dp"
+                android:layout_width="4dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="end"
-                android:layout_marginRight="0dp"
+                android:layout_marginRight="2dp"
                 android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="30dp"
-                    android:gravity="center_horizontal|bottom"
-                    android:text="I"
-                    android:textColor="@color/md_white_1000"
-                    android:textSize="5sp" />
 
                 <com.google.speech.levelmeter.BarLevelDrawable
                     android:id="@+id/audio_bar_out_v"
-                    android:layout_width="5dp"
+                    android:layout_width="4dp"
                     android:layout_height="match_parent"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="30dp"
+                    android:layout_marginTop="96dp"
+                    android:layout_marginBottom="96dp"
                     android:elevation="10dp" />
             </LinearLayout>
 
-
+            <!-- local camera preview -->
             <FrameLayout
                 android:id="@+id/video_box_self_preview_01"
                 android:layout_width="125dp"
                 android:layout_height="166dp"
                 android:layout_gravity="bottom|right"
-                android:layout_marginRight="5dp"
-                android:layout_marginBottom="5dp">
+                android:layout_marginRight="10dp"
+                android:layout_marginBottom="64dp">
 
                 <FrameLayout
                     android:layout_width="120dp"
                     android:layout_height="160dp"
                     android:layout_gravity="center"
-                    android:background="@drawable/border_001"
-                    android:padding="5dp">
+                    android:background="@drawable/tg_call_self_frame"
+                    android:padding="3dp">
 
                     <com.zoffcc.applications.trifa.CameraDrawingOverlay
                         android:id="@+id/camera_drawing_overlay"
@@ -410,138 +424,121 @@
 
     </LinearLayout>
 
-
+    <!-- video quality: low / medium / high -->
     <LinearLayout
         android:id="@+id/quality_slider_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
-        android:layout_marginBottom="5dp"
+        android:layout_marginTop="8dp"
         android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/text_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:layout_marginBottom="0dp"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/text_vq_low"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="left"
-                android:elevation="2dp"
                 android:gravity="left"
-                android:paddingLeft="30dp"
-                android:text="low"
-                android:textColor="@color/md_green_600"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:paddingLeft="28dp"
+                android:text="@string/tg_call_q_low"
+                android:textColor="#B3FFFFFF"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/text_vq_med"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:elevation="2dp"
                 android:gravity="center_horizontal"
-                android:text="Video Quality"
-                android:textColor="@color/md_green_600"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:text="@string/tg_call_q_title"
+                android:textColor="#FFFFFFFF"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/text_vq_high"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="right"
-                android:elevation="2dp"
                 android:gravity="right"
-                android:paddingRight="30dp"
-                android:text="high"
-                android:textColor="@color/md_green_600"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:paddingRight="28dp"
+                android:text="@string/tg_call_q_high"
+                android:textColor="#B3FFFFFF"
+                android:textSize="13sp" />
 
         </LinearLayout>
 
         <com.etiennelawlor.discreteslider.library.ui.DiscreteSlider
             android:id="@+id/quality_slider"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_gravity="bottom"
-            android:layout_marginBottom="2dp"
-            android:background="@color/md_black_1000"
+            android:layout_height="24dp"
+            android:layout_marginTop="2dp"
+            android:background="@android:color/transparent"
             android:paddingLeft="20dp"
             android:paddingRight="20dp"
-            app:backdropFillColor="@color/md_green_A400"
-            app:backdropStrokeColor="@color/md_black_1000"
-            app:backdropStrokeWidth="2dp"
-            app:horizontalBarThickness="4dp"
+            app:backdropFillColor="#66FFFFFF"
+            app:backdropStrokeColor="#00000000"
+            app:backdropStrokeWidth="0dp"
+            app:horizontalBarThickness="3dp"
             app:position="0"
             app:tickMarkCount="3"
-            app:tickMarkRadius="8dp" />
+            app:tickMarkRadius="7dp" />
     </LinearLayout>
 
-
+    <!-- call controls -->
     <LinearLayout
         android:id="@+id/bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:gravity="center_horizontal">
+        android:gravity="center"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <TextView
+        <Space
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:text=""></TextView>
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/accept_button"
-            android:layout_width="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
+            android:layout_width="@dimen/tg_call_button_big"
+            android:layout_height="@dimen/tg_call_button_big"
             android:background="@android:color/transparent"
+            android:contentDescription="@string/tg_call_accept"
             android:keepScreenOn="true"
             android:scaleType="fitXY"
             android:src="@drawable/circle_green" />
 
-        <TextView
+        <Space
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:text=""></TextView>
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/camera_toggle_button"
-            android:layout_width="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_gravity="center_vertical"
+            android:layout_width="@dimen/tg_call_button"
+            android:layout_height="@dimen/tg_call_button"
             android:background="@android:color/transparent"
             android:clickable="true"
+            android:contentDescription="@string/tg_call_flip_camera"
             android:keepScreenOn="true"
             android:scaleType="fitXY"
             android:src="@drawable/circle_blue" />
 
-        <TextView
+        <Space
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:text=""></TextView>
-
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/misc_button"
-            android:layout_width="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_gravity="center_vertical"
+            android:layout_width="@dimen/tg_call_button"
+            android:layout_height="@dimen/tg_call_button"
             android:background="@android:color/transparent"
             android:clickable="true"
+            android:contentDescription="@string/tg_call_misc"
             android:keepScreenOn="true"
             android:scaleType="fitXY"
             android:src="@drawable/circle_yellow" />
@@ -549,46 +546,41 @@
         <TextView
             android:id="@+id/misc_button_pad"
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
+            android:layout_height="1dp"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:text=""></TextView>
-
+            android:text="" />
 
         <ImageButton
             android:id="@+id/mute_button"
-            android:layout_width="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_small_height"
-            android:layout_gravity="center_vertical"
+            android:layout_width="@dimen/tg_call_button"
+            android:layout_height="@dimen/tg_call_button"
             android:background="@android:color/transparent"
             android:clickable="true"
+            android:contentDescription="@string/tg_call_mute"
             android:keepScreenOn="true"
             android:scaleType="fitXY"
             android:src="@drawable/circle_orange" />
 
-        <TextView
+        <Space
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:text=""></TextView>
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/decline_button"
-            android:layout_width="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
+            android:layout_width="@dimen/tg_call_button_big"
+            android:layout_height="@dimen/tg_call_button_big"
             android:background="@android:color/transparent"
+            android:contentDescription="@string/tg_call_hang_up"
             android:keepScreenOn="true"
             android:scaleType="fitXY"
             android:src="@drawable/circle_red" />
 
-        <TextView
+        <Space
             android:layout_width="0dp"
-            android:layout_height="@dimen/calling_activity_bottom_buttons_height"
-            android:layout_weight="1"
-            android:background="@android:color/transparent"
-            android:text=""></TextView>
+            android:layout_height="1dp"
+            android:layout_weight="1" />
     </LinearLayout>
-
 
 </LinearLayout>

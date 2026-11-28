@@ -16,7 +16,7 @@
     <string name="title_activity_aboutpage">О программе</string>
     <string name="title_activity_set_password">Установка пароля</string>
     <string name="title_activity_check_password">Введите пароль</string>
-    <string name="title_activity_share">открыть в TRIfA</string>
+    <string name="title_activity_share">открыть в TRIfA-ng</string>
     <string name="title_activity_maintenance">Техническое обслуживание</string>
     <string-array name="spinner_own_status_array">
         <item>онлайн</item>
@@ -213,7 +213,7 @@
     <string name="MainActivity_no_button">нет</string>
     <string name="MainActivity_ok_take_me_there_button">Хорошо, примите меня туда</string>
     <string name="MainActivity_info_dialog_title">ИНФОРМАЦИЯ</string>
-    <string name="MainActivity_add_to_batt_opt">Пожалуйста, добавьте TRIfA в список исключений экономии батареи!</string>
+    <string name="MainActivity_add_to_batt_opt">Пожалуйста, добавьте TRIfA-ng в список исключений экономии батареи!</string>
     <string name="MainActivity_friend_is_typing">друг печатает …</string>
     <string name="MainActivity_notification_new_message">новое сообщение</string>
     <string name="MainActivity_notification_new_message2">новое сообщение</string>
@@ -226,10 +226,10 @@
     <string name="MainActivity_notification_new_message3">новое сообщение</string>
     <string name="MainActivity_notification_new_message4">новое сообщение</string>
     <string name="MainActivity_notification_new_message5">новое сообщение</string>
-    <string name="Aboutpage_0">Журнал сбоев TRIfA</string>
+    <string name="Aboutpage_0">Журнал сбоев TRIfA-ng</string>
     <string name="Aboutpage_2">отправить отчет о сбое по электронной почте</string>
     <string name="Aboutpage_4">чтение информации о сбое …</string>
-    <string name="Aboutpage_5a">TRIfA — Tox-клиент для Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng — Tox-клиент для Android</string>
     <string name="Aboutpage_5b">Версия:</string>
     <string name="Aboutpage_6">Что такое Tox\?</string>
     <string name="Aboutpage_8">используемые библиотеки:</string>
@@ -367,7 +367,7 @@
     <string name="title_activity_conferenceinfo">Информация о конференции</string>
     <string name="add_public_group_activity_name">Создать открытую группу</string>
     <string name="join_public_activity_name">Присоединиться к открытой группе</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">добавляет возможность отправить файлы в TRIfA через функцию Android \"Поделиться\".</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">добавляет возможность отправить файлы в TRIfA-ng через функцию Android \"Поделиться\".</string>
     <string name="pref_title_use_camera_x">Удаление фона</string>
     <string name="pref_description_use_camera_x">!! Экспериментальная функция !!
 \nИспользовать CameraX и Remove background в видеозвонках
@@ -388,14 +388,14 @@
     <string name="layout___remove_friends_pushurl">удалить дружественную PUSH ссылку</string>
     <string name="pref_title_compact_chatlist">Компактный список чатов</string>
     <string name="MainActivity_setup_push_tip_title">Настроить PUSH уведомления</string>
-    <string name="MainActivity_setup_push_tip_text">Вы не установили приложение Push Notification App и не настроили Push уведомления. TRIfA будет работать без PUSH уведомлений, но Вы должны быть постоянно онлайн для получения входящих сообщений. PUSH уведомления сохраняют заряд батареи и интернет трафик.
+    <string name="MainActivity_setup_push_tip_text">Вы не установили приложение Push Notification App и не настроили Push уведомления. TRIfA-ng будет работать без PUSH уведомлений, но Вы должны быть постоянно онлайн для получения входящих сообщений. PUSH уведомления сохраняют заряд батареи и интернет трафик.
 \n
 \nХотите посмотреть, как настроить PUSH уведомления сейчас\?</string>
     <string name="ProfileActivity_delete_avatar_dialog_title">Удалить картинку профиля</string>
     <string name="ProfileActivity_delete_avatar_dialog_text">Вы хотите удалить картинку своего профиля\?</string>
     <string name="layout___remove_own_pushurl">удалить Push URL</string>
     <string name="pref_title_allow_open_encrypted_file_via_intent">Открыть файл с зашифрованного хранилища</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">Открыть файл прямо с шифрованного хранилища через Интернет. Это может быть потенциально опасно, вредоносное приложение может открыть другие файлы внутри хранилища TRIfA.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">Открыть файл прямо с шифрованного хранилища через Интернет. Это может быть потенциально опасно, вредоносное приложение может открыть другие файлы внутри хранилища TRIfA-ng.</string>
     <string name="layout___own_pushurl">PUSH ссылка:</string>
     <string name="layout___friends_pushurl">Дружественная PUSH ссылка:</string>
     <string name="pref_description_message_paging_num_msgs_per_page">Установить отображаемое число сообщений на странице. 0 отключает постраничное отображение</string>

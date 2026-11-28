@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] About, "Pine" design (replaces the generic about-page library
+  layout; same content and links).
+
+    hero (app icon, name, tagline, version chip)
+    card: Build      (rows filled by Aboutpage.java, commit rows open GitHub)
+    card: Links
+    card: Open-source libraries (rows filled by Aboutpage.java)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tg_surface_alt"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/tg_header"
+        app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/ux_space_xl">
+
+            <!-- hero ............................................. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/tg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/ux_space_xl"
+                android:paddingBottom="@dimen/ux_space_l">
+
+                <ImageView
+                    android:id="@+id/about_icon"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/web_hi_res_512" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/app_name"
+                    android:textColor="@color/tg_text"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:paddingStart="@dimen/ux_space_xl"
+                    android:paddingEnd="@dimen/ux_space_xl"
+                    android:text="@string/Aboutpage_5a"
+                    android:textAlignment="center"
+                    android:textColor="@color/tg_text_secondary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/about_version_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:background="@drawable/tg_status_pill"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="@dimen/ux_space_m"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="@dimen/ux_space_m"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/tg_accent"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/tg_divider" />
+
+            <LinearLayout
+                android:id="@+id/about_build_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_about_section_build" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/about_links_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_about_section_links" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/about_libs_card"
+                style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_about_section_libs" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

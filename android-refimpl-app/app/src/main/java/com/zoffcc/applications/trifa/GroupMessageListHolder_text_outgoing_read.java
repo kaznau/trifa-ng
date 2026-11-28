@@ -212,7 +212,7 @@ public class GroupMessageListHolder_text_outgoing_read extends RecyclerView.View
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -247,17 +247,17 @@ public class GroupMessageListHolder_text_outgoing_read extends RecyclerView.View
             textView.setAutoLinkTextHighlight(message__text, group_search_messages_text);
         }
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
         if (!m.read)
         {
             // not yet read
-            imageView.setImageResource(R.drawable.circle_red);
+            imageView.setImageResource(R.drawable.ic_msg_pending);
         }
         else
         {
             // msg read by other party
-            imageView.setImageResource(R.drawable.circle_green);
+            imageView.setImageResource(R.drawable.ic_msg_read);
         }
 
 
@@ -277,7 +277,7 @@ public class GroupMessageListHolder_text_outgoing_read extends RecyclerView.View
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
-        date_time.setVisibility(View.GONE);
+        date_time.setVisibility(View.VISIBLE); // [TRIfA-Suite] time sits inside every bubble now
         int my_position = this.getAdapterPosition();
         if (my_position != RecyclerView.NO_POSITION)
         {

@@ -2608,6 +2608,48 @@ public class HelperGeneric
         // Log.i(TAG, "new NOSPAM=" + MainActivity.tox_self_get_nospam());
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // deferred savedata saving for code that runs on the tox_iterate() thread (tox callbacks).
+    //
+    // callbacks (group peer join/exit, privacy state, ...) used to save the tox savedata file
+    // synchronously, one full save (+ encryption) per event. in a busy group that is a save per
+    // peer event, all of it blocking tox_iterate().
+    // now callbacks only set a flag, and the tox loop does ONE save after tox_iterate() returns,
+    // at most once per SAVEDATA_DEFERRED_MIN_INTERVAL_MS. the save still runs on the tox thread:
+    // Tox is not created with experimental_thread_safety, so tox_get_savedata() must not run in
+    // parallel to tox_iterate() on another thread.
+    // ---------------------------------------------------------------------------------------------
+    static final long SAVEDATA_DEFERRED_MIN_INTERVAL_MS = 1000;
+    static final java.util.concurrent.atomic.AtomicBoolean savedata_save_requested =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+    static volatile long savedata_deferred_last_save_ms = 0;
+
+    // call this ONLY from the tox_iterate() thread (inside tox callbacks)
+    static void request_savedata_save_from_tox_thread()
+    {
+        savedata_save_requested.set(true);
+    }
+
+    // called by the tox loop (tox_iterate() thread) after tox_iterate() and before sleeping.
+    // force == true: save now if something is pending, ignoring the minimum interval.
+    static void process_deferred_savedata_save(final boolean force)
+    {
+        if (!savedata_save_requested.get())
+        {
+            return;
+        }
+
+        final long now = System.currentTimeMillis();
+        if ((!force) && ((now - savedata_deferred_last_save_ms) < SAVEDATA_DEFERRED_MIN_INTERVAL_MS))
+        {
+            return; // keep the request, the next loop iteration will save
+        }
+
+        savedata_save_requested.set(false);
+        savedata_deferred_last_save_ms = now;
+        update_savedata_file_wrapper();
+    }
+
     static void update_savedata_file_wrapper_throttled()
     {
         // Log.i(TAG, "update_savedata_file_wrapper_throttled:** CALL");
@@ -3225,7 +3267,7 @@ public class HelperGeneric
 
         final AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle("Import Tox ToxSaveFile");
-        builder.setMessage("Import OK:" + "\n\n" + "Now TRIfA will restart");
+        builder.setMessage("Import OK:" + "\n\n" + "Now TRIfA-ng will restart");
 
         builder.setPositiveButton("Ok", new DialogInterface.OnClickListener()
         {
@@ -4361,8 +4403,8 @@ public class HelperGeneric
 
     public static void fill_own_avatar_icon(Context context, CircleImageView img_avatar)
     {
-        final Drawable d_lock = new IconicsDrawable(context).icon(FontAwesome.Icon.faw_lock).color(
-                context.getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+        // [TRIfA-Suite] coloured placeholder instead of the old lock glyph
+        final Drawable d_lock = UxAvatar.placeholder(context, "__own__");
         img_avatar.setImageDrawable(d_lock);
 
         try
@@ -4403,15 +4445,21 @@ public class HelperGeneric
 
     public static void fill_friend_avatar_icon(Message m, Context context, CircleImageView img_avatar)
     {
-        final Drawable d_lock = new IconicsDrawable(context).icon(FontAwesome.Icon.faw_lock).color(
-                context.getResources().getColor(R.color.colorPrimaryDark)).sizeDp(50);
+        fill_friend_avatar_icon_by_pubkey((m != null) ? m.tox_friendpubkey : null, context, img_avatar);
+    }
+
+    // [TRIfA-Suite] same as above but keyed by public key (used by the chat header)
+    public static void fill_friend_avatar_icon_by_pubkey(String friend_pubkey, Context context, CircleImageView img_avatar)
+    {
+        // [TRIfA-Suite] coloured placeholder instead of the old lock glyph
+        final Drawable d_lock = UxAvatar.placeholder(context, friend_pubkey);
         img_avatar.setImageDrawable(d_lock);
 
         try
         {
             if (VFS_ENCRYPT)
             {
-                FriendList fl = (FriendList) orma.selectFromFriendList().tox_public_key_stringEq(m.tox_friendpubkey).get(0);
+                FriendList fl = (FriendList) orma.selectFromFriendList().tox_public_key_stringEq(friend_pubkey).get(0);
 
                 info.guardianproject.iocipher.File f1 = null;
                 try

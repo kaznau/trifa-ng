@@ -16,7 +16,7 @@
     <string name="title_activity_aboutpage">Di</string>
     <string name="title_activity_set_password">Impostare la password</string>
     <string name="title_activity_check_password">Inserire la password</string>
-    <string name="title_activity_share">aperto con TRIfA</string>
+    <string name="title_activity_share">aperto con TRIfA-ng</string>
     <string name="title_activity_maintenance">Manutenzione</string>
     <string-array name="spinner_own_status_array">
         <item>in linea</item>
@@ -203,7 +203,7 @@
     <string name="MainActivity_no_button">no</string>
     <string name="MainActivity_ok_take_me_there_button">OK, portami lì</string>
     <string name="MainActivity_info_dialog_title">INFORMAZIONI</string>
-    <string name="MainActivity_add_to_batt_opt">Aggiungi TRIfA all\'elenco delle eccezioni per Batteryoptimization!</string>
+    <string name="MainActivity_add_to_batt_opt">Aggiungi TRIfA-ng all\'elenco delle eccezioni per Batteryoptimization!</string>
     <string name="MainActivity_friend_is_typing">amico sta scrivendo ...</string>
     <string name="MainActivity_notification_new_message">nuovo messaggio</string>
     <string name="MainActivity_notification_new_message2">nuovo messaggio</string>
@@ -216,10 +216,10 @@
     <string name="MainActivity_notification_new_message3">nuovo messaggio</string>
     <string name="MainActivity_notification_new_message4">nuovo messaggio</string>
     <string name="MainActivity_notification_new_message5">nuovo messaggio</string>
-    <string name="Aboutpage_0">Registro dei crash del TRIfA</string>
+    <string name="Aboutpage_0">Registro dei crash del TRIfA-ng</string>
     <string name="Aboutpage_2">invia un rapporto di crash via e-mail</string>
     <string name="Aboutpage_4">leggere le informazioni sugli arresti anomali ...</string>
-    <string name="Aboutpage_5a">TRIfA un client Tox per Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng un client Tox per Android</string>
     <string name="Aboutpage_5b">Versione:</string>
     <string name="Aboutpage_6">Che cos\'è Tox?</string>
     <string name="Aboutpage_8">librerie usate:</string>
@@ -351,7 +351,7 @@
     <string name="layout___own_pushurl">URL push:</string>
     <string name="pref_title_speakerphone_tweak">Correzione degli altoparlanti per le chiamate</string>
     <string name="MainActivity_setup_push_tip_title">Impostare la notifica push</string>
-    <string name="MainActivity_setup_push_tip_text">Non hai installato l\'app di notifica push e non hai impostato la notifica push. TRIfA funzionerà completamente senza Push Notification, ma deve essere costantemente online per ricevere messaggi. Con Push Notification puoi risparmiare batteria e larghezza di banda Internet.
+    <string name="MainActivity_setup_push_tip_text">Non hai installato l\'app di notifica push e non hai impostato la notifica push. TRIfA-ng funzionerà completamente senza Push Notification, ma deve essere costantemente online per ricevere messaggi. Con Push Notification puoi risparmiare batteria e larghezza di banda Internet.
 \n
 \nVuoi vedere come puoi impostare la notifica push ora\?</string>
     <string name="pref_description_allow_file_sharing_to_trifa_via_intent">Condividi file a TRIfa attraverso l\'intento di condivisione.</string>
@@ -366,7 +366,7 @@
     <string name="pref_title_allow_open_encrypted_file_via_intent">aprire i file dalla memoria crittografata</string>
     <string name="pref_title_allow_enable_ngc_features">NGC - Nuove chat di gruppo</string>
     <string name="pref_title_custom_bootstrap_nodes">Utilizzare nodi Bootstrap personalizzati</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">aprire i file direttamente dall\'archiviazione crittografata tramite Intent. Questo può essere potenzialmente pericoloso, perché altre app dannose potrebbero aprire altri file nell\'archivio crittografato di TRIfA.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">aprire i file direttamente dall\'archiviazione crittografata tramite Intent. Questo può essere potenzialmente pericoloso, perché altre app dannose potrebbero aprire altri file nell\'archivio crittografato di TRIfA-ng.</string>
     <string name="FriendListHolder_toggle_notification_silent_title">attiva/disattiva Notifica</string>
     <string name="add_friend_success">Hai aggiunto un nuovo amico</string>
     <string name="layout___load_network_connections">caricare le connessioni di rete</string>

@@ -41,8 +41,6 @@ import java.util.Date;
 import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
-import mehdi.sakout.aboutpage.AboutPage;
-import mehdi.sakout.aboutpage.Element;
 
 import static com.zoffcc.applications.trifa.HelperGeneric.dp2px;
 import static com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str;
@@ -58,301 +56,144 @@ public class Aboutpage extends AppCompatActivity implements Logging.AsyncRespons
     {
         super.onCreate(savedInstanceState);
 
+        // [TRIfA-Suite] native "Pine" About screen (was the generic about-page
+        // library layout). Same information and the same links.
+        setContentView(R.layout.activity_about_tg);
         try
         {
-            AboutPage aboutPage = new AboutPage(this).
-                    isRTL(false).
-                    setImage(R.drawable.web_hi_res_512).
-                    addWebsite("https://github.com/zoff99/ToxAndroidRefImpl/blob/zoff99/dev003/README.md");
+            final androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
+            setSupportActionBar(toolbar);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle(R.string.title_activity_aboutpage);
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
 
-            String abis = "??";
+        String abis = "??";
+        try
+        {
+            abis = Build.SUPPORTED_ABIS[0];
+        }
+        catch (Exception e)
+        {
             try
             {
-                abis = Build.SUPPORTED_ABIS[0];
+                abis = Build.CPU_ABI;
             }
-            catch(Exception e)
+            catch (Exception e2)
             {
-                try
-                {
-                    abis = Build.CPU_ABI;
-                }
-                catch(Exception e2)
-                {
-                }
             }
+        }
 
-            aboutPage.setDescription(getString(R.string.Aboutpage_5a) + "\n" + getString(R.string.Aboutpage_5b) + " " +
-                                     MainActivity.versionName + "\n\n" +
-                                     "Build: " + get_trifa_build_str()  + "\n" +
-                                     "BuildType: " + BuildConfig.BUILD_TYPE  + "\n" +
-                                     "TRIfA commit hash: " + BuildConfig.GitHash +
-                                     "\n" + "JNI commit hash: " + MainActivity.getNativeLibGITHASH() + "\n" +
-                                     "c-toxcore commit hash: " + MainActivity.getNativeLibTOXGITHASH() + "\n" +
-                                     "Android API Level: " + Build.VERSION.SDK_INT + "\n" +
-                                     "CPU ABI: " + abis);
+        try
+        {
+            ((android.widget.TextView) findViewById(R.id.about_version_chip)).setText(
+                    getString(R.string.Aboutpage_5b) + " " + MainActivity.versionName);
 
-            Element tox_link = new Element();
-            tox_link.setTitle(getString(R.string.Aboutpage_6));
-            Intent tox_faq_page = new Intent(Intent.ACTION_VIEW, Uri.parse("https://tox.zoff.cc"));
-            tox_link.setIntent(tox_faq_page);
-            aboutPage.addItem(tox_link);
+            final android.widget.LinearLayout build = findViewById(R.id.about_build_card);
+            add_row(build, getString(R.string.tg_about_build), get_trifa_build_str(), null);
+            add_row(build, getString(R.string.tg_about_build_type), BuildConfig.BUILD_TYPE, null);
+            add_row(build, getString(R.string.tg_about_trifa_commit), BuildConfig.GitHash,
+                    "https://github.com/zoff99/ToxAndroidRefImpl/commit/" + BuildConfig.GitHash);
+            add_row(build, getString(R.string.tg_about_jni_commit), MainActivity.getNativeLibGITHASH(),
+                    "https://github.com/zoff99/ToxAndroidRefImpl/commit/" + MainActivity.getNativeLibGITHASH());
+            add_row(build, getString(R.string.tg_about_toxcore_commit), MainActivity.getNativeLibTOXGITHASH(),
+                    "https://github.com/zoff99/c-toxcore/commit/" + MainActivity.getNativeLibTOXGITHASH());
+            add_row(build, getString(R.string.tg_about_android_api), "" + Build.VERSION.SDK_INT, null);
+            add_row(build, getString(R.string.tg_about_cpu_abi), abis, null);
 
-            /*
-            mehdi.sakout.aboutpage.Element e001 = new mehdi.sakout.aboutpage.Element();
-            e001.setTitle(getString(R.string.Aboutpage_2));
-            e001.setOnClickListener(new View.OnClickListener()
+            final android.widget.LinearLayout links = findViewById(R.id.about_links_card);
+            add_row(links, getString(R.string.tg_about_website), "github.com/zoff99/ToxAndroidRefImpl",
+                    "https://github.com/zoff99/ToxAndroidRefImpl/blob/zoff99/dev003/README.md");
+            add_row(links, getString(R.string.Aboutpage_6), "tox.zoff.cc", "https://tox.zoff.cc");
+
+            final android.widget.LinearLayout libs = findViewById(R.id.about_libs_card);
+            for (String[] l : USED_LIBS)
             {
-                public void onClick(View v)
-                {
-                    try
-                    {
-                        progressDialog2 = ProgressDialog.show(Aboutpage.this, "", getString(
-                                R.string.Aboutpage_4));
-
-                        progressDialog2.setCanceledOnTouchOutside(false);
-                        progressDialog2.setOnCancelListener(new DialogInterface.OnCancelListener()
-                        {
-                            @Override
-                            public void onCancel(DialogInterface dialog)
-                            {
-                            }
-                        });
-
-                        // get logcat messages ----------------
-                        Logging x = new Logging();
-                        Logging.delegate = Aboutpage.this;
-                        x.new PopulateLogcatAsyncTask(Aboutpage.this.getApplicationContext()).execute();
-                        // get logcat messages ----------------
-
-                    }
-                    catch (Exception e)
-                    {
-                    }
-                }
-            });
-            aboutPage.addItem(e001);
-            */
-
-            Element trifa_commit = new Element();
-            trifa_commit.setTitle("TRIfA commit hash link");
-            Intent trifa_commit_page = new Intent(Intent.ACTION_VIEW, Uri.parse(
-                    "https://github.com/zoff99/ToxAndroidRefImpl/commit/" + BuildConfig.GitHash));
-            trifa_commit.setIntent(trifa_commit_page);
-            aboutPage.addItem(trifa_commit);
-
-            Element jni_commit = new Element();
-            jni_commit.setTitle("JNI commit hash link");
-            Intent jni_commit_page = new Intent(Intent.ACTION_VIEW, Uri.parse(
-                    "https://github.com/zoff99/ToxAndroidRefImpl/commit/" + MainActivity.getNativeLibGITHASH()));
-            jni_commit.setIntent(jni_commit_page);
-            aboutPage.addItem(jni_commit);
-
-            Element ct_commit = new Element();
-            ct_commit.setTitle("c-toxcore commit hash link");
-            Intent ct_commit_page = new Intent(Intent.ACTION_VIEW, Uri.parse(
-                    "https://github.com/zoff99/c-toxcore/commit/" + MainActivity.getNativeLibTOXGITHASH()));
-            ct_commit.setIntent(ct_commit_page);
-            aboutPage.addItem(ct_commit);
-
-            //  --------------------------------
-            Element el2 = null;
-            Intent link2 = null;
-            //  --------------------------------
-            //  --------------------------------
-            //  --------------------------------
-            //  --------- used libs ------------
-            el2 = new Element();
-            el2.setTitle(getString(R.string.Aboutpage_8));
-            el2.setIconDrawable(R.drawable.about_icon_github);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.mikepenz:materialdrawer");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mikepenz/MaterialDrawer"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.mikepenz:google-material-typeface");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mikepenz/Android-Iconics"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.mikepenz:fontawesome-typeface");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mikepenz/Android-Iconics"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.mikepenz:material-design-iconic-typeface");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/mikepenz/Android-Iconics"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.google.zxing:core");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zxing/zxing"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.piasy:rxandroidaudio");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Piasy/RxAndroidAudio"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.daimajia.swipelayout:library");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/daimajia/AndroidSwipeLayout"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.zoff99:pkgs_guardianprojectIOCipher");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zoff99/pkgs_guardianprojectIOCipher"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.zoff99:pkgs_zoffccAndroidJDBC");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zoff99/pkgs_zoffccAndroidJDBC"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.zoff99:pkgs_hotchemiPermissionsdispatcher");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zoff99/pkgs_hotchemiPermissionsdispatcher"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.angads25:filepicker");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Angads25/android-filepicker"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("io.github.l4digital:fastscroll");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/L4Digital/FastScroll"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.vanniktech:emoji-google");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/vanniktech/Emoji"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.bumptech.glide:glide");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/bumptech/glide"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.zoff99:pkgs_ToxAndroidRefImpl");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zoff99/pkgs_ToxAndroidRefImpl"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("info.guardianproject.netcipher");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/guardianproject/NetCipher"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.google.code.gson");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/google/gson"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.medyo:android-about-page");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/medyo/android-about-page"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("de.hdodenhof:circleimageview");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/hdodenhof/CircleImageView"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("me.zhanghai.android.patternlock:library");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zhanghai/PatternLock"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.zoff99:pkgs_armchaAutoLinkTextView");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zoff99/pkgs_armchaAutoLinkTextView"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.squareup.okhttp3");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/square/okhttp"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.daimajia.numberprogressbar");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/daimajia/NumberProgressBar"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.lawloretienne:discreteslider");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/lawloretienne/DiscreteSlider"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("com.github.YarikSOffice:lingver");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/YarikSOffice/lingver"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            el2 = new Element();
-            el2.setTitle("id.zelory:compressor");
-            link2 = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zetbaitsu/Compressor"));
-            el2.setIntent(link2);
-            aboutPage.addItem(el2);
-            //  --------------------------------
-            //  --------- used libs ------------
-
-            setContentView(aboutPage.create());
+                add_row(libs, l[0], l[1].replaceFirst("^https?://", ""), l[1]);
+            }
         }
         catch (Exception e)
         {
             e.printStackTrace();
             Log.i(TAG, "onCreate:EE1:" + e.getMessage());
         }
-
-        try
-        {
-            // find the large top icon in aboutpage layout
-            ImageView icon_big = (ImageView) findViewById(R.id.image);
-            Log.i(TAG, "onCreate:icon_big=" + icon_big);
-
-            final Bitmap bm1 = BitmapFactory.decodeResource(getResources(), R.drawable.web_hi_res_512);
-            Log.i(TAG, "onCreate:bm1.getWidth()=" + bm1.getWidth() + " bm1.getHeight()=" +
-                       bm1.getHeight());
-            final Bitmap bm1_scaled = Bitmap.createScaledBitmap(bm1, (int) dp2px(200), (int) dp2px(200), true);
-            Log.i(TAG, "onCreate:dp2px(200)=" + dp2px(200));
-
-            icon_big.setImageBitmap(bm1_scaled);
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-            Log.i(TAG, "onCreate:EE2:" + e.getMessage());
-        }
     }
 
+    // [TRIfA-Suite] open-source libraries shown on the About screen
+    private static final String[][] USED_LIBS = {
+            {"com.mikepenz:materialdrawer", "https://github.com/mikepenz/MaterialDrawer"},
+            {"com.mikepenz:google-material-typeface", "https://github.com/mikepenz/Android-Iconics"},
+            {"com.mikepenz:fontawesome-typeface", "https://github.com/mikepenz/Android-Iconics"},
+            {"com.mikepenz:material-design-iconic-typeface", "https://github.com/mikepenz/Android-Iconics"},
+            {"com.google.zxing:core", "https://github.com/zxing/zxing"},
+            {"com.github.piasy:rxandroidaudio", "https://github.com/Piasy/RxAndroidAudio"},
+            {"com.daimajia.swipelayout:library", "https://github.com/daimajia/AndroidSwipeLayout"},
+            {"com.github.zoff99:pkgs_guardianprojectIOCipher", "https://github.com/zoff99/pkgs_guardianprojectIOCipher"},
+            {"com.github.zoff99:pkgs_zoffccAndroidJDBC", "https://github.com/zoff99/pkgs_zoffccAndroidJDBC"},
+            {"com.github.zoff99:pkgs_hotchemiPermissionsdispatcher", "https://github.com/zoff99/pkgs_hotchemiPermissionsdispatcher"},
+            {"com.github.angads25:filepicker", "https://github.com/Angads25/android-filepicker"},
+            {"io.github.l4digital:fastscroll", "https://github.com/L4Digital/FastScroll"},
+            {"com.vanniktech:emoji-google", "https://github.com/vanniktech/Emoji"},
+            {"com.github.bumptech.glide:glide", "https://github.com/bumptech/glide"},
+            {"com.github.zoff99:pkgs_ToxAndroidRefImpl", "https://github.com/zoff99/pkgs_ToxAndroidRefImpl"},
+            {"info.guardianproject.netcipher", "https://github.com/guardianproject/NetCipher"},
+            {"com.google.code.gson", "https://github.com/google/gson"},
+            {"com.github.medyo:android-about-page", "https://github.com/medyo/android-about-page"},
+            {"de.hdodenhof:circleimageview", "https://github.com/hdodenhof/CircleImageView"},
+            {"me.zhanghai.android.patternlock:library", "https://github.com/zhanghai/PatternLock"},
+            {"com.github.zoff99:pkgs_armchaAutoLinkTextView", "https://github.com/zoff99/pkgs_armchaAutoLinkTextView"},
+            {"com.squareup.okhttp3", "https://github.com/square/okhttp"},
+            {"com.daimajia.numberprogressbar", "https://github.com/daimajia/NumberProgressBar"},
+            {"com.github.lawloretienne:discreteslider", "https://github.com/lawloretienne/DiscreteSlider"},
+            {"com.github.YarikSOffice:lingver", "https://github.com/YarikSOffice/lingver"},
+            {"id.zelory:compressor", "https://github.com/zetbaitsu/Compressor"}
+    };
+
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        finish();
+        return true;
+    }
+
+    /**
+     * [TRIfA-Suite] one two-line row in a card. With a url the row opens it and
+     * the value is shown in the accent colour.
+     */
+    private void add_row(android.widget.LinearLayout card, String primary, String secondary, final String url)
+    {
+        final View row = getLayoutInflater().inflate(R.layout.tg_info_row, card, false);
+        ((android.widget.TextView) row.findViewById(R.id.row_primary)).setText(primary);
+        final android.widget.TextView sec = row.findViewById(R.id.row_secondary);
+        sec.setText((secondary != null) ? secondary : "");
+        if (url != null)
+        {
+            sec.setTextColor(getResources().getColor(R.color.tg_accent));
+            row.setOnClickListener(new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    try
+                    {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    }
+                    catch (Exception e)
+                    {
+                        e.printStackTrace();
+                    }
+                }
+            });
+        }
+        else
+        {
+            row.setBackground(null);
+        }
+        card.addView(row);
+    }
 
     @Override
     public void processFinish(String output_part1)

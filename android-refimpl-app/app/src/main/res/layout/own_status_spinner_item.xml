@@ -1,37 +1,28 @@
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [TRIfA-Suite] own status picker row (dropdown under the header) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/colorPrimary"
+    android:layout_height="wrap_content"
+    android:background="@color/tg_surface"
     android:gravity="center_vertical"
-    android:paddingBottom="10dp"
-    android:paddingLeft="0dp"
-    android:paddingTop="10dp">
+    android:minHeight="@dimen/ux_touch_target"
+    android:minWidth="180dp"
+    android:paddingStart="@dimen/ux_space_l"
+    android:paddingEnd="@dimen/ux_space_xl">
 
     <ImageView
         android:id="@+id/spinner_item_icon_01"
-        android:layout_width="45dp"
-        android:layout_height="match_parent"
-        android:gravity="center_vertical"
-        android:paddingBottom="5dp"
-        android:paddingLeft="0dp"
-        android:paddingRight="8dp"
-        android:paddingTop="5dp"
-        android:src="@drawable/circle_green"/>
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:contentDescription="@null"
+        android:src="@drawable/tg_dot_online" />
 
     <TextView
         android:id="@+id/spinner_item_text_01"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical"
-        android:layout_weight="100"
-        android:ellipsize="none"
-        android:gravity="center_vertical"
-        android:paddingBottom="0dp"
-        android:paddingLeft="0dp"
-        android:paddingRight="8dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/ux_space_m"
         android:text="@string/layout___online"
-        android:textColor="@android:color/primary_text_dark"
-        android:textSize="22sp"
-        android:textStyle="bold"/>
+        android:textColor="@color/tg_text"
+        android:textSize="16sp" />
 </LinearLayout>

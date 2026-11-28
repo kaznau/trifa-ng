@@ -45,7 +45,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.WriterException;
@@ -109,8 +108,8 @@ public class ProfileActivity extends AppCompatActivity
 {
     static final String TAG = "trifa.ProfileActy";
     CircleImageView profile_icon = null;
-    FloatingActionButton profile_icon_edit = null;
-    FloatingActionButton profile_icon_remove = null;
+    View profile_icon_edit = null; // [TRIfA-Suite] camera badge
+    View profile_icon_remove = null; // [TRIfA-Suite] "Remove photo" text button
     ImageView mytoxid_imageview = null;
     TextView mytoxid_textview = null;
     TextView my_toxcapabilities_textview = null;
@@ -162,13 +161,14 @@ public class ProfileActivity extends AppCompatActivity
         load_network_connections_button = findViewById(R.id.load_network_connections_button);
 
         my_toxcapabilities_textview.setText(
-                TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(tox_self_get_capabilities())));
+                TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(tox_self_get_capabilities())).trim());
 
         load_network_connections_button.setOnClickListener(new View.OnClickListener()
         {
             @Override
             public void onClick(View v)
             {
+                mytox_network_connections.setVisibility(View.VISIBLE); // [TRIfA-Suite] hidden until loaded
                 try
                 {
                     final Thread t4 = new Thread()
@@ -224,19 +224,26 @@ public class ProfileActivity extends AppCompatActivity
             @Override
             public void onClick(View v)
             {
-                try
-                {
-                    set_new_random_nospam_value();
-                    Toast.makeText(v.getContext(), "generated new Random NOSPAM value", Toast.LENGTH_SHORT).show();
+                // [TRIfA-Suite] the new nospam changes the Tox ID: confirm first
+                new AlertDialog.Builder(v.getContext()).
+                        setTitle(R.string.tg_profile_new_nospam).
+                        setMessage(R.string.tg_profile_nospam_explain).
+                        setNegativeButton(android.R.string.cancel, null).
+                        setPositiveButton(R.string.tg_profile_generate, (dialog, which) -> {
+                            try
+                            {
+                                set_new_random_nospam_value();
+                                Toast.makeText(v.getContext(), R.string.tg_profile_nospam_done, Toast.LENGTH_SHORT).show();
 
-                    // ---- change display to the new ToxID ----
-                    update_toxid_display();
-                    // ---- change display to the new ToxID ----
-                }
-                catch (Exception e)
-                {
-                    e.printStackTrace();
-                }
+                                // ---- change display to the new ToxID ----
+                                update_toxid_display();
+                                // ---- change display to the new ToxID ----
+                            }
+                            catch (Exception e)
+                            {
+                                e.printStackTrace();
+                            }
+                        }).show();
             }
         });
 
@@ -375,6 +382,8 @@ public class ProfileActivity extends AppCompatActivity
             }
         }
 
+        sync_optional_cards();
+
         copy_toxid_button.setOnClickListener(new View.OnClickListener()
         {
             @Override
@@ -383,7 +392,7 @@ public class ProfileActivity extends AppCompatActivity
                 try
                 {
                     clipboard.setPrimaryClip(ClipData.newPlainText("", "tox:" + MainActivity.get_my_toxid()));
-                    Toast.makeText(v.getContext(), "ToxID copied to Clipboard", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(v.getContext(), R.string.tg_profile_toxid_copied, Toast.LENGTH_SHORT).show();
                 }
                 catch (Exception e)
                 {
@@ -394,12 +403,12 @@ public class ProfileActivity extends AppCompatActivity
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite] back arrow
 
         // don't show keyboard when activity starts
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
 
-        final Drawable d1 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_face).color(
-                getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
+        final Drawable d1 = UxAvatar.placeholder(this, "__own__");
         profile_icon.setImageDrawable(d1);
 
         mytoxid_textview.setText("");
@@ -419,6 +428,8 @@ public class ProfileActivity extends AppCompatActivity
             startActivityForResult(intent, MEDIAPICK_ID_002);
         });
 
+        profile_icon.setOnClickListener(v -> profile_icon_edit.performClick());
+
         profile_icon_remove.setOnClickListener(v -> {
             try
             {
@@ -436,6 +447,7 @@ public class ProfileActivity extends AppCompatActivity
                                 try
                                 {
                                     del_own_avatar();
+                                    profile_icon_remove.setVisibility(View.GONE);
                                 }
                                 catch (Exception ignored)
                                 {
@@ -452,9 +464,7 @@ public class ProfileActivity extends AppCompatActivity
 
                                 try
                                 {
-                                    final Drawable d1 = new IconicsDrawable(v.getContext()).icon(
-                                            GoogleMaterial.Icon.gmd_face).color(
-                                            getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
+                                    final Drawable d1 = UxAvatar.placeholder(v.getContext(), "__own__");
                                     profile_icon.setImageDrawable(d1);
                                 }
                                 catch (Exception ignored)
@@ -701,6 +711,21 @@ public class ProfileActivity extends AppCompatActivity
         }
     }
 
+    // [TRIfA-Suite] hide the relay / push cards when there is nothing to show
+    void sync_optional_cards()
+    {
+        try
+        {
+            findViewById(R.id.profile_relay_card).setVisibility(
+                    (my_relay_toxid_text.getVisibility() == View.VISIBLE) ? View.VISIBLE : View.GONE);
+            findViewById(R.id.profile_push_card).setVisibility(
+                    (my_pushurl_text.getVisibility() == View.VISIBLE) ? View.VISIBLE : View.GONE);
+        }
+        catch (Exception ignored)
+        {
+        }
+    }
+
     void update_toxid_display()
     {
         try
@@ -722,14 +747,16 @@ public class ProfileActivity extends AppCompatActivity
             String my_pk_key_temp = my_tox_id_temp.substring(0, 64);
             String my_nospam_temp = my_tox_id_temp.substring(64, 72);
             String my_chksum_temp = my_tox_id_temp.substring(72, my_tox_id_temp.length());
-            String color_pkey = "<font color=\"#331bc5\">";
-            String color_nospam = "<font color=\"#990d45\">";
-            String color_chksum = "<font color=\"#006600\">";
+            String color_pkey = "<font color=\"#16201E\">";
+            String color_nospam = "<font color=\"#C8463D\">";
+            String color_chksum = "<font color=\"#0A7A6C\">";
             String ec = "</font>";
 
             if (is_nightmode_active(getApplicationContext()))
             {
-                color_pkey = "<font color=\"#8affffff\">";
+                color_pkey = "<font color=\"#DDE7E4\">";
+                color_nospam = "<font color=\"#F08A80\">";
+                color_chksum = "<font color=\"#41C7B4\">";
             }
 
             mytoxid_textview.setText(Html.fromHtml(
@@ -900,11 +927,11 @@ public class ProfileActivity extends AppCompatActivity
                     try
                     {
                         String fname = get_vfs_image_filename_own_avatar();
+                        // [TRIfA-Suite] "Remove photo" only when there is a photo
+                        profile_icon_remove.setVisibility((fname != null) ? View.VISIBLE : View.GONE);
                         if (fname != null)
                         {
-                            final Drawable d1 = new IconicsDrawable(getApplicationContext()).icon(
-                                    GoogleMaterial.Icon.gmd_face).color(
-                                    getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
+                            final Drawable d1 = UxAvatar.placeholder(ProfileActivity.this, "__own__");
                             put_vfs_image_on_imageview_real(getApplicationContext(), profile_icon, d1, fname, true,
                                                             false, null);
                         }
@@ -922,4 +949,12 @@ public class ProfileActivity extends AppCompatActivity
         }
     };
 
+
+    // [TRIfA-Suite] toolbar back arrow behaves exactly like the system back key
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
+    }
 }

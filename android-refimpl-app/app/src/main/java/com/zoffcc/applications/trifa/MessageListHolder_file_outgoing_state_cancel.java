@@ -174,7 +174,7 @@ public class MessageListHolder_file_outgoing_state_cancel extends RecyclerView.V
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -222,7 +222,7 @@ public class MessageListHolder_file_outgoing_state_cancel extends RecyclerView.V
         layout_message_container.setOnClickListener(onclick_listener);
         layout_message_container.setOnLongClickListener(onlongclick_listener);
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
         textView.setVisibility(View.VISIBLE);
         imageView.setVisibility(View.VISIBLE);
@@ -400,7 +400,7 @@ public class MessageListHolder_file_outgoing_state_cancel extends RecyclerView.V
                 final Drawable d3 = new IconicsDrawable(this.context).
                         icon(GoogleMaterial.Icon.gmd_attachment).
                         backgroundColor(Color.TRANSPARENT).
-                        color(Color.parseColor("#AA000000")).sizeDp(50);
+                        color(androidx.core.content.ContextCompat.getColor(context, R.color.tg_icon)).sizeDp(50);
 
                 // ft_preview_image.setImageDrawable(d3);
                 GlideApp.

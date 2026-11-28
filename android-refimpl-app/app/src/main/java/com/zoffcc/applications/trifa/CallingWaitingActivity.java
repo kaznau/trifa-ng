@@ -82,8 +82,7 @@ public class CallingWaitingActivity extends AppCompatActivity
         call_waiting_friend_name = findViewById(R.id.call_waiting_friend_name);
         call_waiting_friend_name.setText("");
 
-        final Drawable d3 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_highlight_off).backgroundColor(
-                Color.TRANSPARENT).color(Color.parseColor("#A0FF0000")).sizeDp(50);
+        final Drawable d3 = UxCall.button(this, "highlight_off", false);
         decline_waiting_button.setImageDrawable(d3);
 
         decline_waiting_button.setOnTouchListener(new View.OnTouchListener()

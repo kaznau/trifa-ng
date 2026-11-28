@@ -134,13 +134,7 @@ public class MessageListFragment extends Fragment
             if (orma != null)
             {
                 String friend_pubkey = tox_friend_get_public_key__wrapper(current_friendnum);
-                int count_read = orma.selectFromMessage().tox_friendpubkeyEq(friend_pubkey).is_newEq(true).count();
-                orma.updateMessage().
-                        tox_friendpubkeyEq(friend_pubkey).
-                        is_newEq(true).
-                        is_new(false).
-                        execute();
-                HelperMsgNotification.subtract_unread_count_for_key(friend_pubkey, count_read);
+                mark_chat_read_async(friend_pubkey); // DB write off the UI thread
             }
             // reset "new" flags for messages -------
         }
@@ -480,10 +474,7 @@ public class MessageListFragment extends Fragment
             if (orma != null)
             {
                 String friend_pubkey = tox_friend_get_public_key__wrapper(current_friendnum);
-                int count_read = orma.selectFromMessage().tox_friendpubkeyEq(friend_pubkey).is_newEq(true).count();
-                orma.updateMessage().tox_friendpubkeyEq(friend_pubkey).
-                        is_newEq(true).is_new(false).execute();
-                HelperMsgNotification.subtract_unread_count_for_key(friend_pubkey, count_read);
+                mark_chat_read_async(friend_pubkey); // DB write off the UI thread
                 // Log.i(TAG, "loading data:002");
             }
             // reset "new" flags for messages -------
@@ -616,6 +607,50 @@ public class MessageListFragment extends Fragment
         load_all_messages = false; // reset "load all messages" when we change friend that is shown
     }
 
+    // the "mark chat as read" COUNT + UPDATE used to run on the UI thread on every chat open/resume.
+    // the "new" flag is not shown in the message list, so it can be written in the background.
+    // one thread -> the mark-read jobs run in order.
+    private static final java.util.concurrent.ExecutorService mark_read_executor =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "friend_mark_read");
+                t.setDaemon(true);
+                return t;
+            });
+
+    static void mark_chat_read_async(final String friend_pubkey)
+    {
+        if (friend_pubkey == null)
+        {
+            return;
+        }
+        try
+        {
+            mark_read_executor.execute(() -> {
+                try
+                {
+                    final int count_read = orma.selectFromMessage().tox_friendpubkeyEq(friend_pubkey).is_newEq(
+                            true).count();
+                    if (count_read > 0)
+                    {
+                        orma.updateMessage().tox_friendpubkeyEq(friend_pubkey).
+                                is_newEq(true).is_new(false).execute();
+                        HelperMsgNotification.subtract_unread_count_for_key(friend_pubkey, count_read);
+                        // the friend list may have been rebuilt before this finished -> refresh its badge
+                        HelperFriend.add_all_friends_clear_wrapper(0);
+                    }
+                }
+                catch (Exception e)
+                {
+                    e.printStackTrace();
+                }
+            });
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+        }
+    }
+
     void update_all_messages(final boolean from_resume_fragment, final boolean stay_at_top, final boolean paging)
     {
         Log.i(TAG, "update_all_messages");
@@ -631,10 +666,7 @@ public class MessageListFragment extends Fragment
             if ((search_messages_text == null) || (search_messages_text.length() == 0))
             {
                 String friend_pubkey = tox_friend_get_public_key__wrapper(current_friendnum);
-                int count_read = orma.selectFromMessage().tox_friendpubkeyEq(friend_pubkey).is_newEq(true).count();
-                orma.updateMessage().tox_friendpubkeyEq(friend_pubkey).
-                        is_newEq(true).is_new(false).execute();
-                HelperMsgNotification.subtract_unread_count_for_key(friend_pubkey, count_read);
+                mark_chat_read_async(friend_pubkey); // DB write off the UI thread
             }
             // reset "new" flags for messages -------
         }

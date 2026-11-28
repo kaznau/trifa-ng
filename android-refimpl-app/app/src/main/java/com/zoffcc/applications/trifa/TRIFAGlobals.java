@@ -100,7 +100,7 @@ public class TRIFAGlobals
     static int AUTO_ACCEPT_FT_MAX_VIDEO_SIZE_IN_MB = 40;
     static int AUTO_ACCEPT_FT_MAX_ANYKIND_SIZE_IN_MB = 200;
 
-    public static final String MY_PACKAGE_NAME = "com.zoffcc.applications.trifa";
+    public static final String MY_PACKAGE_NAME = com.zoffcc.applications.trifa.BuildConfig.APPLICATION_ID; // [trifa-ng]
     public static final int CONFERENCE_COOKIE_LENGTH = 35;
     public static final int CONFERENCE_ID_LENGTH = 32;
     public static final int GROUP_ID_LENGTH = 32;
@@ -276,8 +276,8 @@ public class TRIFAGlobals
     static final String TRIFA_SYSTEM_MESSAGE_PEER_PUBKEY = "-1";
     static final int TRIFA_SYSTEM_MESSAGE_PEER_CHATCOLOR = Color.parseColor("#C35838"); // red-ish
 
-    static final int FL_NOTIFICATION_ICON_ALPHA_SELECTED = 135;
-    static final int FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED = 50;
+    static final int FL_NOTIFICATION_ICON_ALPHA_SELECTED = 70; // [TRIfA-Suite] unmuted = quiet
+    static final int FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED = 230; // muted = visible (Telegram)
     static final int FL_NOTIFICATION_ICON_SIZE_DP_SELECTED = 90;
     static final int FL_NOTIFICATION_ICON_SIZE_DP_NOT_SELECTED = 15;
 

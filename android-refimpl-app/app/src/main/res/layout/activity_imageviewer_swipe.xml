@@ -17,10 +17,9 @@
         android:layout_margin="16dp"
         android:background="@drawable/bg_share_button"
         android:foreground="?attr/selectableItemBackgroundBorderless"
-        android:src="@android:drawable/ic_menu_share"
-        android:contentDescription="Share"
-        android:tint="#FFFFFF"
-        android:padding="10dp"
+        android:src="@drawable/ic_viewer_share"
+        android:contentDescription="@string/tg_viewer_share"
+        android:padding="12dp"
         android:scaleType="fitCenter" />
 
     <!-- Bottom info bar with filename, date/time, and info button -->
@@ -34,8 +33,8 @@
         android:paddingStart="12dp"
         android:paddingEnd="4dp"
         android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:background="#4D000000">
+        android:paddingBottom="16dp"
+        android:background="@drawable/tg_call_scrim_bottom">
 
         <!-- Text column: filename + datetime stacked vertically -->
         <LinearLayout
@@ -70,13 +69,12 @@
         <!-- Info button on bottom right -->
         <ImageButton
             android:id="@+id/btn_info"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_info_details"
-            android:contentDescription="File details"
-            android:tint="#FFFFFF"
+            android:src="@drawable/ic_info_white_24dp"
+            android:contentDescription="@string/tg_viewer_info"
             android:scaleType="centerInside"
             android:padding="8dp" />
 

@@ -54,8 +54,8 @@
                     android:paddingBottom="0dp"
                     android:text="__________"
                     android:textAlignment="center"
-                    android:textColor="#8A000000"
-                    android:textColorLink="@color/textblock_link_color_for_orange"
+                    android:textColor="@color/tg_bubble_text"
+                    android:textColorLink="@color/tg_text_link"
                     android:textSize="20sp"
                     app:emojiSize="@dimen/emoji_size_in_textview" />
 

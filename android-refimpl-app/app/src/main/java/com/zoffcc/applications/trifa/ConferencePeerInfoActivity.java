@@ -70,6 +70,7 @@ public class ConferencePeerInfoActivity extends AppCompatActivity
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // [TRIfA-Suite] back arrow
 
         final Drawable d1 = new IconicsDrawable(this).icon(GoogleMaterial.Icon.gmd_face).color(
             getResources().getColor(R.color.colorPrimaryDark)).sizeDp(200);
@@ -218,5 +219,13 @@ public class ConferencePeerInfoActivity extends AppCompatActivity
         {
             e2.printStackTrace();
         }
+    }
+
+    // [TRIfA-Suite] toolbar back arrow behaves exactly like the system back key
+    @Override
+    public boolean onSupportNavigateUp()
+    {
+        onBackPressed();
+        return true;
     }
 }

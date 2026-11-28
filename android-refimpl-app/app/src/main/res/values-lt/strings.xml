@@ -84,10 +84,10 @@
     <string name="Aboutpage_8">Naudotos bibliotekos:</string>
     <string name="Aboutpage_6">Kas yra Tox\?</string>
     <string name="Aboutpage_5b">Versija:</string>
-    <string name="Aboutpage_5a">TRIfA, Tox klientas skirtas Android</string>
+    <string name="Aboutpage_5a">TRIfA-ng, Tox klientas skirtas Android</string>
     <string name="Aboutpage_4">Skaitoma trikties informacija...</string>
     <string name="Aboutpage_2">Siųsti trikties ataskaitą El. paštu</string>
-    <string name="Aboutpage_0">TRIfA trikties ataskaita</string>
+    <string name="Aboutpage_0">TRIfA-ng trikties ataskaita</string>
     <string name="MainActivity_notification_new_message5">Nauja žinutė</string>
     <string name="MainActivity_notification_new_message4">Nauja žinutė</string>
     <string name="MainActivity_notification_new_message3">Nauja žinutė</string>
@@ -100,7 +100,7 @@
     <string name="MainActivity_notification_new_message2">Nauja žinutė</string>
     <string name="MainActivity_notification_new_message">Nauja žinutė</string>
     <string name="MainActivity_friend_is_typing">Draugas rašo...</string>
-    <string name="MainActivity_add_to_batt_opt">Prašome pridėti TRIfA prie baterijos optimizacijos išimčių!</string>
+    <string name="MainActivity_add_to_batt_opt">Prašome pridėti TRIfA-ng prie baterijos optimizacijos išimčių!</string>
     <string name="MainActivity_info_dialog_title">INFO</string>
     <string name="MainActivity_ok_take_me_there_button">Gerai, nuveskite mane ten</string>
     <string name="MainActivity_no_button">Ne</string>
@@ -187,7 +187,7 @@
     <string name="pref_header_general">Bendri</string>
     <string name="settings_toolbar_title">Nustatymai</string>
     <string name="title_activity_maintenance">Palaikymas</string>
-    <string name="title_activity_share">Atverti su TRIfA</string>
+    <string name="title_activity_share">Atverti su TRIfA-ng</string>
     <string name="title_activity_check_password">Įveskite slaptažodį</string>
     <string name="title_activity_set_password">Nustatyti slaptažodį</string>
     <string name="title_activity_aboutpage">Apie</string>
@@ -227,7 +227,7 @@
     <string name="MainActivity_yes_button">taip</string>
     <string name="pref_description_auto_accept_all_upto">Automatiškai priimti visus failus iki 200 MBaitų dydžio</string>
     <string name="pref_title_auto_accept_all_upto">Automatiškai priimti visus failus</string>
-    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">bendrinti failus su TRIfA per bendrinimo ketinimą.</string>
+    <string name="pref_description_allow_file_sharing_to_trifa_via_intent">bendrinti failus su TRIfA-ng per bendrinimo ketinimą.</string>
     <string name="pref_title_allow_file_sharing_to_trifa_via_intent">dalytis failais</string>
     <string name="layout___own_pushurl">Push URL:</string>
     <string name="layout___remove_own_pushurl">pašalinti Push URL</string>
@@ -276,7 +276,7 @@
     <string name="add_group_activity_add">Sukurti grupę</string>
     <string name="join_group_activity_join">Prisijungti prie grupės</string>
     <string name="join_public_group_failed">Nepavyko prisijungti prie viešos grupės</string>
-    <string name="MainActivity_setup_push_tip_text">Neįdiegėte tiesioginių pranešimų programėlės ir nesukonfigūravote tiesioginių pranešimų. TRIfA veiks visiškai be tiesioginių pranešimo, tačiau turės būti nuolat prisijungusi, kad gautų pranešimus. Naudodami tiesioginį pranešimą galite taupyti akumuliatoriaus naudojimą ir interneto pralaidumą.
+    <string name="MainActivity_setup_push_tip_text">Neįdiegėte tiesioginių pranešimų programėlės ir nesukonfigūravote tiesioginių pranešimų. TRIfA-ng veiks visiškai be tiesioginių pranešimo, tačiau turės būti nuolat prisijungusi, kad gautų pranešimus. Naudodami tiesioginį pranešimą galite taupyti akumuliatoriaus naudojimą ir interneto pralaidumą.
 \n
 \nAr norite sužinoti, kaip galite nustatyti tiesioginius pranešimus\?</string>
     <string name="layout___create_new_private_group">Sukurti naują privačią grupę</string>
@@ -293,7 +293,7 @@
     <string name="add_friend_failed">pridėti draugo nepavyko</string>
     <string name="MessageListHolder_file_outgoing_cancel_ft_title">atšaukti failų perdavimą</string>
     <string name="title_activity_grouppeerinfo">Grupės bendro informacija</string>
-    <string name="pref_description_allow_open_encrypted_file_via_intent">atidaryti failus tiesiai iš užšifruotos saugyklos naudodami „Intent“. Tai gali būti pavojinga, nes kitos kenkėjiškos programos gali atidaryti kitus failus šifruotoje TRIfA saugykloje.</string>
+    <string name="pref_description_allow_open_encrypted_file_via_intent">atidaryti failus tiesiai iš užšifruotos saugyklos naudodami „Intent“. Tai gali būti pavojinga, nes kitos kenkėjiškos programos gali atidaryti kitus failus šifruotoje TRIfA-ng saugykloje.</string>
     <string name="MessageListHolder_file_incoming_cancel_ft_title">atšaukti failų perdavimą</string>
     <string name="MainActivity_setup_push_tip_title">Nustatyti tiesioginį pranešimą</string>
     <string name="ProfileActivity_delete_avatar_dialog_title">Pašalinti profilio nuotrauką</string>

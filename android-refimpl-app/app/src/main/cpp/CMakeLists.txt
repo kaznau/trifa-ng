@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.4.1)
 project("trifa_yuv")
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -fPIC -g -fstack-protector-all -Wl,-z,max-page-size=16384")
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wl,-z,max-page-size=16384")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99 -fPIC -g -fstack-protector-all")
+# -Wl,... flags belong to the linker, not the compiler: this used to be appended
+# to CMAKE_C_FLAGS and produced "linker input unused" warnings for every TU.
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
 
 add_library(

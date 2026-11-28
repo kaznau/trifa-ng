@@ -170,7 +170,7 @@ public class MessageListHolder_text_incoming_not_read extends RecyclerView.ViewH
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -240,19 +240,17 @@ public class MessageListHolder_text_incoming_not_read extends RecyclerView.ViewH
 
         if (m.msg_version == 1)
         {
-            date_time.setText(unicode_ARROW_LEFT + long_date_time_format(m.sent_timestamp) + "\n" +
-                              unicode_Mobile_Phone_With_Arrow + long_date_time_format(m.rcvd_timestamp));
+            date_time.setText(UxFormat.bubble_time_pair(date_time.getContext(), m.rcvd_timestamp, m.sent_timestamp, R.string.tg_bubble_sent)); // [TRIfA-Suite]
         }
         else
         {
             if ((m.sent_timestamp > 0) && (m.msg_idv3_hash != null) && (m.msg_idv3_hash.length() > 1))
             {
-                date_time.setText(unicode_ARROW_LEFT + long_date_time_format(m.sent_timestamp) + "\n" +
-                                  unicode_Mobile_Phone_With_Arrow + long_date_time_format(m.rcvd_timestamp));
+                date_time.setText(UxFormat.bubble_time_pair(date_time.getContext(), m.rcvd_timestamp, m.sent_timestamp, R.string.tg_bubble_sent)); // [TRIfA-Suite]
             }
             else
             {
-                date_time.setText(long_date_time_format(m.rcvd_timestamp));
+                date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.rcvd_timestamp)); // [TRIfA-Suite]
             }
         }
 
@@ -263,7 +261,7 @@ public class MessageListHolder_text_incoming_not_read extends RecyclerView.ViewH
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
         // --------- timestamp (show only if different from previous message) ---------
-        date_time.setVisibility(View.GONE);
+        date_time.setVisibility(View.VISIBLE); // [TRIfA-Suite] time sits inside every bubble now
         if (my_position != RecyclerView.NO_POSITION)
         {
             try
@@ -334,6 +332,7 @@ public class MessageListHolder_text_incoming_not_read extends RecyclerView.ViewH
         // ***************
 
         HelperGeneric.set_avatar_img_height_in_chat(img_avatar);
+        img_avatar.setVisibility(View.GONE); // [TRIfA-Suite] no avatar in a 1:1 chat (like Telegram)
     }
 
     @Override

@@ -108,6 +108,22 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
         f_notification = (ImageView) itemView.findViewById(R.id.f_notification);
     }
 
+    // set only while bindFriendList(fl, meta) runs: values precomputed by the friend list rebuild
+    private CombinedFriendsAndConferences bind_meta = null;
+
+    public void bindFriendList(ConferenceDB fl, CombinedFriendsAndConferences meta)
+    {
+        bind_meta = ((meta != null) && meta.precomputed) ? meta : null;
+        try
+        {
+            bindFriendList(fl);
+        }
+        finally
+        {
+            bind_meta = null;
+        }
+    }
+
     public void bindFriendList(ConferenceDB fl)
     {
         if (fl == null)
@@ -129,7 +145,7 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
             final Drawable d_notification = new IconicsDrawable(context).
                     icon(GoogleMaterial.Icon.gmd_notifications_off).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_NOT_SELECTED);
             f_notification.setImageDrawable(d_notification);
             f_notification.setOnClickListener(this);
@@ -137,9 +153,9 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
         else
         {
             final Drawable d_notification = new IconicsDrawable(context).
-                    icon(GoogleMaterial.Icon.gmd_notifications_active).
+                    icon(GoogleMaterial.Icon.gmd_notifications_none).
                     color(context.getResources().
-                            getColor(R.color.icon_colors)).
+                            getColor(R.color.tg_icon)).
                     alpha(FL_NOTIFICATION_ICON_ALPHA_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_SELECTED);
             f_notification.setImageDrawable(d_notification);
             f_notification.setOnClickListener(this);
@@ -147,16 +163,18 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
 
         if (fl.kind == TOX_CONFERENCE_TYPE_AV.value)
         {
-            f_conf_container_parent.setBackgroundResource(R.drawable.friend_list_conf_av_round_bg);
+            f_conf_container_parent.setBackgroundResource(R.drawable.tg_row_bg);
             final Drawable d_lock = new IconicsDrawable(context).icon(GoogleMaterial.Icon.gmd_music_note).
-                    color(context.getResources().getColor(R.color.icon_colors)).sizeDp(80);
+                    color(android.graphics.Color.WHITE).sizeDp(80).paddingDp(18);
+            avatar.setFillColor(UxAvatar.color_for_key(fl.conference_identifier)); // same colour as chat header
             avatar.setImageDrawable(d_lock);
         }
         else
         {
-            f_conf_container_parent.setBackgroundResource(R.drawable.friend_list_conf_round_bg);
+            f_conf_container_parent.setBackgroundResource(R.drawable.tg_row_bg);
             final Drawable d_lock = new IconicsDrawable(context).icon(GoogleMaterial.Icon.gmd_group).
-                    color(context.getResources().getColor(R.color.icon_colors)).sizeDp(80);
+                    color(android.graphics.Color.WHITE).sizeDp(80).paddingDp(18);
+            avatar.setFillColor(UxAvatar.color_for_key(fl.conference_identifier)); // same colour as chat header
             avatar.setImageDrawable(d_lock);
         }
 
@@ -222,8 +240,10 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
 
         try
         {
-            int new_messages_count = orma.selectFromConferenceMessage().
-                    conference_identifierEq(fl.conference_identifier).is_newEq(true).count();
+            // no DB query on the UI thread when the rebuild already counted it
+            int new_messages_count = (bind_meta != null) ? bind_meta.unread_count :
+                                     orma.selectFromConferenceMessage().
+                                             conference_identifierEq(fl.conference_identifier).is_newEq(true).count();
 
             HelperMsgNotification.set_unread_count_for_key(fl.conference_identifier, new_messages_count);
 
@@ -237,12 +257,14 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
                 {
                     unread_count.setText("" + new_messages_count);
                 }
+                // muted chats get a grey counter, like Telegram
+                unread_count.setBackgroundResource(fl.notification_silent ? R.drawable.tg_unread_badge_muted : R.drawable.tg_unread_badge);
                 unread_count.setVisibility(View.VISIBLE);
             }
             else
             {
                 unread_count.setText("");
-                unread_count.setVisibility(View.INVISIBLE);
+                unread_count.setVisibility(View.GONE);
             }
         }
         catch (Exception e)
@@ -250,7 +272,7 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
             e.printStackTrace();
 
             unread_count.setText("");
-            unread_count.setVisibility(View.INVISIBLE);
+            unread_count.setVisibility(View.GONE);
         }
     }
 
@@ -271,7 +293,7 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
                     final Drawable d_notification = new IconicsDrawable(context).
                             icon(GoogleMaterial.Icon.gmd_notifications_off).
                             color(context.getResources().
-                                    getColor(R.color.icon_colors)).
+                                    getColor(R.color.tg_icon)).
                             alpha(FL_NOTIFICATION_ICON_ALPHA_NOT_SELECTED).sizeDp(
                             FL_NOTIFICATION_ICON_SIZE_DP_NOT_SELECTED);
                     f_notification.setImageDrawable(d_notification);
@@ -283,9 +305,9 @@ public class ConferenceListHolder extends RecyclerView.ViewHolder implements Vie
                             notification_silent(this.conference.notification_silent).execute();
 
                     final Drawable d_notification = new IconicsDrawable(context).
-                            icon(GoogleMaterial.Icon.gmd_notifications_active).
+                            icon(GoogleMaterial.Icon.gmd_notifications_none).
                             color(context.getResources().
-                                    getColor(R.color.icon_colors)).
+                                    getColor(R.color.tg_icon)).
                             alpha(FL_NOTIFICATION_ICON_ALPHA_SELECTED).sizeDp(FL_NOTIFICATION_ICON_SIZE_DP_SELECTED);
                     f_notification.setImageDrawable(d_notification);
                 }

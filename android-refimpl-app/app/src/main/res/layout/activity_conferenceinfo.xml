@@ -1,145 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  [TRIfA-Suite] Conference info (legacy groups), "Pine" design, same system
+  as Group info.
+
+    hero (avatar, name, type and member count, active chip)
+    card: Members (moved here from the chat's side drawer)
+    card: Settings (title)
+    card: Conference ID
+    card: Messages
+
+  Every id and view type used by ConferenceInfoActivity is unchanged.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/tg_surface_alt"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar xmlns:app="http://schemas.android.com/apk/res-auto"
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
-        android:minHeight="?attr/actionBarSize"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/tg_header"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/ux_space_xl">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
-
-            <TextView
-                android:id="@+id/conf_id_text_header"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___conf_id"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/conf_id_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:text="TOXID94583458340958309458093850934805830583085389053095DUMMY"
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
-
+            <!-- hero ............................................. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:background="@color/tg_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/ux_space_xl"
+                android:paddingBottom="@dimen/ux_space_l">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/conf_info_avatar"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/conf_info_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="2"
+                    android:paddingStart="@dimen/ux_space_xl"
+                    android:paddingEnd="@dimen/ux_space_xl"
+                    android:textAlignment="center"
+                    android:textColor="@color/tg_text"
+                    android:textSize="22sp"
+                    tools:text="Old conference" />
+
+                <TextView
+                    android:id="@+id/conf_info_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/tg_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Text conference · 3 members" />
+
+                <TextView
+                    android:id="@+id/conf_info_status_chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ux_space_m"
+                    android:background="@drawable/tg_status_pill"
+                    android:drawablePadding="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="@dimen/ux_space_m"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="@dimen/ux_space_m"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/tg_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Active" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/tg_divider" />
+
+            <!-- members .......................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    android:id="@+id/conf_members_header"
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_members" />
+
+                <LinearLayout
+                    android:id="@+id/conf_members_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/conf_members_empty"
+                    style="@style/Trifa.RowLabel"
+                    android:paddingBottom="@dimen/ux_space_s"
+                    android:text="@string/tg_conf_inactive_members"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- settings ......................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_section_settings" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="20dp">
+                    android:layout_marginStart="@dimen/ux_space_l"
+                    android:layout_marginTop="@dimen/ux_space_s"
+                    android:layout_marginEnd="@dimen/ux_space_l"
+                    android:layout_marginBottom="@dimen/ux_space_s">
 
                     <EditText
                         android:id="@+id/conf_name_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginLeft="20dp"
-                        android:layout_marginRight="20dp"
-                        android:hint="@string/layout___conf_title"
+                        android:hint="@string/tg_hint_conf_name"
                         android:imeOptions="flagNoPersonalizedLearning"
                         android:inputType="text"
                         android:maxLines="1"
-                        android:singleLine="true" />
-
+                        android:singleLine="true"
+                        android:textColor="@color/tg_text" />
                 </com.google.android.material.textfield.TextInputLayout>
-
             </LinearLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                android:layout_marginLeft="20dp"
-                android:layout_weight="0"
-                android:paddingLeft="4dp"
-                android:paddingRight="2dp"
-                android:paddingBottom="15dp"
-                android:text="@string/layout___conf_message_stats"
-                android:textAlignment="textStart"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <!-- conference id .................................... -->
+            <LinearLayout style="@style/Trifa.Card">
 
-            <TextView
-                android:id="@+id/conf_num_msgs_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:text="Non System Messages: ..."
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
+                <TextView
+                    android:id="@+id/conf_id_text_header"
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_conf_id" />
 
-            <TextView
-                android:id="@+id/conf_num_system_msgs_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="20dp"
-                android:layout_marginRight="20dp"
-                android:fontFamily="monospace"
-                android:gravity="center_horizontal"
-                android:paddingTop="12dp"
-                android:paddingBottom="15dp"
-                android:text="System Messages: ..."
-                android:textIsSelectable="true"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:typeface="monospace" />
+                <TextView
+                    android:id="@+id/conf_id_text"
+                    style="@style/Trifa.RowValue.Mono"
+                    tools:text="9454f1ce10eccc2d482c713cac7f282ac0a93d496f9d2d59de64fe6ed51dcc68" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
+                <TextView
+                    style="@style/Trifa.RowLabel"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="@dimen/ux_space_s"
+                    android:text="@string/tg_long_press_to_copy"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- messages ......................................... -->
+            <LinearLayout style="@style/Trifa.Card">
+
+                <TextView
+                    style="@style/Trifa.CardTitle"
+                    android:text="@string/tg_section_messages" />
+
+                <TextView
+                    android:id="@+id/conf_num_msgs_text"
+                    style="@style/Trifa.RowValue"
+                    android:paddingTop="@dimen/ux_space_s"
+                    android:paddingBottom="2dp"
+                    android:text="…" />
+
+                <TextView
+                    android:id="@+id/conf_num_system_msgs_text"
+                    style="@style/Trifa.RowValue"
+                    android:paddingTop="2dp"
+                    android:text="…"
+                    android:textColor="@color/tg_text_secondary" />
+            </LinearLayout>
 
         </LinearLayout>
-
     </ScrollView>
-
 </LinearLayout>

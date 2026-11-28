@@ -12,8 +12,8 @@ repositories {
 }
 
 android {
-    compileSdkVersion = 32
-    buildToolsVersion = '30.0.3'
+    compileSdkVersion = 34
+    buildToolsVersion = "34.0.0"
     compileOptions.encoding = 'UTF-8'
 
     packagingOptions {
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 19
+        minSdkVersion 21
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 29
 
@@ -48,7 +48,7 @@ android {
     }
 
     android {
-        ndkVersion "23.2.8568313"
+        ndkVersion "27.0.11718014"
     }
 
     externalNativeBuild {
@@ -57,6 +57,6 @@ android {
             path 'src/main/cpp/CMakeLists.txt'
         }
     }
-    ndkVersion "23.2.8568313"
+    ndkVersion "27.0.11718014"
     namespace 'com.zoffcc.applications.nativeaudio'
 }

@@ -153,7 +153,7 @@ public class MessageListHolder_text_outgoing_not_read extends RecyclerView.ViewH
 
         if (is_selected)
         {
-            layout_message_container.setBackgroundColor(Color.GRAY);
+            layout_message_container.setBackgroundColor(layout_message_container.getContext().getResources().getColor(R.color.tg_selection));
         }
         else
         {
@@ -194,7 +194,7 @@ public class MessageListHolder_text_outgoing_not_read extends RecyclerView.ViewH
 
 
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
 
 
@@ -222,26 +222,26 @@ public class MessageListHolder_text_outgoing_not_read extends RecyclerView.ViewH
             if (m.msg_at_relay)
             {
                 // not yet read, but already at friends relay
-                imageView.setImageResource(R.drawable.circle_orange);
+                imageView.setImageResource(R.drawable.ic_msg_sent);
             }
             else
             {
                 if (m.sent_push > 0)
                 {
                     // push url called with result OK
-                    imageView.setImageResource(R.drawable.circle_orange);
+                    imageView.setImageResource(R.drawable.ic_msg_sent);
                 }
                 else
                 {
                     // not yet read
-                    imageView.setImageResource(R.drawable.circle_red);
+                    imageView.setImageResource(R.drawable.ic_msg_pending);
                 }
             }
         }
         else
         {
             // msg read by other party
-            imageView.setImageResource(R.drawable.circle_green);
+            imageView.setImageResource(R.drawable.ic_msg_read);
         }
 
 

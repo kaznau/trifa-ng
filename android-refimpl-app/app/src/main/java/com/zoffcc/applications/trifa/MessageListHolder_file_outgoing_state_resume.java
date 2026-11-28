@@ -122,7 +122,7 @@ public class MessageListHolder_file_outgoing_state_resume extends RecyclerView.V
             m = new Message();
         }
 
-        date_time.setText(long_date_time_format(m.sent_timestamp));
+        date_time.setText(UxFormat.bubble_time(date_time.getContext(), m.sent_timestamp)); // [TRIfA-Suite]
 
         final Message message = m;
 
@@ -236,10 +236,7 @@ public class MessageListHolder_file_outgoing_state_resume extends RecyclerView.V
 
         final Message message2 = message;
 
-        final Drawable d2 = new IconicsDrawable(context).
-                icon(GoogleMaterial.Icon.gmd_highlight_off).
-                backgroundColor(Color.TRANSPARENT).
-                color(Color.parseColor("#A0FF0000")).sizeDp(50);
+        final Drawable d2 = UxCall.ft_button(context, false) /* [TRIfA-Suite] */;
         button_cancel.setImageDrawable(d2);
         ft_buttons_container.setVisibility(View.VISIBLE);
 
@@ -405,7 +402,7 @@ public class MessageListHolder_file_outgoing_state_resume extends RecyclerView.V
             final Drawable d3 = new IconicsDrawable(this.context).
                     icon(GoogleMaterial.Icon.gmd_attachment).
                     backgroundColor(Color.TRANSPARENT).
-                    color(Color.parseColor("#AA000000")).sizeDp(50);
+                    color(androidx.core.content.ContextCompat.getColor(context, R.color.tg_icon)).sizeDp(50);
 
             // ft_preview_image.setImageDrawable(d3);
             GlideApp.
