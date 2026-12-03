@@ -148,8 +148,8 @@ public class SetPasswordActivity extends AppCompatActivity
         try
         {
             // [trifa-ng] one centred line instead of three space-padded monospace lines
-            githash_text.setText("v" + BuildConfig.VERSION_NAME + "  ·  " + BuildConfig.GitHash +
-                                 "  ·  API " + Build.VERSION.SDK_INT + "  ·  " + abis);
+            githash_text.setText("v" + BuildConfig.VERSION_NAME + "  \u00B7  " + BuildConfig.GitHash +
+                                 "  \u00B7  API " + Build.VERSION.SDK_INT + "  \u00B7  " + abis);
         }
         catch(Exception ignored)
         {

@@ -419,13 +419,12 @@ public class GroupMessageListHolder_file_incoming_state_cancel extends RecyclerV
                 new float[]{CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX, CONFERENCE_CHAT_BG_CORNER_RADIUS_IN_PX});
         shape.setColor(peer_color_bg);
         // shape.setStroke(3, borderColor);
-        textView_container.setBackground(shape);
+        // [trifa-ng] Pine: one neutral bubble for every peer (was a per-peer colour)
+        UxGroupBubble.apply_colors(context, textView_container, textView, peer_name_text, message__tox_peerpubkey, is_system_message);
         // we need to do the rounded corner background manually here, to change the color ---------------
 
-        final Drawable smiley_face = new IconicsDrawable(context).
-                icon(GoogleMaterial.Icon.gmd_sentiment_satisfied).
-                backgroundColor(peer_color_bg).
-                color(peer_color_fg).sizeDp(70);
+        // [trifa-ng] initials-style placeholder in the peer colour (was a smiley)
+        final Drawable smiley_face = UxAvatar.placeholder(context, message__tox_peerpubkey);
 
         img_corner.setVisibility(View.GONE);
         date_time.setVisibility(View.VISIBLE);
@@ -472,42 +471,8 @@ public class GroupMessageListHolder_file_incoming_state_cancel extends RecyclerV
 
             img_avatar.setImageDrawable(smiley_face);
 
-            if (m.was_synced)
-            {
-                try
-                {
-                    if (m.TRIFA_SYNC_TYPE == TRIFAGlobals.TRIFA_SYNC_TYPE.TRIFA_SYNC_TYPE_NGC_PEERS.value)
-                    {
-                        imageView.setImageResource(R.drawable.circle_pink);
-                    }
-                    else
-                    {
-                        imageView.setImageResource(R.drawable.circle_orange);
-                    }
-
-                    if (m.sync_confirmations > 0)
-                    {
-                        String confirmations_text = "" + m.sync_confirmations;
-                        if (m.sync_confirmations > 9)
-                        {
-                            confirmations_text = "+";
-                        }
-
-                        final TextDrawable drawable2 = TextDrawable.builder().beginConfig().textColor(Color.WHITE).bold().width(60).height(60).fontSize(58).endConfig().buildRound(
-                                confirmations_text, Color.GRAY);
-                        imageView.setImageDrawable(drawable2);
-                    }
-                }
-                catch(Exception e3)
-                {
-                    imageView.setImageResource(R.drawable.circle_orange);
-                }
-            }
-            else
-            {
-                // received directly
-                imageView.setImageResource(R.drawable.circle_green);
-            }
+            // [trifa-ng] delivery path as a small line icon (was coloured dots and badges)
+            UxGroupBubble.apply_status(imageView, date_time, m.was_synced, m.TRIFA_SYNC_TYPE == TRIFAGlobals.TRIFA_SYNC_TYPE.TRIFA_SYNC_TYPE_NGC_PEERS.value, (int) m.sync_confirmations);
 
         }
 

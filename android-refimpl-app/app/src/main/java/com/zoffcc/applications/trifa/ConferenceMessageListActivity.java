@@ -265,6 +265,17 @@ public class ConferenceMessageListActivity extends AppCompatActivity
             {
                 getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             }
+            // [trifa-ng] FIX: DrawerBuilder.withToolbar() installs its own navigation
+            // click that calls openDrawer(), which ignores the lock mode, so the
+            // back arrow opened the old member drawer. Route it to back instead.
+            toolbar.setNavigationOnClickListener(new View.OnClickListener()
+            {
+                @Override
+                public void onClick(View v)
+                {
+                    onBackPressed();
+                }
+            });
         }
         catch (Exception e)
         {
